@@ -31,6 +31,17 @@ CREATE TABLE IF NOT EXISTS accounts (
 	PRIMARY KEY (id)
 );
 
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE accounts
+  ADD COLUMN IF NOT EXISTS phone                  VARCHAR(20)       DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS business_description   TEXT              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS business_services      TEXT              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS negative_keyword_examples TEXT           DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS website_url            VARCHAR(500)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS onboarding_complete    BOOLEAN           NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS detected_trade         VARCHAR(100)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS detected_location      VARCHAR(200)      DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_accounts_plan` ON `accounts` (`plan`);
 
 -- Table: ad_spend
@@ -116,6 +127,21 @@ CREATE TABLE IF NOT EXISTS ads_campaigns (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE ads_campaigns
+  ADD COLUMN IF NOT EXISTS budget_group_id        INTEGER           DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS campaign_type          VARCHAR(32)       DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS period_budget_cents    BIGINT            DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS period_budget_start    DATE              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS period_budget_end      DATE              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS attribution_ratio      DECIMAL(5,3)      NOT NULL DEFAULT 1.000,
+  ADD COLUMN IF NOT EXISTS target_location        VARCHAR(255)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_type          ENUM('city','state','zip','dma','radius','country','custom') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_radius_miles  INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lat           DECIMAL(10,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lng           DECIMAL(11,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_criteria_ids  TEXT              DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_ads_campaigns_google_campaign_id` ON `ads_campaigns` (`google_campaign_id`);
 CREATE INDEX IF NOT EXISTS `ix_ads_campaigns_google_customer_id` ON `ads_campaigns` (`google_customer_id`);
@@ -1407,6 +1433,10 @@ CREATE TABLE IF NOT EXISTS tutorial_popups (
 	PRIMARY KEY (id)
 );
 
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE tutorial_popups
+  ADD COLUMN IF NOT EXISTS page_element           VARCHAR(500)      DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_sequence_order` ON `tutorial_popups` (`sequence_order`);
 CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_page_path` ON `tutorial_popups` (`page_path`);
 CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_is_active` ON `tutorial_popups` (`is_active`);
@@ -1504,6 +1534,11 @@ CREATE TABLE IF NOT EXISTS ad_groups (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id) ON DELETE CASCADE
 );
+
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE ad_groups
+  ADD COLUMN IF NOT EXISTS max_cpc_cents          INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS google_ad_group_id     VARCHAR(64)       DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_ad_groups_google_ad_group_id` ON `ad_groups` (`google_ad_group_id`);
 CREATE INDEX IF NOT EXISTS `ix_ad_groups_campaign_id` ON `ad_groups` (`campaign_id`);
@@ -1705,6 +1740,12 @@ CREATE TABLE IF NOT EXISTS crm_jobs (
 	CONSTRAINT uq_crm_job UNIQUE (crm_connection_id, external_job_id), 
 	FOREIGN KEY(crm_connection_id) REFERENCES crm_connections (id)
 );
+
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE crm_jobs
+  ADD COLUMN IF NOT EXISTS appointment_at                 DATETIME  DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS appointment_reminder_sent_at   DATETIME  DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS invoiced_at                    DATETIME  DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_crm_jobs_crm_connection_id` ON `crm_jobs` (`crm_connection_id`);
 CREATE INDEX IF NOT EXISTS `ix_crm_jobs_job_date` ON `crm_jobs` (`job_date`);
@@ -2356,6 +2397,13 @@ CREATE TABLE IF NOT EXISTS users (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS phone_number           VARCHAR(20)       DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS sms_opt_in             BOOLEAN           NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS phone_verified         BOOLEAN           NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS phone_verified_at      TIMESTAMP         DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_users_role` ON `users` (`role`);
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_users_email` ON `users` (`email`);
 CREATE INDEX IF NOT EXISTS `ix_users_account_id` ON `users` (`account_id`);
@@ -2839,6 +2887,10 @@ CREATE TABLE IF NOT EXISTS google_ads_grader_reports (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE google_ads_grader_reports
+  ADD COLUMN IF NOT EXISTS shareable_token        VARCHAR(64)       DEFAULT NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_google_ads_grader_reports_shareable_token` ON `google_ads_grader_reports` (`shareable_token`);
 CREATE INDEX IF NOT EXISTS `ix_google_ads_grader_reports_google_ads_customer_id` ON `google_ads_grader_reports` (`google_ads_customer_id`);
 CREATE INDEX IF NOT EXISTS `ix_google_ads_grader_reports_user_id` ON `google_ads_grader_reports` (`user_id`);
@@ -2859,6 +2911,11 @@ CREATE TABLE IF NOT EXISTS keywords (
 	CONSTRAINT uq_ads_adgroup_kw UNIQUE (ad_group_id, text, match_type), 
 	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id) ON DELETE CASCADE
 );
+
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE keywords
+  ADD COLUMN IF NOT EXISTS max_cpc_cents          INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS google_keyword_id      VARCHAR(64)       DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_keywords_google_keyword_id` ON `keywords` (`google_keyword_id`);
 CREATE INDEX IF NOT EXISTS `ix_keywords_ad_group_id` ON `keywords` (`ad_group_id`);
@@ -3549,6 +3606,12 @@ CREATE TABLE IF NOT EXISTS lead_contact_emails (
 	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id)
 );
 
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE lead_contact_emails
+  ADD COLUMN IF NOT EXISTS to_email               VARCHAR(255)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS email_provider         VARCHAR(50)       DEFAULT 'mailgun',
+  ADD COLUMN IF NOT EXISTS brevo_message_id       VARCHAR(255)      DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_lead_contact_emails_brevo_message_id` ON `lead_contact_emails` (`brevo_message_id`);
 CREATE INDEX IF NOT EXISTS `ix_lead_contact_emails_lead_id` ON `lead_contact_emails` (`lead_id`);
 CREATE INDEX IF NOT EXISTS `ix_lead_contact_emails_campaign_id` ON `lead_contact_emails` (`campaign_id`);
@@ -4197,6 +4260,15 @@ CREATE TABLE IF NOT EXISTS campaign_budget_groups (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE campaign_budget_groups
+  ADD COLUMN IF NOT EXISTS target_location        VARCHAR(255)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_type          ENUM('city','state','zip','dma','radius','country','custom') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_radius_miles  INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lat           DECIMAL(10,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lng           DECIMAL(11,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_criteria_ids  TEXT              DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS campaign_budget_assignments (
     id INT AUTO_INCREMENT PRIMARY KEY,
 
@@ -4261,6 +4333,11 @@ CREATE TABLE IF NOT EXISTS digest_send_log (
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_digest_send (account_id, digest_date, channel)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ensure migration-added columns exist on pre-existing tables
+ALTER TABLE digest_send_log
+  ADD COLUMN IF NOT EXISTS blocked_reason         TEXT              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS confidence             DECIMAL(4,3)      DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS digest_circuit_breaker (
     account_id          INT         NOT NULL PRIMARY KEY,

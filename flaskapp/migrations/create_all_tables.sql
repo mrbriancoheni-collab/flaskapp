@@ -2637,8 +2637,7 @@ CREATE TABLE IF NOT EXISTS ad_groups (
 	google_ad_group_id VARCHAR(64), 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id) ON DELETE CASCADE
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `ad_groups` tables
@@ -2682,8 +2681,7 @@ CREATE TABLE IF NOT EXISTS aggregator_leads (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_aggregator_lead_external UNIQUE (account_id, platform, external_lead_id), 
-	FOREIGN KEY(aggregator_account_id) REFERENCES aggregator_accounts (id) ON DELETE CASCADE
+	CONSTRAINT uq_aggregator_lead_external UNIQUE (account_id, platform, external_lead_id) 
 );
 
 -- Ensure all columns exist on pre-existing `aggregator_leads` tables
@@ -2728,8 +2726,7 @@ CREATE TABLE IF NOT EXISTS auction_insights (
 	outranking_share FLOAT, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_auction_insight UNIQUE (account_id, campaign_id, date, domain), 
-	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id)
+	CONSTRAINT uq_auction_insight UNIQUE (account_id, campaign_id, date, domain) 
 );
 
 -- Ensure all columns exist on pre-existing `auction_insights` tables
@@ -2773,8 +2770,7 @@ CREATE TABLE IF NOT EXISTS call_events (
 	created_at DATETIME NOT NULL, 
 	raw_payload JSON, 
 	PRIMARY KEY (id), 
-	UNIQUE (call_sid), 
-	FOREIGN KEY(tracking_number_id) REFERENCES call_tracking_numbers (id)
+	UNIQUE (call_sid) 
 );
 
 -- Ensure all columns exist on pre-existing `call_events` tables
@@ -2815,8 +2811,7 @@ CREATE TABLE IF NOT EXISTS campaign_drafts (
 	status ENUM('draft','approved','uploaded') NOT NULL DEFAULT 'draft', 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(profile_id) REFERENCES business_profiles (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `campaign_drafts` tables
@@ -2847,8 +2842,7 @@ CREATE TABLE IF NOT EXISTS channel_lead_entries (
 	notes TEXT, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_channel_lead_period UNIQUE (channel_id, period_year, period_month), 
-	FOREIGN KEY(channel_id) REFERENCES marketing_channels (id) ON DELETE CASCADE
+	CONSTRAINT uq_channel_lead_period UNIQUE (channel_id, period_year, period_month) 
 );
 
 -- Ensure all columns exist on pre-existing `channel_lead_entries` tables
@@ -2878,8 +2872,7 @@ CREATE TABLE IF NOT EXISTS channel_spend_entries (
 	notes TEXT, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_channel_spend_period UNIQUE (channel_id, period_year, period_month), 
-	FOREIGN KEY(channel_id) REFERENCES marketing_channels (id) ON DELETE CASCADE
+	CONSTRAINT uq_channel_spend_period UNIQUE (channel_id, period_year, period_month) 
 );
 
 -- Ensure all columns exist on pre-existing `channel_spend_entries` tables
@@ -2919,8 +2912,7 @@ CREATE TABLE IF NOT EXISTS crm_estimates (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_crm_estimate UNIQUE (crm_connection_id, external_estimate_id), 
-	FOREIGN KEY(crm_connection_id) REFERENCES crm_connections (id)
+	CONSTRAINT uq_crm_estimate UNIQUE (crm_connection_id, external_estimate_id) 
 );
 
 -- Ensure all columns exist on pre-existing `crm_estimates` tables
@@ -2971,8 +2963,7 @@ CREATE TABLE IF NOT EXISTS crm_jobs (
 	created_at DATETIME NOT NULL, 
 	synced_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_crm_job UNIQUE (crm_connection_id, external_job_id), 
-	FOREIGN KEY(crm_connection_id) REFERENCES crm_connections (id)
+	CONSTRAINT uq_crm_job UNIQUE (crm_connection_id, external_job_id) 
 );
 
 -- Ensure all columns exist on pre-existing `crm_jobs` tables
@@ -3022,8 +3013,7 @@ CREATE TABLE IF NOT EXISTS daypart_bid_adjustments (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_daypart_adj UNIQUE (campaign_id, day_of_week, hour), 
-	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id)
+	CONSTRAINT uq_daypart_adj UNIQUE (campaign_id, day_of_week, hour) 
 );
 
 -- Ensure all columns exist on pre-existing `daypart_bid_adjustments` tables
@@ -3059,8 +3049,7 @@ CREATE TABLE IF NOT EXISTS email_sequences (
 	replied_count INTEGER, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_sequences` tables
@@ -3089,8 +3078,7 @@ CREATE TABLE IF NOT EXISTS email_unsubscribes (
 	unsubscribed_from_campaign_id INTEGER, 
 	reason VARCHAR(500), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(unsubscribed_from_campaign_id) REFERENCES lead_campaigns (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_unsubscribes` tables
@@ -3114,8 +3102,7 @@ CREATE TABLE IF NOT EXISTS fb_ads (
 	status VARCHAR(32), 
 	synced_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_fb_ad UNIQUE (account_id, fb_ad_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_fb_ad UNIQUE (account_id, fb_ad_id) 
 );
 
 -- Ensure all columns exist on pre-existing `fb_ads` tables
@@ -3146,8 +3133,7 @@ CREATE TABLE IF NOT EXISTS fb_adsets (
 	bid_amount BIGINT, 
 	synced_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_fb_adset UNIQUE (account_id, fb_adset_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_fb_adset UNIQUE (account_id, fb_adset_id) 
 );
 
 -- Ensure all columns exist on pre-existing `fb_adsets` tables
@@ -3180,8 +3166,7 @@ CREATE TABLE IF NOT EXISTS fb_campaigns (
 	stop_time DATETIME, 
 	synced_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_fb_campaign UNIQUE (account_id, fb_campaign_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_fb_campaign UNIQUE (account_id, fb_campaign_id) 
 );
 
 -- Ensure all columns exist on pre-existing `fb_campaigns` tables
@@ -3216,8 +3201,7 @@ CREATE TABLE IF NOT EXISTS fb_daily_insights (
 	cpc NUMERIC(10, 4), 
 	ctr NUMERIC(8, 4), 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_fb_daily_insight UNIQUE (account_id, fb_campaign_id, date), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_fb_daily_insight UNIQUE (account_id, fb_campaign_id, date) 
 );
 
 -- Ensure all columns exist on pre-existing `fb_daily_insights` tables
@@ -3256,8 +3240,7 @@ CREATE TABLE IF NOT EXISTS glsa_leads (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_glsa_leads_provider UNIQUE (glsa_account_id, lead_id), 
-	FOREIGN KEY(glsa_account_id) REFERENCES glsa_accounts (id) ON DELETE CASCADE
+	CONSTRAINT uq_glsa_leads_provider UNIQUE (glsa_account_id, lead_id) 
 );
 
 -- Ensure all columns exist on pre-existing `glsa_leads` tables
@@ -3302,8 +3285,7 @@ CREATE TABLE IF NOT EXISTS glsa_profiles (
 	last_synced_at DATETIME, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(glsa_account_id) REFERENCES glsa_accounts (id) ON DELETE CASCADE
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `glsa_profiles` tables
@@ -3346,8 +3328,7 @@ CREATE TABLE IF NOT EXISTS keyword_overlaps (
 	match_type VARCHAR(20), 
 	detected_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_overlap_group_accounts_kw_match UNIQUE (group_id, account_id_a, account_id_b, keyword_text, match_type), 
-	FOREIGN KEY(group_id) REFERENCES location_groups (id)
+	CONSTRAINT uq_overlap_group_accounts_kw_match UNIQUE (group_id, account_id_a, account_id_b, keyword_text, match_type) 
 );
 
 -- Ensure all columns exist on pre-existing `keyword_overlaps` tables
@@ -3371,8 +3352,7 @@ CREATE TABLE IF NOT EXISTS label_map (
 	entity_type VARCHAR(32) NOT NULL, 
 	entity_id BIGINT NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_label_entity UNIQUE (label_id, entity_type, entity_id), 
-	FOREIGN KEY(label_id) REFERENCES labels (id) ON DELETE CASCADE
+	CONSTRAINT uq_label_entity UNIQUE (label_id, entity_type, entity_id) 
 );
 
 -- Ensure all columns exist on pre-existing `label_map` tables
@@ -3402,8 +3382,7 @@ CREATE TABLE IF NOT EXISTS lead_attributions (
 	job_completed_at DATETIME, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(channel_id) REFERENCES marketing_channels (id) ON DELETE SET NULL
+	PRIMARY KEY (id),  NULL
 );
 
 -- Ensure all columns exist on pre-existing `lead_attributions` tables
@@ -3448,8 +3427,7 @@ CREATE TABLE IF NOT EXISTS linkedin_campaigns (
 	last_generation_date DATE, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `linkedin_campaigns` tables
@@ -3485,8 +3463,7 @@ CREATE TABLE IF NOT EXISTS linkedin_categories (
 	last_post_date DATE, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `linkedin_categories` tables
@@ -3523,8 +3500,7 @@ CREATE TABLE IF NOT EXISTS linkedin_scheduled_posts (
 	error_message TEXT, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `linkedin_scheduled_posts` tables
@@ -3556,8 +3532,7 @@ CREATE TABLE IF NOT EXISTS location_group_members (
 	location_label VARCHAR(120), 
 	joined_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_lgm_group_account UNIQUE (group_id, account_id), 
-	FOREIGN KEY(group_id) REFERENCES location_groups (id)
+	CONSTRAINT uq_lgm_group_account UNIQUE (group_id, account_id) 
 );
 
 -- Ensure all columns exist on pre-existing `location_group_members` tables
@@ -3577,8 +3552,7 @@ CREATE TABLE IF NOT EXISTS optimizer_actions (
 	change_set_json TEXT NOT NULL, 
 	result_json TEXT, 
 	status VARCHAR(16) NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(recommendation_id) REFERENCES optimizer_recommendations (id) ON DELETE CASCADE
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `optimizer_actions` tables
@@ -3616,8 +3590,7 @@ CREATE TABLE IF NOT EXISTS pov_profiles (
 	created_at DATETIME, 
 	updated_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_account_slug UNIQUE (account_id, slug), 
-	FOREIGN KEY(site_id) REFERENCES wp_sites (id)
+	CONSTRAINT uq_account_slug UNIQUE (account_id, slug) 
 );
 
 -- Ensure all columns exist on pre-existing `pov_profiles` tables
@@ -3661,8 +3634,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_capacity (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_st_capacity_per_day UNIQUE (account_id, capacity_date, st_business_unit_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_st_capacity_per_day UNIQUE (account_id, capacity_date, st_business_unit_id) 
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_capacity` tables
@@ -3711,8 +3683,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_customers (
 	st_created_at DATETIME, 
 	st_modified_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_st_customer_per_account UNIQUE (account_id, st_customer_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_st_customer_per_account UNIQUE (account_id, st_customer_id) 
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_customers` tables
@@ -3758,8 +3729,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_job_types (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_st_job_type_per_account UNIQUE (account_id, st_job_type_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_st_job_type_per_account UNIQUE (account_id, st_job_type_id) 
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_job_types` tables
@@ -3805,8 +3775,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_jobs (
 	st_created_at DATETIME, 
 	st_modified_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_st_job_per_account UNIQUE (account_id, st_job_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_st_job_per_account UNIQUE (account_id, st_job_id) 
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_jobs` tables
@@ -3866,8 +3835,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_sync_logs (
 	error_message TEXT, 
 	error_details JSON, 
 	api_calls_made INTEGER, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_sync_logs` tables
@@ -3909,8 +3877,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_technicians (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_st_technician_per_account UNIQUE (account_id, st_technician_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_st_technician_per_account UNIQUE (account_id, st_technician_id) 
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_technicians` tables
@@ -3940,8 +3907,7 @@ CREATE TABLE IF NOT EXISTS shared_negative_items (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_list_kw UNIQUE (list_id, text, match_type), 
-	FOREIGN KEY(list_id) REFERENCES shared_negative_lists (id) ON DELETE CASCADE
+	CONSTRAINT uq_list_kw UNIQUE (list_id, text, match_type) 
 );
 
 -- Ensure all columns exist on pre-existing `shared_negative_items` tables
@@ -3962,9 +3928,7 @@ CREATE TABLE IF NOT EXISTS shared_negative_map (
 	campaign_id INTEGER NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_list_campaign UNIQUE (list_id, campaign_id), 
-	FOREIGN KEY(list_id) REFERENCES shared_negative_lists (id) ON DELETE CASCADE, 
-	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id) ON DELETE CASCADE
+	CONSTRAINT uq_list_campaign UNIQUE (list_id, campaign_id),  
 );
 
 -- Ensure all columns exist on pre-existing `shared_negative_map` tables
@@ -3995,8 +3959,7 @@ CREATE TABLE IF NOT EXISTS social_calendar_posts (
 	engagement_rate FLOAT, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id) ON DELETE CASCADE
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `social_calendar_posts` tables
@@ -4032,8 +3995,7 @@ CREATE TABLE IF NOT EXISTS suggestions (
 	accepted BOOL NOT NULL DEFAULT '0', 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(snapshot_id) REFERENCES performance_snapshots (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `suggestions` tables
@@ -4067,8 +4029,7 @@ CREATE TABLE IF NOT EXISTS users (
 	phone_verified_at DATETIME, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `users` tables
@@ -4109,8 +4070,7 @@ CREATE TABLE IF NOT EXISTS wp_jobs (
 	last_error TEXT, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(site_id) REFERENCES wp_sites (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `wp_jobs` tables
@@ -4139,8 +4099,7 @@ CREATE TABLE IF NOT EXISTS wp_keyword_rank_snapshots (
 	snapshot_date DATE NOT NULL, 
 	created_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_kw_snapshot UNIQUE (account_id, url, keyword, snapshot_date), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	CONSTRAINT uq_kw_snapshot UNIQUE (account_id, url, keyword, snapshot_date) 
 );
 
 -- Ensure all columns exist on pre-existing `wp_keyword_rank_snapshots` tables
@@ -4190,9 +4149,7 @@ CREATE TABLE IF NOT EXISTS ad_creatives (
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	published_at DATETIME, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `ad_creatives` tables
@@ -4241,10 +4198,7 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
 	ip VARCHAR(45), 
 	user_agent VARCHAR(255), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(admin_user_id) REFERENCES users (id), 
-	FOREIGN KEY(target_user_id) REFERENCES users (id), 
-	FOREIGN KEY(target_account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id), ,  
 );
 
 -- Ensure all columns exist on pre-existing `admin_audit_logs` tables
@@ -4285,8 +4239,7 @@ CREATE TABLE IF NOT EXISTS ads (
 	test_name VARCHAR(128), 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id) ON DELETE CASCADE
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `ads` tables
@@ -4331,8 +4284,7 @@ CREATE TABLE IF NOT EXISTS agent_knowledge_sources (
 	fetch_error TEXT, 
 	created_at DATETIME, 
 	updated_at DATETIME, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(approved_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `agent_knowledge_sources` tables
@@ -4371,8 +4323,7 @@ CREATE TABLE IF NOT EXISTS alert_settings (
 	max_alerts_per_day INTEGER NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `alert_settings` tables
@@ -4412,9 +4363,7 @@ CREATE TABLE IF NOT EXISTS alerts (
 	email_sent BOOL NOT NULL, 
 	action_url VARCHAR(512), 
 	action_text VARCHAR(100), 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `alerts` tables
@@ -4459,9 +4408,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 	ip_address VARCHAR(45), 
 	user_agent VARCHAR(255), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `audit_logs` tables
@@ -4505,9 +4452,7 @@ CREATE TABLE IF NOT EXISTS budget_trackers (
 	last_spend_amount INTEGER, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `budget_trackers` tables
@@ -4552,8 +4497,7 @@ CREATE TABLE IF NOT EXISTS campaign_uploads (
 	error_text TEXT, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(campaign_draft_id) REFERENCES campaign_drafts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `campaign_uploads` tables
@@ -4595,9 +4539,7 @@ CREATE TABLE IF NOT EXISTS crm_contacts (
 	crawl_attempts INTEGER NOT NULL, 
 	owner_user_id INTEGER, 
 	account_id INTEGER, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(owner_user_id) REFERENCES users (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `crm_contacts` tables
@@ -4641,8 +4583,7 @@ CREATE TABLE IF NOT EXISTS email_templates (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	is_active BOOL NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(created_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_templates` tables
@@ -4670,8 +4611,7 @@ CREATE TABLE IF NOT EXISTS email_workflows (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	is_active BOOL NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(created_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_workflows` tables
@@ -4738,9 +4678,7 @@ CREATE TABLE IF NOT EXISTS facebook_ads_grader_reports (
 	pdf_download_count INTEGER, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `facebook_ads_grader_reports` tables
@@ -4816,8 +4754,7 @@ CREATE TABLE IF NOT EXISTS glsa_call_records (
 	reviewer_notes TEXT, 
 	created_at DATETIME, 
 	updated_at DATETIME, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(lead_id) REFERENCES glsa_leads (id) ON DELETE CASCADE
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `glsa_call_records` tables
@@ -4879,9 +4816,7 @@ CREATE TABLE IF NOT EXISTS google_ads_grader_reports (
 	pdf_download_count INTEGER NOT NULL DEFAULT '0', 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `google_ads_grader_reports` tables
@@ -4948,8 +4883,7 @@ CREATE TABLE IF NOT EXISTS keywords (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_ads_adgroup_kw UNIQUE (ad_group_id, text, match_type), 
-	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id) ON DELETE CASCADE
+	CONSTRAINT uq_ads_adgroup_kw UNIQUE (ad_group_id, text, match_type) 
 );
 
 -- Ensure all columns exist on pre-existing `keywords` tables
@@ -4982,9 +4916,7 @@ CREATE TABLE IF NOT EXISTS linkedin_category_topics (
 	used_date DATE, 
 	post_id INTEGER, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(category_id) REFERENCES linkedin_categories (id) ON DELETE CASCADE, 
-	FOREIGN KEY(post_id) REFERENCES linkedin_scheduled_posts (id) ON DELETE SET NULL
+	PRIMARY KEY (id), ,  NULL
 );
 
 -- Ensure all columns exist on pre-existing `linkedin_category_topics` tables
@@ -5011,10 +4943,7 @@ CREATE TABLE IF NOT EXISTS negative_keywords (
 	match_type VARCHAR(16) NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id), 
-	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id), 
-	FOREIGN KEY(list_id) REFERENCES shared_negative_lists (id)
+	PRIMARY KEY (id), ,  
 );
 
 -- Ensure all columns exist on pre-existing `negative_keywords` tables
@@ -5053,8 +4982,7 @@ CREATE TABLE IF NOT EXISTS page_views (
 	utm_campaign VARCHAR(100), 
 	utm_term VARCHAR(100), 
 	utm_content VARCHAR(100), 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `page_views` tables
@@ -5099,8 +5027,7 @@ CREATE TABLE IF NOT EXISTS roi_settings (
 	category VARCHAR(64), 
 	updated_at DATETIME, 
 	updated_by INTEGER, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(updated_by) REFERENCES users (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `roi_settings` tables
@@ -5136,9 +5063,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_connections (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	created_by_user_id INTEGER, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(created_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_connections` tables
@@ -5176,9 +5101,7 @@ CREATE TABLE IF NOT EXISTS team_invites (
 	expires_at DATETIME NOT NULL, 
 	accepted_at DATETIME, 
 	revoked_at DATETIME, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(invited_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `team_invites` tables
@@ -5208,9 +5131,7 @@ CREATE TABLE IF NOT EXISTS team_members (
 	joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	last_active_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_account_user UNIQUE (account_id, user_id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	CONSTRAINT uq_account_user UNIQUE (account_id, user_id),  
 );
 
 -- Ensure all columns exist on pre-existing `team_members` tables
@@ -5234,9 +5155,7 @@ CREATE TABLE IF NOT EXISTS tutorial_user_progress (
 	dismissed_at DATETIME, 
 	dismissed_action VARCHAR(50), 
 	view_count INTEGER NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id), 
-	FOREIGN KEY(popup_id) REFERENCES tutorial_popups (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `tutorial_user_progress` tables
@@ -5270,8 +5189,7 @@ CREATE TABLE IF NOT EXISTS user_oauth_providers (
 	last_login_at DATETIME, 
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_user_provider UNIQUE (user_id, provider), 
-	CONSTRAINT uq_provider_user_id UNIQUE (provider, provider_user_id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	CONSTRAINT uq_provider_user_id UNIQUE (provider, provider_user_id) 
 );
 
 -- Ensure all columns exist on pre-existing `user_oauth_providers` tables
@@ -5301,9 +5219,7 @@ CREATE TABLE IF NOT EXISTS wp_logs (
 	level VARCHAR(16) NOT NULL, 
 	message TEXT NOT NULL, 
 	created_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(site_id) REFERENCES wp_sites (id), 
-	FOREIGN KEY(job_id) REFERENCES wp_jobs (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `wp_logs` tables
@@ -5333,10 +5249,7 @@ CREATE TABLE IF NOT EXISTS ad_analytics_events (
 	event_data JSON, 
 	session_id VARCHAR(255), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id), 
-	FOREIGN KEY(account_id) REFERENCES accounts (id), 
-	FOREIGN KEY(creative_id) REFERENCES ad_creatives (id)
+	PRIMARY KEY (id), ,  
 );
 
 -- Ensure all columns exist on pre-existing `ad_analytics_events` tables
@@ -5380,8 +5293,7 @@ CREATE TABLE IF NOT EXISTS ad_creative_variations (
 	conversions INTEGER, 
 	is_winner BOOL, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(parent_creative_id) REFERENCES ad_creatives (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `ad_creative_variations` tables
@@ -5414,9 +5326,7 @@ CREATE TABLE IF NOT EXISTS ad_generation_jobs (
 	error_message TEXT, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	completed_at DATETIME, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(user_id) REFERENCES users (id), 
-	FOREIGN KEY(creative_id) REFERENCES ad_creatives (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `ad_generation_jobs` tables
@@ -5444,8 +5354,7 @@ CREATE TABLE IF NOT EXISTS agent_knowledge_cache (
 	key_insights JSON, 
 	refreshed_at DATETIME, 
 	token_count INTEGER, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(source_id) REFERENCES agent_knowledge_sources (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `agent_knowledge_cache` tables
@@ -5474,9 +5383,7 @@ CREATE TABLE IF NOT EXISTS budget_alerts (
 	acknowledged BOOL NOT NULL, 
 	acknowledged_at DATETIME, 
 	acknowledged_by_user_id INTEGER, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(budget_tracker_id) REFERENCES budget_trackers (id), 
-	FOREIGN KEY(acknowledged_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `budget_alerts` tables
@@ -5514,8 +5421,7 @@ CREATE TABLE IF NOT EXISTS company_contacts (
 	role_category VARCHAR(50), 
 	source VARCHAR(128), 
 	discovered_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `company_contacts` tables
@@ -5544,10 +5450,7 @@ CREATE TABLE IF NOT EXISTS contact_group_members (
 	added_at DATETIME NOT NULL, 
 	added_by_user_id INTEGER, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_contact_group UNIQUE (contact_id, group_id), 
-	FOREIGN KEY(contact_id) REFERENCES crm_contacts (id), 
-	FOREIGN KEY(group_id) REFERENCES contact_groups (id), 
-	FOREIGN KEY(added_by_user_id) REFERENCES users (id)
+	CONSTRAINT uq_contact_group UNIQUE (contact_id, group_id), ,  
 );
 
 -- Ensure all columns exist on pre-existing `contact_group_members` tables
@@ -5577,9 +5480,7 @@ CREATE TABLE IF NOT EXISTS emails_sent (
 	delivered BOOL NOT NULL, 
 	bounced BOOL NOT NULL, 
 	bounced_at DATETIME, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id), 
-	FOREIGN KEY(sent_by_user_id) REFERENCES users (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `emails_sent` tables
@@ -5637,9 +5538,7 @@ CREATE TABLE IF NOT EXISTS leads (
 	extra_data JSON, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id), 
-	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `leads` tables
@@ -5693,8 +5592,7 @@ CREATE TABLE IF NOT EXISTS rsa_assets (
 	conversions FLOAT NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_rsa_asset UNIQUE (google_ad_id, asset_type, asset_text), 
-	FOREIGN KEY(ad_id) REFERENCES ads (id)
+	CONSTRAINT uq_rsa_asset UNIQUE (google_ad_id, asset_type, asset_text) 
 );
 
 -- Ensure all columns exist on pre-existing `rsa_assets` tables
@@ -5730,10 +5628,7 @@ CREATE TABLE IF NOT EXISTS search_terms (
 	added_as_keyword BOOL NOT NULL, 
 	added_as_negative BOOL NOT NULL, 
 	date DATE NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id), 
-	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id), 
-	FOREIGN KEY(keyword_id) REFERENCES keywords (id)
+	PRIMARY KEY (id), ,  
 );
 
 -- Ensure all columns exist on pre-existing `search_terms` tables
@@ -5770,10 +5665,7 @@ CREATE TABLE IF NOT EXISTS workflow_steps (
 	condition_data JSON, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_workflow_step_order UNIQUE (workflow_id, step_order), 
-	FOREIGN KEY(workflow_id) REFERENCES email_workflows (id), 
-	FOREIGN KEY(email_template_id) REFERENCES email_templates (id), 
-	FOREIGN KEY(alt_email_template_id) REFERENCES email_templates (id)
+	CONSTRAINT uq_workflow_step_order UNIQUE (workflow_id, step_order), ,  
 );
 
 -- Ensure all columns exist on pre-existing `workflow_steps` tables
@@ -5804,8 +5696,7 @@ CREATE TABLE IF NOT EXISTS email_clicks (
 	url VARCHAR(2048) NOT NULL, 
 	ip_address VARCHAR(45), 
 	user_agent VARCHAR(512), 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(email_sent_id) REFERENCES emails_sent (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_clicks` tables
@@ -5828,8 +5719,7 @@ CREATE TABLE IF NOT EXISTS email_opens (
 	opened_at DATETIME NOT NULL, 
 	ip_address VARCHAR(45), 
 	user_agent VARCHAR(512), 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(email_sent_id) REFERENCES emails_sent (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_opens` tables
@@ -5863,9 +5753,7 @@ CREATE TABLE IF NOT EXISTS lead_contacts (
 	unsubscribed_at DATETIME, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(lead_id) REFERENCES leads (id), 
-	FOREIGN KEY(company_contact_id) REFERENCES company_contacts (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `lead_contacts` tables
@@ -5913,9 +5801,7 @@ CREATE TABLE IF NOT EXISTS lead_emails_sent (
 	error_message TEXT, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(lead_id) REFERENCES leads (id), 
-	FOREIGN KEY(sequence_id) REFERENCES email_sequences (id)
+	PRIMARY KEY (id),  
 );
 
 -- Ensure all columns exist on pre-existing `lead_emails_sent` tables
@@ -5960,11 +5846,7 @@ CREATE TABLE IF NOT EXISTS workflow_enrollments (
 	last_email_sent_id INTEGER, 
 	enrolled_by_user_id INTEGER, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_workflow_enrollment UNIQUE (workflow_id, crm_contact_id), 
-	FOREIGN KEY(workflow_id) REFERENCES email_workflows (id), 
-	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id), 
-	FOREIGN KEY(last_email_sent_id) REFERENCES emails_sent (id), 
-	FOREIGN KEY(enrolled_by_user_id) REFERENCES users (id)
+	CONSTRAINT uq_workflow_enrollment UNIQUE (workflow_id, crm_contact_id), , ,  
 );
 
 -- Ensure all columns exist on pre-existing `workflow_enrollments` tables
@@ -6013,8 +5895,7 @@ CREATE TABLE IF NOT EXISTS email_conversations (
 	last_ai_reply_at DATETIME, 
 	escalated_at DATETIME, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(lead_contact_id) REFERENCES lead_contacts (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_conversations` tables
@@ -6063,10 +5944,7 @@ CREATE TABLE IF NOT EXISTS lead_contact_emails (
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_lead_contact_emails_contact_step UNIQUE (contact_id, sequence_step), 
-	FOREIGN KEY(contact_id) REFERENCES lead_contacts (id), 
-	FOREIGN KEY(lead_id) REFERENCES leads (id), 
-	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id)
+	CONSTRAINT uq_lead_contact_emails_contact_step UNIQUE (contact_id, sequence_step), ,  
 );
 
 -- Ensure all columns exist on pre-existing `lead_contact_emails` tables
@@ -6117,8 +5995,7 @@ CREATE TABLE IF NOT EXISTS conversation_alerts (
 	dismissed BOOL, 
 	dismissed_at DATETIME, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(conversation_id) REFERENCES email_conversations (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `conversation_alerts` tables
@@ -6160,8 +6037,7 @@ CREATE TABLE IF NOT EXISTS email_conversation_messages (
 	received_at DATETIME, 
 	sent_at DATETIME, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(conversation_id) REFERENCES email_conversations (id)
+	PRIMARY KEY (id) 
 );
 
 -- Ensure all columns exist on pre-existing `email_conversation_messages` tables
@@ -6274,8 +6150,7 @@ CREATE TABLE IF NOT EXISTS billboard_campaigns (
   creative_type ENUM('ai_generated','uploaded') DEFAULT 'ai_generated',
   notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Ensure all columns exist on pre-existing `billboard_campaigns` tables
@@ -6309,8 +6184,6 @@ CREATE TABLE IF NOT EXISTS billboard_campaign_locations (
   estimated_total_plays INT NOT NULL DEFAULT 0,
   estimated_impressions INT NOT NULL DEFAULT 0,
   estimated_cost DECIMAL(10,2) NOT NULL DEFAULT 0,
-  FOREIGN KEY (campaign_id) REFERENCES billboard_campaigns(id) ON DELETE CASCADE,
-  FOREIGN KEY (location_id) REFERENCES billboard_locations(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Ensure all columns exist on pre-existing `billboard_campaign_locations` tables
@@ -6577,8 +6450,7 @@ CREATE TABLE IF NOT EXISTS ml_predictions (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_model (model_id),
     INDEX idx_account_campaign (account_id, campaign_id),
-    INDEX idx_prediction_date (prediction_date),
-    FOREIGN KEY (model_id) REFERENCES ml_models(id) ON DELETE CASCADE
+    INDEX idx_prediction_date (prediction_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `ml_predictions` tables
@@ -6730,8 +6602,6 @@ CREATE TABLE IF NOT EXISTS campaign_performance_history (
     INDEX idx_day_of_week (day_of_week),
 
     -- Foreign keys
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-    FOREIGN KEY (campaign_id) REFERENCES ads_campaigns(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_performance_history` tables
@@ -6934,7 +6804,6 @@ CREATE TABLE IF NOT EXISTS budget_forecasts (
     INDEX idx_period_start (period_start),
 
     -- Foreign keys
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `budget_forecasts` tables
@@ -7004,7 +6873,6 @@ CREATE TABLE IF NOT EXISTS capacity_tracking (
     INDEX idx_utilization (capacity_utilization),
 
     -- Foreign keys
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS budget_anomalies (
@@ -7055,10 +6923,7 @@ CREATE TABLE IF NOT EXISTS budget_anomalies (
     INDEX idx_anomaly_type (anomaly_type),
     INDEX idx_campaign (campaign_id),
 
-    -- Foreign keys
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-    FOREIGN KEY (campaign_id) REFERENCES ads_campaigns(id) ON DELETE SET NULL,
-    FOREIGN KEY (budget_group_id) REFERENCES campaign_budget_groups(id) ON DELETE SET NULL
+    -- Foreign keys, NULL, NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `budget_anomalies` tables
@@ -7122,7 +6987,6 @@ CREATE TABLE IF NOT EXISTS campaign_budget_groups (
     INDEX idx_priority (priority),
 
     -- Foreign keys
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_budget_groups` tables
@@ -7166,8 +7030,6 @@ CREATE TABLE IF NOT EXISTS campaign_budget_assignments (
     INDEX idx_budget_group (budget_group_id),
 
     -- Foreign keys
-    FOREIGN KEY (campaign_id) REFERENCES ads_campaigns(id) ON DELETE CASCADE,
-    FOREIGN KEY (budget_group_id) REFERENCES campaign_budget_groups(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_budget_assignments` tables
@@ -7204,7 +7066,6 @@ CREATE TABLE IF NOT EXISTS campaign_budget_group_spend (
     INDEX idx_budget_status (budget_status),
 
     -- Foreign keys
-    FOREIGN KEY (budget_group_id) REFERENCES campaign_budget_groups(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_budget_group_spend` tables
@@ -7451,7 +7312,6 @@ CREATE TABLE IF NOT EXISTS agent_configurations (
     INDEX idx_enabled (enabled),
 
     -- Foreign key
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `agent_configurations` tables

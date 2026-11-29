@@ -1,0 +1,102 @@
+# RevForge crontab — paste into cPanel → Cron Jobs
+# All times UTC.  Replace /home/revforge with your actual home path.
+# DISABLE_SCHEDULER=1 must be set in your .env so APScheduler does NOT
+# also run these jobs inside the Passenger worker.
+#
+# Format:
+#   min  hour  dom  month  dow   command
+#
+# ── Every-minute tasks (email queue, WP jobs) ────────────────────────────────
+* * * * * python /home/revforge/flaskapp/run_job.py minutely >> /home/revforge/logs/cron.log 2>&1
+
+# ── Hourly: reminders, CPL spike check, SMS notifications ───────────────────
+0 * * * * python /home/revforge/flaskapp/run_job.py hourly >> /home/revforge/logs/cron.log 2>&1
+
+# ── Nightly data sync (spread 2–8 AM UTC, low traffic window) ───────────────
+# 2:00  WordPress AI agents (site health, content queue)
+0  2 * * * python /home/revforge/flaskapp/run_job.py wp_agents >> /home/revforge/logs/cron.log 2>&1
+
+# 3:00  Google Ads stats sync (yesterday's performance)
+0  3 * * * python /home/revforge/flaskapp/run_job.py gads_stats_sync >> /home/revforge/logs/cron.log 2>&1
+
+# 3:30  Facebook Ads sync (campaigns, adsets, 30-day insights)
+30 3 * * * python /home/revforge/flaskapp/run_job.py fb_sync >> /home/revforge/logs/cron.log 2>&1
+
+# 4:00  Google Ads structure sync (campaigns / ad groups / keywords)
+0  4 * * * python /home/revforge/flaskapp/run_job.py gads_structure_sync >> /home/revforge/logs/cron.log 2>&1
+
+# 4:30  Call view sync (Google Ads call reporting)
+30 4 * * * python /home/revforge/flaskapp/run_job.py call_view_sync >> /home/revforge/logs/cron.log 2>&1
+
+# 5:00  Dayparting analysis + auto-apply bid adjustments
+0  5 * * * python /home/revforge/flaskapp/run_job.py dayparting >> /home/revforge/logs/cron.log 2>&1
+
+# 5:30  Auction insights sync (competitor share-of-voice)
+30 5 * * * python /home/revforge/flaskapp/run_job.py auction_insights >> /home/revforge/logs/cron.log 2>&1
+
+# 6:00  RSA asset performance sync
+0  6 * * * python /home/revforge/flaskapp/run_job.py rsa_sync >> /home/revforge/logs/cron.log 2>&1
+
+# 7:00  Skimmer CRM sync (ST jobs → GCLID match → review emails)
+0  7 * * * python /home/revforge/flaskapp/run_job.py skimmer >> /home/revforge/logs/cron.log 2>&1
+
+# 7:30  Multi-location keyword overlap detection
+30 7 * * * python /home/revforge/flaskapp/run_job.py overlap_detection >> /home/revforge/logs/cron.log 2>&1
+
+# 8:00  Negative keyword agents (search term analysis — 24h data delay)
+0  8 * * * python /home/revforge/flaskapp/run_job.py negative_keyword_agents >> /home/revforge/logs/cron.log 2>&1
+
+# ── AI agent windows — spread across business hours + evening ───────────────
+# Google Ads Tactical agents (every 4h: 10, 14, 18, 22 UTC)
+# Quick wins: bid adjustments, low-CTR pauses, budget pacing
+0 10 * * * python /home/revforge/flaskapp/run_job.py gads_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+0 14 * * * python /home/revforge/flaskapp/run_job.py gads_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+0 18 * * * python /home/revforge/flaskapp/run_job.py gads_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+0 22 * * * python /home/revforge/flaskapp/run_job.py gads_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+
+# Google Ads Operational agents (every 4h: 11, 15, 19, 23 UTC — offset by 1h)
+# CPL monitoring, campaign pausing/scaling, auto-executor
+0 11 * * * python /home/revforge/flaskapp/run_job.py gads_operational_agents >> /home/revforge/logs/cron.log 2>&1
+0 15 * * * python /home/revforge/flaskapp/run_job.py gads_operational_agents >> /home/revforge/logs/cron.log 2>&1
+0 19 * * * python /home/revforge/flaskapp/run_job.py gads_operational_agents >> /home/revforge/logs/cron.log 2>&1
+0 23 * * * python /home/revforge/flaskapp/run_job.py gads_operational_agents >> /home/revforge/logs/cron.log 2>&1
+
+# Google Ads Auto-Executor (every 4h: 12, 16, 20 UTC — offset another 1h)
+# Applies approved negative kw, pauses, bid changes
+0 12 * * * python /home/revforge/flaskapp/run_job.py gads_auto_executor >> /home/revforge/logs/cron.log 2>&1
+0 16 * * * python /home/revforge/flaskapp/run_job.py gads_auto_executor >> /home/revforge/logs/cron.log 2>&1
+0 20 * * * python /home/revforge/flaskapp/run_job.py gads_auto_executor >> /home/revforge/logs/cron.log 2>&1
+
+# Facebook Tactical agents (every 4h: 10:30, 14:30, 18:30, 22:30 UTC)
+# Offset 30 min from Google agents so they don't compete for Anthropic API
+30 10 * * * python /home/revforge/flaskapp/run_job.py fb_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+30 14 * * * python /home/revforge/flaskapp/run_job.py fb_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+30 18 * * * python /home/revforge/flaskapp/run_job.py fb_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+30 22 * * * python /home/revforge/flaskapp/run_job.py fb_tactical_agents >> /home/revforge/logs/cron.log 2>&1
+
+# Facebook Operational agents (every 6h: 09, 15, 21 UTC)
+0  9 * * * python /home/revforge/flaskapp/run_job.py fb_operational_agents >> /home/revforge/logs/cron.log 2>&1
+0 15 * * * python /home/revforge/flaskapp/run_job.py fb_operational_agents >> /home/revforge/logs/cron.log 2>&1
+0 21 * * * python /home/revforge/flaskapp/run_job.py fb_operational_agents >> /home/revforge/logs/cron.log 2>&1
+
+# Offline conversion upload (every 4h: 10, 14, 18, 22 UTC — same window as tactical)
+0 10 * * * python /home/revforge/flaskapp/run_job.py offline_conversions >> /home/revforge/logs/cron.log 2>&1
+0 14 * * * python /home/revforge/flaskapp/run_job.py offline_conversions >> /home/revforge/logs/cron.log 2>&1
+0 18 * * * python /home/revforge/flaskapp/run_job.py offline_conversions >> /home/revforge/logs/cron.log 2>&1
+0 22 * * * python /home/revforge/flaskapp/run_job.py offline_conversions >> /home/revforge/logs/cron.log 2>&1
+
+# Lead automation — morning follow-up (9 AM UTC = 4 AM ET / 5 AM CT)
+0  9 * * * python /home/revforge/flaskapp/run_job.py daily >> /home/revforge/logs/cron.log 2>&1
+
+# ── Weekly jobs (Monday only) ────────────────────────────────────────────────
+# Mon 5:00  Cross-channel strategic orchestrator (must run before strategic agents)
+0  5 * * 1 python /home/revforge/flaskapp/run_job.py strategic_orchestrator >> /home/revforge/logs/cron.log 2>&1
+
+# Mon 6:00  Google Ads strategic agents (portfolio-level, after orchestrator)
+0  6 * * 1 python /home/revforge/flaskapp/run_job.py strategic_agents >> /home/revforge/logs/cron.log 2>&1
+
+# Mon 6:30  Keyword ranking snapshots (GSC pull — after strategic agents)
+30 6 * * 1 python /home/revforge/flaskapp/run_job.py keyword_rankings >> /home/revforge/logs/cron.log 2>&1
+
+# Mon 13:00  Weekly digest email (8 AM ET — readable first thing Monday morning)
+0 13 * * 1 python /home/revforge/flaskapp/run_job.py weekly_digest >> /home/revforge/logs/cron.log 2>&1

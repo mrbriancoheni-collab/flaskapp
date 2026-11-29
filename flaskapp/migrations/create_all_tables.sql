@@ -7411,8 +7411,8 @@ CREATE INDEX IF NOT EXISTS idx_agent_decisions_agent_id ON agent_decisions(agent
 CREATE INDEX IF NOT EXISTS idx_agent_decisions_decision_type ON agent_decisions(decision_type);
 CREATE INDEX IF NOT EXISTS idx_agent_decisions_created_at ON agent_decisions(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_agent_decisions_risk_level ON agent_decisions(risk_level);
-CREATE INDEX IF NOT EXISTS idx_agent_decisions_approval_queue
-CREATE INDEX IF NOT EXISTS idx_agent_decisions_learning
+CREATE INDEX IF NOT EXISTS idx_agent_decisions_approval_queue ON agent_decisions(requires_approval, status, execute_after);
+CREATE INDEX IF NOT EXISTS idx_agent_decisions_learning ON agent_decisions(prediction_accuracy, actual_outcome(64));
 
 -- ===== Agent Execution Log =====
 CREATE TABLE IF NOT EXISTS agent_execution_log (

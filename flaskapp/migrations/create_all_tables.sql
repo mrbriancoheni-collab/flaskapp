@@ -34,8 +34,8 @@ CREATE TABLE IF NOT EXISTS accounts (
 	name VARCHAR(150) NOT NULL, 
 	status VARCHAR(32) NOT NULL DEFAULT 'active', 
 	plan VARCHAR(50), 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -103,8 +103,8 @@ CREATE TABLE IF NOT EXISTS ad_templates (
 	avg_ctr FLOAT, 
 	is_active BOOL, 
 	is_featured BOOL, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -606,8 +606,8 @@ CREATE TABLE IF NOT EXISTS campaign_automation_config (
 	skip_weekends BOOL, 
 	next_run_at DATETIME, 
 	last_run_at DATETIME, 
-	created_at DATETIME DEFAULT (now()), 
-	updated_at DATETIME DEFAULT (now()), 
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -1183,7 +1183,7 @@ CREATE TABLE IF NOT EXISTS geo_points (
 	lng FLOAT, 
 	occurred_at DATETIME, 
 	raw JSON, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -1249,8 +1249,8 @@ CREATE TABLE IF NOT EXISTS google_ads_ai_analysis_tracker (
 	analysis_count_current_month INTEGER NOT NULL DEFAULT '0', 
 	analysis_count_total INTEGER NOT NULL DEFAULT '0', 
 	current_month_year VARCHAR(7), 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -1394,8 +1394,8 @@ CREATE TABLE IF NOT EXISTS lead_campaigns (
 	emails_sent INTEGER, 
 	emails_opened INTEGER, 
 	emails_replied INTEGER, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	scraping_started_at DATETIME, 
 	scraping_completed_at DATETIME, 
 	sending_started_at DATETIME, 
@@ -1931,8 +1931,8 @@ CREATE TABLE IF NOT EXISTS plans (
 	stripe_price_monthly_id VARCHAR(120), 
 	stripe_price_yearly_id VARCHAR(120), 
 	active BOOL NOT NULL DEFAULT '1', 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -2455,8 +2455,8 @@ CREATE TABLE IF NOT EXISTS tutorial_popups (
 	sequence_order INTEGER, 
 	show_once BOOL, 
 	is_active BOOL, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id)
 );
 
@@ -3057,8 +3057,8 @@ CREATE TABLE IF NOT EXISTS email_sequences (
 	sent_count INTEGER, 
 	opened_count INTEGER, 
 	replied_count INTEGER, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id)
 );
@@ -3088,7 +3088,7 @@ CREATE TABLE IF NOT EXISTS email_unsubscribes (
 	email VARCHAR(255) NOT NULL, 
 	unsubscribed_from_campaign_id INTEGER, 
 	reason VARCHAR(500), 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(unsubscribed_from_campaign_id) REFERENCES lead_campaigns (id)
 );
@@ -3446,8 +3446,8 @@ CREATE TABLE IF NOT EXISTS linkedin_campaigns (
 	status VARCHAR(20) NOT NULL DEFAULT 'active', 
 	posts_generated INTEGER NOT NULL DEFAULT '0', 
 	last_generation_date DATE, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
@@ -3480,11 +3480,11 @@ CREATE TABLE IF NOT EXISTS linkedin_categories (
 	unique_expertise TEXT, 
 	post_frequency VARCHAR(20) DEFAULT 'weekly', 
 	priority INTEGER DEFAULT '1', 
-	is_active BOOL NOT NULL DEFAULT 'true', 
+	is_active BOOL NOT NULL DEFAULT 1, 
 	posts_generated INTEGER NOT NULL DEFAULT '0', 
 	last_post_date DATE, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
@@ -3521,8 +3521,8 @@ CREATE TABLE IF NOT EXISTS linkedin_scheduled_posts (
 	status VARCHAR(20) NOT NULL DEFAULT 'scheduled', 
 	posted_at DATETIME, 
 	error_message TEXT, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
@@ -3993,8 +3993,8 @@ CREATE TABLE IF NOT EXISTS social_calendar_posts (
 	post_owner VARCHAR(100), 
 	status VARCHAR(20) NOT NULL DEFAULT 'pending', 
 	engagement_rate FLOAT, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id) ON DELETE CASCADE
 );
@@ -4065,8 +4065,8 @@ CREATE TABLE IF NOT EXISTS users (
 	sms_opt_in BOOL NOT NULL DEFAULT '0', 
 	phone_verified BOOL NOT NULL DEFAULT '0', 
 	phone_verified_at DATETIME, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
@@ -4187,8 +4187,8 @@ CREATE TABLE IF NOT EXISTS ad_creatives (
 	conversions INTEGER, 
 	status ENUM('draft','approved','published','archived') NOT NULL, 
 	extra_data JSON, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	published_at DATETIME, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id), 
@@ -4240,7 +4240,7 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
 	note VARCHAR(1000) NOT NULL DEFAULT '', 
 	ip VARCHAR(45), 
 	user_agent VARCHAR(255), 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(admin_user_id) REFERENCES users (id), 
 	FOREIGN KEY(target_user_id) REFERENCES users (id), 
@@ -4458,7 +4458,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 	context_data JSON, 
 	ip_address VARCHAR(45), 
 	user_agent VARCHAR(255), 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
@@ -4871,14 +4871,14 @@ CREATE TABLE IF NOT EXISTS google_ads_grader_reports (
 	detailed_metrics JSON, 
 	best_practices JSON, 
 	recommendations JSON, 
-	report_date DATETIME NOT NULL DEFAULT (now()), 
+	report_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	date_range_start DATETIME, 
 	date_range_end DATETIME, 
 	shareable_token VARCHAR(64), 
 	pdf_generated BOOL NOT NULL DEFAULT '0', 
 	pdf_download_count INTEGER NOT NULL DEFAULT '0', 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id)
@@ -4978,10 +4978,10 @@ CREATE TABLE IF NOT EXISTS linkedin_category_topics (
 	category_id INTEGER NOT NULL, 
 	topic_idea TEXT NOT NULL, 
 	tone VARCHAR(50) DEFAULT 'professional', 
-	used BOOL NOT NULL DEFAULT 'false', 
+	used BOOL NOT NULL DEFAULT 0, 
 	used_date DATE, 
 	post_id INTEGER, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(category_id) REFERENCES linkedin_categories (id) ON DELETE CASCADE, 
 	FOREIGN KEY(post_id) REFERENCES linkedin_scheduled_posts (id) ON DELETE SET NULL
@@ -5172,7 +5172,7 @@ CREATE TABLE IF NOT EXISTS team_invites (
 	invited_by_user_id INTEGER NOT NULL, 
 	token VARCHAR(64) NOT NULL, 
 	status VARCHAR(32) NOT NULL DEFAULT 'pending', 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	expires_at DATETIME NOT NULL, 
 	accepted_at DATETIME, 
 	revoked_at DATETIME, 
@@ -5205,7 +5205,7 @@ CREATE TABLE IF NOT EXISTS team_members (
 	account_id INTEGER NOT NULL, 
 	user_id INTEGER NOT NULL, 
 	custom_permissions JSON, 
-	joined_at DATETIME NOT NULL DEFAULT (now()), 
+	joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	last_active_at DATETIME, 
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_account_user UNIQUE (account_id, user_id), 
@@ -5230,7 +5230,7 @@ CREATE TABLE IF NOT EXISTS tutorial_user_progress (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
 	user_id INTEGER NOT NULL, 
 	popup_id INTEGER NOT NULL, 
-	viewed_at DATETIME NOT NULL DEFAULT (now()), 
+	viewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	dismissed_at DATETIME, 
 	dismissed_action VARCHAR(50), 
 	view_count INTEGER NOT NULL, 
@@ -5332,7 +5332,7 @@ CREATE TABLE IF NOT EXISTS ad_analytics_events (
 	engagement_score INTEGER, 
 	event_data JSON, 
 	session_id VARCHAR(255), 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id), 
@@ -5379,7 +5379,7 @@ CREATE TABLE IF NOT EXISTS ad_creative_variations (
 	clicks INTEGER, 
 	conversions INTEGER, 
 	is_winner BOOL, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(parent_creative_id) REFERENCES ad_creatives (id)
 );
@@ -5412,7 +5412,7 @@ CREATE TABLE IF NOT EXISTS ad_generation_jobs (
 	output_data JSON, 
 	status ENUM('pending','processing','completed','failed') NOT NULL, 
 	error_message TEXT, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	completed_at DATETIME, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id), 
@@ -5635,8 +5635,8 @@ CREATE TABLE IF NOT EXISTS leads (
 	unsubscribed_at DATETIME, 
 	auto_delete_at DATETIME, 
 	extra_data JSON, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id), 
 	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id)
@@ -5861,8 +5861,8 @@ CREATE TABLE IF NOT EXISTS lead_contacts (
 	first_opened_at DATETIME, 
 	replied_at DATETIME, 
 	unsubscribed_at DATETIME, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(lead_id) REFERENCES leads (id), 
 	FOREIGN KEY(company_contact_id) REFERENCES company_contacts (id)
@@ -5911,8 +5911,8 @@ CREATE TABLE IF NOT EXISTS lead_emails_sent (
 	bounced_at DATETIME, 
 	complained_at DATETIME, 
 	error_message TEXT, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(lead_id) REFERENCES leads (id), 
 	FOREIGN KEY(sequence_id) REFERENCES email_sequences (id)
@@ -6012,7 +6012,7 @@ CREATE TABLE IF NOT EXISTS email_conversations (
 	last_prospect_reply_at DATETIME, 
 	last_ai_reply_at DATETIME, 
 	escalated_at DATETIME, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(lead_contact_id) REFERENCES lead_contacts (id)
 );
@@ -6060,8 +6060,8 @@ CREATE TABLE IF NOT EXISTS lead_contact_emails (
 	clicked_at DATETIME, 
 	bounced_at DATETIME, 
 	error_message TEXT, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
-	updated_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_lead_contact_emails_contact_step UNIQUE (contact_id, sequence_step), 
 	FOREIGN KEY(contact_id) REFERENCES lead_contacts (id), 
@@ -6116,7 +6116,7 @@ CREATE TABLE IF NOT EXISTS conversation_alerts (
 	read_at DATETIME, 
 	dismissed BOOL, 
 	dismissed_at DATETIME, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(conversation_id) REFERENCES email_conversations (id)
 );
@@ -6159,7 +6159,7 @@ CREATE TABLE IF NOT EXISTS email_conversation_messages (
 	urgency_level VARCHAR(50), 
 	received_at DATETIME, 
 	sent_at DATETIME, 
-	created_at DATETIME NOT NULL DEFAULT (now()), 
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(conversation_id) REFERENCES email_conversations (id)
 );

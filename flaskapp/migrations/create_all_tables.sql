@@ -3382,7 +3382,7 @@ CREATE TABLE IF NOT EXISTS lead_attributions (
 	job_completed_at DATETIME, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id),  NULL
+	PRIMARY KEY (id)
 );
 
 -- Ensure all columns exist on pre-existing `lead_attributions` tables
@@ -4916,7 +4916,7 @@ CREATE TABLE IF NOT EXISTS linkedin_category_topics (
 	used_date DATE, 
 	post_id INTEGER, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), ,  NULL
+	PRIMARY KEY (id)
 );
 
 -- Ensure all columns exist on pre-existing `linkedin_category_topics` tables
@@ -6601,7 +6601,6 @@ CREATE TABLE IF NOT EXISTS campaign_performance_history (
     INDEX idx_month_year (month, year),
     INDEX idx_day_of_week (day_of_week),
 
-    -- Foreign keys
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_performance_history` tables
@@ -6803,7 +6802,6 @@ CREATE TABLE IF NOT EXISTS budget_forecasts (
     INDEX idx_forecast_date (forecast_date),
     INDEX idx_period_start (period_start),
 
-    -- Foreign keys
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `budget_forecasts` tables
@@ -6872,7 +6870,6 @@ CREATE TABLE IF NOT EXISTS capacity_tracking (
     INDEX idx_date (date),
     INDEX idx_utilization (capacity_utilization),
 
-    -- Foreign keys
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS budget_anomalies (
@@ -6923,7 +6920,6 @@ CREATE TABLE IF NOT EXISTS budget_anomalies (
     INDEX idx_anomaly_type (anomaly_type),
     INDEX idx_campaign (campaign_id),
 
-    -- Foreign keys, NULL, NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `budget_anomalies` tables
@@ -6986,7 +6982,6 @@ CREATE TABLE IF NOT EXISTS campaign_budget_groups (
     INDEX idx_status (status),
     INDEX idx_priority (priority),
 
-    -- Foreign keys
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_budget_groups` tables
@@ -7029,7 +7024,6 @@ CREATE TABLE IF NOT EXISTS campaign_budget_assignments (
     UNIQUE KEY unique_campaign_assignment (campaign_id),  -- Each campaign can only be in ONE group
     INDEX idx_budget_group (budget_group_id),
 
-    -- Foreign keys
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_budget_assignments` tables
@@ -7065,7 +7059,6 @@ CREATE TABLE IF NOT EXISTS campaign_budget_group_spend (
     INDEX idx_period (period_month),
     INDEX idx_budget_status (budget_status),
 
-    -- Foreign keys
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `campaign_budget_group_spend` tables

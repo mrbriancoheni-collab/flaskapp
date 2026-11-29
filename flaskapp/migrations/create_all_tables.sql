@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS account_zipcodes (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `account_zipcodes` tables
+ALTER TABLE `account_zipcodes`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `zipcode` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_account_zipcodes_account_id` ON `account_zipcodes` (`account_id`);
 
 -- Table: accounts
@@ -30,6 +38,15 @@ CREATE TABLE IF NOT EXISTS accounts (
 	updated_at DATETIME NOT NULL DEFAULT (now()), 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `accounts` tables
+ALTER TABLE `accounts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(150) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `plan` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE accounts
@@ -56,6 +73,16 @@ CREATE TABLE IF NOT EXISTS ad_spend (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `ad_spend` tables
+ALTER TABLE `ad_spend`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `spend_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `amount` NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `meta` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_ad_spend_account_id` ON `ad_spend` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_ad_spend_spend_date` ON `ad_spend` (`spend_date`);
 
@@ -81,6 +108,26 @@ CREATE TABLE IF NOT EXISTS ad_templates (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `ad_templates` tables
+ALTER TABLE `ad_templates`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `category` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `headline_template` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `copy_template` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `cta_template` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `image_style` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_prompt_template` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `platforms` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `times_used` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_ctr` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_featured` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Table: ads_account_goals
 CREATE TABLE IF NOT EXISTS ads_account_goals (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -96,6 +143,19 @@ CREATE TABLE IF NOT EXISTS ads_account_goals (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_ads_account_goal UNIQUE (account_id)
 );
+
+-- Ensure all columns exist on pre-existing `ads_account_goals` tables
+ALTER TABLE `ads_account_goals`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `target_monthly_leads` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_cpa_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_lifetime_value_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `monthly_budget_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `business_type` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `onboarding_completed` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_ads_account_goals_account_id` ON `ads_account_goals` (`account_id`);
 
@@ -127,6 +187,33 @@ CREATE TABLE IF NOT EXISTS ads_campaigns (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `ads_campaigns` tables
+ALTER TABLE `ads_campaigns`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `objective` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `daily_budget_cents` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_budget_cents` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `period_budget_start` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `period_budget_end` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `network` VARCHAR(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_type` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `language` VARCHAR(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `geo_targets` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `start_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `end_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `bid_strategy` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_cpa_micros` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_roas` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `attribution_ratio` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `google_customer_id` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `google_campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_group_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE ads_campaigns
@@ -165,6 +252,20 @@ CREATE TABLE IF NOT EXISTS aggregator_accounts (
 	CONSTRAINT uq_aggregator_account_platform UNIQUE (account_id, platform)
 );
 
+-- Ensure all columns exist on pre-existing `aggregator_accounts` tables
+ALTER TABLE `aggregator_accounts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `platform` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `api_key` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `webhook_secret` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_external_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `monthly_budget_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cost_per_lead_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_aggregator_accounts_account_id` ON `aggregator_accounts` (`account_id`);
 
 -- Table: ai_action_rules
@@ -183,6 +284,21 @@ CREATE TABLE IF NOT EXISTS ai_action_rules (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `ai_action_rules` tables
+ALTER TABLE `ai_action_rules`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `rule_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `action_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `conditions` JSON NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `auto_execute` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `min_confidence` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `max_actions_per_day` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `max_actions_per_campaign` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_ai_action_rules_account_id` ON `ai_action_rules` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_ai_action_rules_enabled` ON `ai_action_rules` (`enabled`);
@@ -224,6 +340,41 @@ CREATE TABLE IF NOT EXISTS ai_actions (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `ai_actions` tables
+ALTER TABLE `ai_actions`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `action_type` ENUM('negative_keyword_added','negative_keyword_removed','bid_adjusted','budget_reallocated','keyword_paused','keyword_enabled','ad_paused','ad_enabled','campaign_paused','campaign_enabled','search_term_blocked','quality_score_fix','custom') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_group_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_group_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `keyword_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `before_value` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `after_value` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `estimated_monthly_savings` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `estimated_monthly_value` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `reasoning` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `data_used` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `executed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `executed_by` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `execution_error` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `can_undo` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `undone_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `undone_by` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `undo_reason` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `approval_token` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `approval_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `approved_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `rejected_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_ai_actions_approval_token` ON `ai_actions` (`approval_token`);
 CREATE INDEX IF NOT EXISTS `ix_ai_actions_action_type` ON `ai_actions` (`action_type`);
 CREATE INDEX IF NOT EXISTS `ix_ai_actions_created_at` ON `ai_actions` (`created_at`);
@@ -248,6 +399,21 @@ CREATE TABLE IF NOT EXISTS ai_prompts (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `ai_prompts` tables
+ALTER TABLE `ai_prompts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `prompt_key` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `system_message` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `prompt_template` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `model` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `temperature` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `max_tokens` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_ai_prompts_prompt_key` ON `ai_prompts` (`prompt_key`);
 
 -- Table: applied_optimizations
@@ -269,6 +435,24 @@ CREATE TABLE IF NOT EXISTS applied_optimizations (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `applied_optimizations` tables
+ALTER TABLE `applied_optimizations`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `optimization_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `optimization_title` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `optimization_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `resource_name` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `api_response` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `applied_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_applied_optimizations_account_id` ON `applied_optimizations` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_applied_optimizations_status` ON `applied_optimizations` (`status`);
@@ -292,6 +476,22 @@ CREATE TABLE IF NOT EXISTS automation_runs (
 	error_message TEXT, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `automation_runs` tables
+ALTER TABLE `automation_runs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `job_id` VARCHAR(36) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `trigger_type` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `started_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `duration_minutes` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaigns_processed` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `leads_scraped` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `leads_enriched` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `emails_sent` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_automation_runs_job_id` ON `automation_runs` (`job_id`);
 
@@ -331,6 +531,40 @@ CREATE TABLE IF NOT EXISTS business_profiles (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `business_profiles` tables
+ALTER TABLE `business_profiles`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `business_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `website` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `years_in_business` VARCHAR(16) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_area` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `employee_count` VARCHAR(16) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_job_ticket` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `services` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `top_services` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `price_position` ENUM('budget','competitive','premium') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ideal_customers` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `urgency` ENUM('emergency','scheduled','both') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tone` ENUM('friendly','professional','direct') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_channels` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `main_challenges` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `why_choose_us` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `current_promo` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `hours` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `primary_goal` ENUM('fill_schedule','steady_recurring','brand_awareness','upsell_high_value') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ads_budget` ENUM('starter','growth','aggressive') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `edge_statement` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `competitors` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `approvals_via_email` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('draft','complete') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_business_profiles_user_id` ON `business_profiles` (`user_id`);
 CREATE INDEX IF NOT EXISTS `ix_business_profiles_account_id` ON `business_profiles` (`account_id`);
 
@@ -347,6 +581,18 @@ CREATE TABLE IF NOT EXISTS call_tracking_numbers (
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `call_tracking_numbers` tables
+ALTER TABLE `call_tracking_numbers`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `phone_number` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `label` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `qualified_duration_secs` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_call_tracking_numbers_account_id` ON `call_tracking_numbers` (`account_id`);
 
@@ -365,6 +611,19 @@ CREATE TABLE IF NOT EXISTS campaign_automation_config (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `campaign_automation_config` tables
+ALTER TABLE `campaign_automation_config`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `enabled` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `run_time` VARCHAR(5) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `run_days` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `daily_email_limit` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `skip_weekends` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `next_run_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_run_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 -- Table: campaign_selections
 CREATE TABLE IF NOT EXISTS campaign_selections (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -379,6 +638,19 @@ CREATE TABLE IF NOT EXISTS campaign_selections (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `campaign_selections` tables
+ALTER TABLE `campaign_selections`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `slug` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_ideas` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_campaign_selections_account_id` ON `campaign_selections` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_campaign_selections_user_id` ON `campaign_selections` (`user_id`);
@@ -396,6 +668,17 @@ CREATE TABLE IF NOT EXISTS completed_manual_tasks (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `completed_manual_tasks` tables
+ALTER TABLE `completed_manual_tasks`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `task_id` VARCHAR(128) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `task_title` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_completed_manual_tasks_account_id` ON `completed_manual_tasks` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_completed_manual_tasks_customer_id` ON `completed_manual_tasks` (`customer_id`);
 
@@ -408,6 +691,14 @@ CREATE TABLE IF NOT EXISTS contact_groups (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `contact_groups` tables
+ALTER TABLE `contact_groups`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_contact_groups_name` ON `contact_groups` (`name`);
 
@@ -434,6 +725,26 @@ CREATE TABLE IF NOT EXISTS conversion_actions (
 	CONSTRAINT uq_conversion_action UNIQUE (account_id, google_conversion_id)
 );
 
+-- Ensure all columns exist on pre-existing `conversion_actions` tables
+ALTER TABLE `conversion_actions`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `google_conversion_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `category` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `type` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `counting_type` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `value_settings_default` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `value_settings_currency` VARCHAR(8) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `include_in_conversions` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `click_through_window_days` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `view_through_window_days` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions_30d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversion_value_30d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_conversion_actions_google_conversion_id` ON `conversion_actions` (`google_conversion_id`);
 CREATE INDEX IF NOT EXISTS `ix_conversion_actions_account_id` ON `conversion_actions` (`account_id`);
 
@@ -452,6 +763,20 @@ CREATE TABLE IF NOT EXISTS crm_connections (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `crm_connections` tables
+ALTER TABLE `crm_connections`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `provider` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `tenant_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `credentials_json` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_sync_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_sync_status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_sync_error` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_crm_connections_account_id` ON `crm_connections` (`account_id`);
 
@@ -477,6 +802,26 @@ CREATE TABLE IF NOT EXISTS customer_impact (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `customer_impact` tables
+ALTER TABLE `customer_impact`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `baseline_start_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `baseline_end_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `baseline_monthly_spend` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `baseline_monthly_leads` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `baseline_cost_per_lead` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `current_monthly_spend` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `current_monthly_leads` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `current_cost_per_lead` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_savings` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `total_additional_leads` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `monthly_savings` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `monthly_additional_leads` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_calculated_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_customer_impact_account_id` ON `customer_impact` (`account_id`);
 
 -- Table: email_gclid_map
@@ -495,6 +840,20 @@ CREATE TABLE IF NOT EXISTS email_gclid_map (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_email_gclid UNIQUE (account_id, email)
 );
+
+-- Ensure all columns exist on pre-existing `email_gclid_map` tables
+ALTER TABLE `email_gclid_map`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `gclid` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `utm_source` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_medium` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_campaign` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `keyword` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `landing_page` VARCHAR(1024) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `expires_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_email_gclid_map_email` ON `email_gclid_map` (`email`);
 CREATE INDEX IF NOT EXISTS `ix_email_gclid_map_account_id` ON `email_gclid_map` (`account_id`);
@@ -517,6 +876,21 @@ CREATE TABLE IF NOT EXISTS email_queue (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `email_queue` tables
+ALTER TABLE `email_queue`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `to_email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `html_body` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `text_body` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `use_bulk_credentials` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `attempts` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `max_attempts` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_email_queue_status` ON `email_queue` (`status`);
 CREATE INDEX IF NOT EXISTS `idx_email_queue_status_created` ON `email_queue` (`status`, `created_at`);
 
@@ -535,6 +909,20 @@ CREATE TABLE IF NOT EXISTS fb_accounts (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `fb_accounts` tables
+ALTER TABLE `fb_accounts`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fb_user_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `access_token` VARCHAR(1024) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `token_expiry` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `page_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `page_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `page_access_token` VARCHAR(1024) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_fb_accounts_email` ON `fb_accounts` (`email`);
 CREATE INDEX IF NOT EXISTS `ix_fb_accounts_page_id` ON `fb_accounts` (`page_id`);
@@ -559,6 +947,21 @@ CREATE TABLE IF NOT EXISTS fb_leads (
 	CONSTRAINT uq_fb_lead_ext UNIQUE (account_id, external_id)
 );
 
+-- Ensure all columns exist on pre-existing `fb_leads` tables
+ALTER TABLE `fb_leads`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `external_id` VARCHAR(128) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `page_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `form_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_time` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_fb_leads_external_id` ON `fb_leads` (`external_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_leads_account_id` ON `fb_leads` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_leads_page_id` ON `fb_leads` (`page_id`);
@@ -581,6 +984,21 @@ CREATE TABLE IF NOT EXISTS fb_profiles (
 	CONSTRAINT uq_fb_profile_page UNIQUE (account_id, page_id)
 );
 
+-- Ensure all columns exist on pre-existing `fb_profiles` tables
+ALTER TABLE `fb_profiles`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `page_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `page_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `website` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `hours` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_fb_profiles_account_id` ON `fb_profiles` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_profiles_page_id` ON `fb_profiles` (`page_id`);
 
@@ -597,6 +1015,17 @@ CREATE TABLE IF NOT EXISTS ga4_audit_reports (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `ga4_audit_reports` tables
+ALTER TABLE `ga4_audit_reports`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `property_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `property_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `overall_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `overall_grade` VARCHAR(5) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `audit_json` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_ga4_audit_reports_account_id` ON `ga4_audit_reports` (`account_id`);
 
 -- Table: ga_stats
@@ -607,6 +1036,13 @@ CREATE TABLE IF NOT EXISTS ga_stats (
 	fetched_at DATETIME, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `ga_stats` tables
+ALTER TABLE `ga_stats`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `users_28d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sessions_28d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fetched_at` DATETIME DEFAULT NULL;
 
 -- Table: gads_campaign_mix_snapshots
 CREATE TABLE IF NOT EXISTS gads_campaign_mix_snapshots (
@@ -622,6 +1058,18 @@ CREATE TABLE IF NOT EXISTS gads_campaign_mix_snapshots (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_mix UNIQUE (account_id, week_start, campaign_type)
 );
+
+-- Ensure all columns exist on pre-existing `gads_campaign_mix_snapshots` tables
+ALTER TABLE `gads_campaign_mix_snapshots`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `week_start` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `campaign_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_count` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `spend` NUMERIC(12, 4) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `spend_pct` NUMERIC(5, 2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversions` NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_gads_campaign_mix_snapshots_account_id` ON `gads_campaign_mix_snapshots` (`account_id`);
 
@@ -642,6 +1090,21 @@ CREATE TABLE IF NOT EXISTS gads_hourly_stats (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_gads_hourly UNIQUE (account_id, entity_type, google_entity_id, date, hour)
 );
+
+-- Ensure all columns exist on pre-existing `gads_hourly_stats` tables
+ALTER TABLE `gads_hourly_stats`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `entity_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `entity_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `google_entity_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `hour` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `impressions` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `clicks` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cost_micros` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversions` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_gads_hourly_stats_account_id` ON `gads_hourly_stats` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_gads_hourly_entity_date` ON `gads_hourly_stats` (`entity_type`, `entity_id`, `date`);
@@ -673,6 +1136,29 @@ CREATE TABLE IF NOT EXISTS gads_stats_daily (
 	CONSTRAINT uq_gads_stats_daily UNIQUE (account_id, entity_type, google_entity_id, date)
 );
 
+-- Ensure all columns exist on pre-existing `gads_stats_daily` tables
+ALTER TABLE `gads_stats_daily`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `entity_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `entity_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `google_entity_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `impressions` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `clicks` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cost_micros` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversions` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversion_value` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `avg_cpc` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `search_impr_share` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lost_is_budget` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lost_is_rank` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `quality_score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `landing_page_exp` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_relevance` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expected_ctr` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_gads_stats_daily_account_id` ON `gads_stats_daily` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_stats_entity_date` ON `gads_stats_daily` (`entity_type`, `entity_id`, `date`);
 CREATE INDEX IF NOT EXISTS `ix_gads_stats_daily_google_entity_id` ON `gads_stats_daily` (`google_entity_id`);
@@ -701,6 +1187,24 @@ CREATE TABLE IF NOT EXISTS geo_points (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `geo_points` tables
+ALTER TABLE `geo_points`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `address` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `state` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `zip` VARCHAR(16) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lat` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lng` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `occurred_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_geo_points_source` ON `geo_points` (`source`);
 CREATE INDEX IF NOT EXISTS `ix_geo_points_zip` ON `geo_points` (`zip`);
 CREATE INDEX IF NOT EXISTS `ix_geo_points_lng` ON `geo_points` (`lng`);
@@ -721,6 +1225,18 @@ CREATE TABLE IF NOT EXISTS glsa_accounts (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `glsa_accounts` tables
+ALTER TABLE `glsa_accounts`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `google_user_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `access_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refresh_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `token_expiry` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_glsa_accounts_google_user_id` ON `glsa_accounts` (`google_user_id`);
 CREATE INDEX IF NOT EXISTS `ix_glsa_accounts_email` ON `glsa_accounts` (`email`);
 CREATE INDEX IF NOT EXISTS `ix_glsa_accounts_account_id` ON `glsa_accounts` (`account_id`);
@@ -738,6 +1254,17 @@ CREATE TABLE IF NOT EXISTS google_ads_ai_analysis_tracker (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `google_ads_ai_analysis_tracker` tables
+ALTER TABLE `google_ads_ai_analysis_tracker`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `google_ads_customer_id` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `last_analysis_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `analysis_count_current_month` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `analysis_count_total` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `current_month_year` VARCHAR(7) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_google_ads_ai_analysis_tracker_google_ads_customer_id` ON `google_ads_ai_analysis_tracker` (`google_ads_customer_id`);
 
 -- Table: google_ads_auth
@@ -752,6 +1279,17 @@ CREATE TABLE IF NOT EXISTS google_ads_auth (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `google_ads_auth` tables
+ALTER TABLE `google_ads_auth`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `manager_customer_id` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `refresh_token` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_google_ads_auth_account_id` ON `google_ads_auth` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_google_ads_auth_user_id` ON `google_ads_auth` (`user_id`);
@@ -770,6 +1308,18 @@ CREATE TABLE IF NOT EXISTS google_oauth_tokens (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `google_oauth_tokens` tables
+ALTER TABLE `google_oauth_tokens`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `product` VARCHAR(10) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `credentials_json` LONGTEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `ga_property_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ga_property_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `gsc_site` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_google_oauth_tokens_account_id` ON `google_oauth_tokens` (`account_id`);
 
 -- Table: google_tokens
@@ -784,6 +1334,16 @@ CREATE TABLE IF NOT EXISTS google_tokens (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `google_tokens` tables
+ALTER TABLE `google_tokens`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `access_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refresh_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expiry` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scopes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_google_tokens_user_id` ON `google_tokens` (`user_id`);
 
 -- Table: gsc_stats
@@ -795,6 +1355,13 @@ CREATE TABLE IF NOT EXISTS gsc_stats (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `gsc_stats` tables
+ALTER TABLE `gsc_stats`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `clicks_28d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impr_28d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fetched_at` DATETIME DEFAULT NULL;
+
 -- Table: labels
 CREATE TABLE IF NOT EXISTS labels (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
@@ -802,6 +1369,11 @@ CREATE TABLE IF NOT EXISTS labels (
 	PRIMARY KEY (id), 
 	UNIQUE (name)
 );
+
+-- Ensure all columns exist on pre-existing `labels` tables
+ALTER TABLE `labels`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(128) NOT NULL DEFAULT '';
 
 -- Table: lead_campaigns
 CREATE TABLE IF NOT EXISTS lead_campaigns (
@@ -832,6 +1404,33 @@ CREATE TABLE IF NOT EXISTS lead_campaigns (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `lead_campaigns` tables
+ALTER TABLE `lead_campaigns`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `industry_service` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `location` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `scrape_ads` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scrape_maps` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scrape_lsa` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scrape_organic` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `max_organic_results` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `daily_email_limit` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sequence_delay_days` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('draft','scraping','ready','sending','paused','completed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `leads_scraped` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `leads_enriched` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `emails_sent` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `emails_opened` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `emails_replied` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `scraping_started_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scraping_completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sending_started_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_core` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_automation_run` DATETIME DEFAULT NULL;
+
 -- Table: lead_ingest
 CREATE TABLE IF NOT EXISTS lead_ingest (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -854,6 +1453,27 @@ CREATE TABLE IF NOT EXISTS lead_ingest (
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `lead_ingest` tables
+ALTER TABLE `lead_ingest`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `external_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_cost` NUMERIC(10, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `job_notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `contacted_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `booked_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `occurred_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_lead_ingest_external_id` ON `lead_ingest` (`external_id`);
 CREATE INDEX IF NOT EXISTS `ix_lead_ingest_phone` ON `lead_ingest` (`phone`);
@@ -879,6 +1499,22 @@ CREATE TABLE IF NOT EXISTS lead_intake_configs (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `lead_intake_configs` tables
+ALTER TABLE `lead_intake_configs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `networx_webhook_secret` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `networx_default_lead_cost` NUMERIC(10, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `elocal_tracking_number` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `elocal_default_lead_cost` NUMERIC(10, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `missed_call_sms_body` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_request_sms_template` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_request_email_subject` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_link_google` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_link_yelp` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_lead_intake_configs_account_id` ON `lead_intake_configs` (`account_id`);
 
 -- Table: location_groups
@@ -891,6 +1527,14 @@ CREATE TABLE IF NOT EXISTS location_groups (
 	PRIMARY KEY (id), 
 	UNIQUE (join_token)
 );
+
+-- Ensure all columns exist on pre-existing `location_groups` tables
+ALTER TABLE `location_groups`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(120) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `primary_account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `join_token` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Table: marketing_budgets
 CREATE TABLE IF NOT EXISTS marketing_budgets (
@@ -905,6 +1549,17 @@ CREATE TABLE IF NOT EXISTS marketing_budgets (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_marketing_budget_period UNIQUE (account_id, period_year, period_month)
 );
+
+-- Ensure all columns exist on pre-existing `marketing_budgets` tables
+ALTER TABLE `marketing_budgets`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_year` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_month` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `total_budget_cents` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_marketing_budgets_account_id` ON `marketing_budgets` (`account_id`);
 
@@ -927,6 +1582,23 @@ CREATE TABLE IF NOT EXISTS marketing_channels (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_marketing_channel_account_name UNIQUE (account_id, name)
 );
+
+-- Ensure all columns exist on pre-existing `marketing_channels` tables
+ALTER TABLE `marketing_channels`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `channel_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `monthly_budget_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tracking_phone` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `promo_code` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `vendor_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `start_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `end_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_marketing_channels_account_id` ON `marketing_channels` (`account_id`);
 
@@ -963,6 +1635,37 @@ CREATE TABLE IF NOT EXISTS marketing_strategies (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `marketing_strategies` tables
+ALTER TABLE `marketing_strategies`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `business_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `website` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `locations` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pov_ids` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_audience` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `personas` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `goals` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `positioning` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `messaging` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `brand_voice` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `competitors` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `primary_keywords` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `extra_keywords` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `channels` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `content_plan` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `offers` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `constraints` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tools` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `timeline` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `kpis` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `strategy_html` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_marketing_strategies_account_id` ON `marketing_strategies` (`account_id`);
 
 -- Table: nps_surveys
@@ -982,6 +1685,22 @@ CREATE TABLE IF NOT EXISTS nps_surveys (
 	responded_at DATETIME, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `nps_surveys` tables
+ALTER TABLE `nps_surveys`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `token` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_phone` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_link_google` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `responded_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_nps_surveys_account_id` ON `nps_surveys` (`account_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_nps_surveys_token` ON `nps_surveys` (`token`);
@@ -1005,6 +1724,23 @@ CREATE TABLE IF NOT EXISTS offline_conversion_imports (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `offline_conversion_imports` tables
+ALTER TABLE `offline_conversion_imports`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `external_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `gclid` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversion_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `conversion_time` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversion_value` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `currency_code` VARCHAR(8) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `google_response_json` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_offline_conversion_imports_gclid` ON `offline_conversion_imports` (`gclid`);
 CREATE INDEX IF NOT EXISTS `ix_offline_conversion_imports_account_id` ON `offline_conversion_imports` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_offline_conv_account_status` ON `offline_conversion_imports` (`account_id`, `status`);
@@ -1026,6 +1762,21 @@ CREATE TABLE IF NOT EXISTS optimizer_recommendations (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `optimizer_recommendations` tables
+ALTER TABLE `optimizer_recommendations`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scope_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `scope_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `category` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `details` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `expected_impact` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `severity` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `suggested_action_json` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(16) NOT NULL DEFAULT '';
+
 CREATE INDEX IF NOT EXISTS `ix_optimizer_recommendations_account_id` ON `optimizer_recommendations` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_opt_scope` ON `optimizer_recommendations` (`scope_type`, `scope_id`);
 CREATE INDEX IF NOT EXISTS `ix_optimizer_recommendations_scope_id` ON `optimizer_recommendations` (`scope_id`);
@@ -1043,6 +1794,18 @@ CREATE TABLE IF NOT EXISTS payments (
 	created_at DATETIME, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `payments` tables
+ALTER TABLE `payments`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `stripe_customer_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `invoice_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `payment_intent_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `amount` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `currency` VARCHAR(8) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_payments_stripe_customer_id` ON `payments` (`stripe_customer_id`);
 CREATE INDEX IF NOT EXISTS `idx_payments_user_status` ON `payments` (`user_id`, `status`);
@@ -1072,6 +1835,25 @@ CREATE TABLE IF NOT EXISTS performance_metrics (
 	CONSTRAINT uq_perf_metrics UNIQUE (account_id, source_type, source_id, entity_type, entity_id, date, timeframe)
 );
 
+-- Ensure all columns exist on pre-existing `performance_metrics` tables
+ALTER TABLE `performance_metrics`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `source_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `source_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `timeframe` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `entity_type` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `entity_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `entity_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `metrics_json` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `impressions` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `spend` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_performance_metrics_entity_type` ON `performance_metrics` (`entity_type`);
 CREATE INDEX IF NOT EXISTS `ix_performance_metrics_source_type` ON `performance_metrics` (`source_type`);
 CREATE INDEX IF NOT EXISTS `ix_perf_account_source_date` ON `performance_metrics` (`account_id`, `source_type`, `date`);
@@ -1093,6 +1875,16 @@ CREATE TABLE IF NOT EXISTS performance_snapshots (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `performance_snapshots` tables
+ALTER TABLE `performance_snapshots`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `as_of_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `metrics` JSON NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_performance_snapshots_account_id` ON `performance_snapshots` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_performance_snapshots_user_id` ON `performance_snapshots` (`user_id`);
 
@@ -1112,6 +1904,19 @@ CREATE TABLE IF NOT EXISTS phone_gclid_map (
 	CONSTRAINT uq_phone_gclid UNIQUE (account_id, phone_e164)
 );
 
+-- Ensure all columns exist on pre-existing `phone_gclid_map` tables
+ALTER TABLE `phone_gclid_map`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `phone_e164` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `gclid` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `utm_source` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_medium` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_campaign` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `keyword` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `expires_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_phone_gclid_map_account_id` ON `phone_gclid_map` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_phone_gclid_account_phone` ON `phone_gclid_map` (`account_id`, `phone_e164`);
 CREATE INDEX IF NOT EXISTS `ix_phone_gclid_map_phone_e164` ON `phone_gclid_map` (`phone_e164`);
@@ -1130,6 +1935,19 @@ CREATE TABLE IF NOT EXISTS plans (
 	updated_at DATETIME NOT NULL DEFAULT (now()), 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `plans` tables
+ALTER TABLE `plans`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `code` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(120) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `price_month_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `price_year_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `stripe_price_monthly_id` VARCHAR(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `stripe_price_yearly_id` VARCHAR(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_plans_stripe_price_monthly_id` ON `plans` (`stripe_price_monthly_id`);
 CREATE INDEX IF NOT EXISTS `ix_plans_stripe_price_yearly_id` ON `plans` (`stripe_price_yearly_id`);
@@ -1152,6 +1970,20 @@ CREATE TABLE IF NOT EXISTS pov_autosaves (
 	CONSTRAINT uq_autosave UNIQUE (account_id, draft_key)
 );
 
+-- Ensure all columns exist on pre-existing `pov_autosaves` tables
+ALTER TABLE `pov_autosaves`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scope` ENUM('global','site','service') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `service_key` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `draft_key` VARCHAR(191) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `data_json` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `is_submitted` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 -- Table: reactivation_sends
 CREATE TABLE IF NOT EXISTS reactivation_sends (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -1162,6 +1994,15 @@ CREATE TABLE IF NOT EXISTS reactivation_sends (
 	sent_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `reactivation_sends` tables
+ALTER TABLE `reactivation_sends`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `customer_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_phone` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_reactivation_sends_account_id` ON `reactivation_sends` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_reactivation_sends_customer_email` ON `reactivation_sends` (`customer_email`);
@@ -1180,6 +2021,18 @@ CREATE TABLE IF NOT EXISTS referral_requests (
 	sent_at DATETIME, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `referral_requests` tables
+ALTER TABLE `referral_requests`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `channel` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `recipient` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_referral_requests_account_id` ON `referral_requests` (`account_id`);
 
@@ -1200,6 +2053,21 @@ CREATE TABLE IF NOT EXISTS review_requests (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `review_requests` tables
+ALTER TABLE `review_requests`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `channel` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `recipient` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_link_google` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_link_yelp` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `payload` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_review_requests_account_id` ON `review_requests` (`account_id`);
 
 -- Table: seo_alerts
@@ -1216,6 +2084,19 @@ CREATE TABLE IF NOT EXISTS seo_alerts (
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `seo_alerts` tables
+ALTER TABLE `seo_alerts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `site_url` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `alert_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `severity` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `message` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `detail` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_read` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Table: seo_health_snapshots
 CREATE TABLE IF NOT EXISTS seo_health_snapshots (
@@ -1236,6 +2117,23 @@ CREATE TABLE IF NOT EXISTS seo_health_snapshots (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `seo_health_snapshots` tables
+ALTER TABLE `seo_health_snapshots`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `site_url` VARCHAR(512) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `health_score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sitemap_ok` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `robots_ok` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `homepage_status` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `broken_links_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `gsc_clicks` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `gsc_impressions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `gsc_avg_position` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Table: seo_keyword_positions
 CREATE TABLE IF NOT EXISTS seo_keyword_positions (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -1253,6 +2151,21 @@ CREATE TABLE IF NOT EXISTS seo_keyword_positions (
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_seo_kw_pos UNIQUE (account_id, site_url, keyword, page, date_end)
 );
+
+-- Ensure all columns exist on pre-existing `seo_keyword_positions` tables
+ALTER TABLE `seo_keyword_positions`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `site_url` VARCHAR(512) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `keyword` VARCHAR(512) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `page` VARCHAR(2048) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `position` NUMERIC(7, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr` NUMERIC(6, 4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date_start` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date_end` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_skp_account_date` ON `seo_keyword_positions` (`account_id`, `date_end`);
 CREATE INDEX IF NOT EXISTS `ix_skp_account_kw` ON `seo_keyword_positions` (`account_id`, `keyword`);
@@ -1275,6 +2188,22 @@ CREATE TABLE IF NOT EXISTS seo_scan_results (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `seo_scan_results` tables
+ALTER TABLE `seo_scan_results`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scan_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `url` VARCHAR(2048) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pass_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `warn_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fail_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `issue_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `item_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_ssr_url_type` ON `seo_scan_results` (`url`, `scan_type`);
 CREATE INDEX IF NOT EXISTS `ix_ssr_site_type` ON `seo_scan_results` (`site_id`, `scan_type`);
 CREATE INDEX IF NOT EXISTS `ix_ssr_account_type_created` ON `seo_scan_results` (`account_id`, `scan_type`, `created_at`);
@@ -1294,6 +2223,19 @@ CREATE TABLE IF NOT EXISTS service_pricing (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `service_pricing` tables
+ALTER TABLE `service_pricing`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `tier_name` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `min_monthly_spend` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `max_monthly_spend` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `base_price` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `percentage_of_savings` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 -- Table: shared_negative_lists
 CREATE TABLE IF NOT EXISTS shared_negative_lists (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
@@ -1304,6 +2246,14 @@ CREATE TABLE IF NOT EXISTS shared_negative_lists (
 	PRIMARY KEY (id), 
 	UNIQUE (name)
 );
+
+-- Ensure all columns exist on pre-existing `shared_negative_lists` tables
+ALTER TABLE `shared_negative_lists`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Table: skimmer_auth
 CREATE TABLE IF NOT EXISTS skimmer_auth (
@@ -1320,6 +2270,20 @@ CREATE TABLE IF NOT EXISTS skimmer_auth (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `skimmer_auth` tables
+ALTER TABLE `skimmer_auth`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `api_key_encrypted` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `webhook_secret` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_synced_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sync_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `review_requests_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `review_request_delay_hours` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `review_request_template` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_skimmer_auth_account_id` ON `skimmer_auth` (`account_id`);
 
@@ -1349,6 +2313,29 @@ CREATE TABLE IF NOT EXISTS skimmer_jobs (
 	CONSTRAINT uq_skimmer_job UNIQUE (account_id, skimmer_job_id)
 );
 
+-- Ensure all columns exist on pre-existing `skimmer_jobs` tables
+ALTER TABLE `skimmer_jobs`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `skimmer_job_id` VARCHAR(128) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `skimmer_customer_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_phone` VARCHAR(30) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_phone_e164` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_address` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `invoice_total_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `matched_gclid` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `offline_conv_pushed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `offline_conv_status` VARCHAR(16) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw_json` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_skimmer_jobs_customer_phone_e164` ON `skimmer_jobs` (`customer_phone_e164`);
 CREATE INDEX IF NOT EXISTS `ix_skimmer_jobs_account_id` ON `skimmer_jobs` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_skimmer_jobs_skimmer_job_id` ON `skimmer_jobs` (`skimmer_job_id`);
@@ -1365,6 +2352,16 @@ CREATE TABLE IF NOT EXISTS snapshots (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `snapshots` tables
+ALTER TABLE `snapshots`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `entity_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `entity_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `payload_json` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_by` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Table: stripe_customers
 CREATE TABLE IF NOT EXISTS stripe_customers (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -1375,6 +2372,14 @@ CREATE TABLE IF NOT EXISTS stripe_customers (
 	PRIMARY KEY (id), 
 	UNIQUE (stripe_customer_id)
 );
+
+-- Ensure all columns exist on pre-existing `stripe_customers` tables
+ALTER TABLE `stripe_customers`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `stripe_customer_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `first_payment_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_stripe_customers_user_id` ON `stripe_customers` (`user_id`);
 
@@ -1388,6 +2393,15 @@ CREATE TABLE IF NOT EXISTS stripe_webhook_events (
 	error_message TEXT, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `stripe_webhook_events` tables
+ALTER TABLE `stripe_webhook_events`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `event_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `event_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `processed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_stripe_webhook_events_event_type` ON `stripe_webhook_events` (`event_type`);
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_stripe_webhook_events_event_id` ON `stripe_webhook_events` (`event_id`);
@@ -1407,6 +2421,19 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 	PRIMARY KEY (id), 
 	UNIQUE (stripe_subscription_id)
 );
+
+-- Ensure all columns exist on pre-existing `subscriptions` tables
+ALTER TABLE `subscriptions`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `stripe_customer_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `stripe_subscription_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `price_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `current_period_end` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cancel_at_period_end` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `idx_subscriptions_user_status` ON `subscriptions` (`user_id`, `status`);
 CREATE INDEX IF NOT EXISTS `ix_subscriptions_user_id` ON `subscriptions` (`user_id`);
@@ -1432,6 +2459,24 @@ CREATE TABLE IF NOT EXISTS tutorial_popups (
 	updated_at DATETIME NOT NULL DEFAULT (now()), 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `tutorial_popups` tables
+ALTER TABLE `tutorial_popups`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `content` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `page_path` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `page_element` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `position_x` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `position_y` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `icon` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `theme` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `width_px` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sequence_order` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `show_once` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE tutorial_popups
@@ -1462,6 +2507,25 @@ CREATE TABLE IF NOT EXISTS wp_sites (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `wp_sites` tables
+ALTER TABLE `wp_sites`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `base_url` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `username` VARCHAR(190) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `app_password` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `default_category` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `default_tag` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `autopilot_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `autopilot_daily_new` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `autopilot_daily_refresh` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `autopilot_require_approval` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `brand_voice` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `brand_avoid` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `content_language` VARCHAR(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_wp_sites_account_id` ON `wp_sites` (`account_id`);
 
 -- Table: yelp_accounts
@@ -1477,6 +2541,18 @@ CREATE TABLE IF NOT EXISTS yelp_accounts (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `yelp_accounts` tables
+ALTER TABLE `yelp_accounts`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `yelp_user_id` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `access_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refresh_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `token_expiry` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_yelp_accounts_account_id` ON `yelp_accounts` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_yelp_accounts_yelp_user_id` ON `yelp_accounts` (`yelp_user_id`);
@@ -1496,6 +2572,20 @@ CREATE TABLE IF NOT EXISTS yelp_leads (
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id)
 );
+
+-- Ensure all columns exist on pre-existing `yelp_leads` tables
+ALTER TABLE `yelp_leads`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `external_id` VARCHAR(191) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_ts` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_yelp_leads_external_id` ON `yelp_leads` (`external_id`);
 CREATE INDEX IF NOT EXISTS `ix_yelp_leads_account_id` ON `yelp_leads` (`account_id`);
@@ -1518,6 +2608,22 @@ CREATE TABLE IF NOT EXISTS yelp_profiles (
 	PRIMARY KEY (id)
 );
 
+-- Ensure all columns exist on pre-existing `yelp_profiles` tables
+ALTER TABLE `yelp_profiles`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `profile_id` VARCHAR(191) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `business_name` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `categories` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_areas` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `website` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `hours` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_yelp_profiles_profile_id` ON `yelp_profiles` (`profile_id`);
 CREATE INDEX IF NOT EXISTS `ix_yelp_profiles_account_id` ON `yelp_profiles` (`account_id`);
 
@@ -1534,6 +2640,17 @@ CREATE TABLE IF NOT EXISTS ad_groups (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `ad_groups` tables
+ALTER TABLE `ad_groups`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `max_cpc_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `google_ad_group_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE ad_groups
@@ -1569,6 +2686,28 @@ CREATE TABLE IF NOT EXISTS aggregator_leads (
 	FOREIGN KEY(aggregator_account_id) REFERENCES aggregator_accounts (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `aggregator_leads` tables
+ALTER TABLE `aggregator_leads`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `aggregator_account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `platform` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `external_lead_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_requested` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `zip_code` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_cost_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `dispute_reason` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `booked_revenue_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `occurred_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_aggregator_leads_aggregator_account_id` ON `aggregator_leads` (`aggregator_account_id`);
 CREATE INDEX IF NOT EXISTS `ix_aggregator_leads_platform` ON `aggregator_leads` (`platform`);
 CREATE INDEX IF NOT EXISTS `ix_aggregator_leads_account_id` ON `aggregator_leads` (`account_id`);
@@ -1592,6 +2731,21 @@ CREATE TABLE IF NOT EXISTS auction_insights (
 	CONSTRAINT uq_auction_insight UNIQUE (account_id, campaign_id, date, domain), 
 	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id)
 );
+
+-- Ensure all columns exist on pre-existing `auction_insights` tables
+ALTER TABLE `auction_insights`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `domain` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `impression_share` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `overlap_rate` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `position_above_rate` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `top_of_page_rate` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `abs_top_of_page_rate` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `outranking_share` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_auction_insights_account_id` ON `auction_insights` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_auction_insights_campaign_id` ON `auction_insights` (`campaign_id`);
@@ -1623,6 +2777,28 @@ CREATE TABLE IF NOT EXISTS call_events (
 	FOREIGN KEY(tracking_number_id) REFERENCES call_tracking_numbers (id)
 );
 
+-- Ensure all columns exist on pre-existing `call_events` tables
+ALTER TABLE `call_events`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `call_sid` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `parent_call_sid` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `from_number` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `to_number` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tracking_number_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_duration` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_qualified_lead` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `caller_city` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `caller_state` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `caller_zip` VARCHAR(16) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_started_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_ended_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `raw_payload` JSON DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_call_events_call_started_at` ON `call_events` (`call_started_at`);
 CREATE INDEX IF NOT EXISTS `ix_call_events_account_id` ON `call_events` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_call_events_campaign_id` ON `call_events` (`campaign_id`);
@@ -1642,6 +2818,17 @@ CREATE TABLE IF NOT EXISTS campaign_drafts (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(profile_id) REFERENCES business_profiles (id)
 );
+
+-- Ensure all columns exist on pre-existing `campaign_drafts` tables
+ALTER TABLE `campaign_drafts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `profile_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `draft_json` JSON NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` ENUM('draft','approved','uploaded') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_campaign_drafts_account_id` ON `campaign_drafts` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_campaign_drafts_user_id` ON `campaign_drafts` (`user_id`);
@@ -1664,6 +2851,19 @@ CREATE TABLE IF NOT EXISTS channel_lead_entries (
 	FOREIGN KEY(channel_id) REFERENCES marketing_channels (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `channel_lead_entries` tables
+ALTER TABLE `channel_lead_entries`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `channel_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_month` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_year` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_count` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `booked_count` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `revenue_cents` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_channel_lead_entries_account_id` ON `channel_lead_entries` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_channel_lead_entries_channel_id` ON `channel_lead_entries` (`channel_id`);
 
@@ -1681,6 +2881,17 @@ CREATE TABLE IF NOT EXISTS channel_spend_entries (
 	CONSTRAINT uq_channel_spend_period UNIQUE (channel_id, period_year, period_month), 
 	FOREIGN KEY(channel_id) REFERENCES marketing_channels (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `channel_spend_entries` tables
+ALTER TABLE `channel_spend_entries`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `channel_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_month` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_year` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `amount_cents` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_channel_spend_entries_channel_id` ON `channel_spend_entries` (`channel_id`);
 CREATE INDEX IF NOT EXISTS `ix_channel_spend_entries_account_id` ON `channel_spend_entries` (`account_id`);
@@ -1712,6 +2923,29 @@ CREATE TABLE IF NOT EXISTS crm_estimates (
 	FOREIGN KEY(crm_connection_id) REFERENCES crm_connections (id)
 );
 
+-- Ensure all columns exist on pre-existing `crm_estimates` tables
+ALTER TABLE `crm_estimates`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `crm_connection_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `external_estimate_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_phone` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `amount_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `viewed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `responded_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expires_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `follow_up_1_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `follow_up_2_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source_provider` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_crm_estimates_status` ON `crm_estimates` (`status`);
 CREATE INDEX IF NOT EXISTS `ix_crm_estimates_account_id` ON `crm_estimates` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_crm_estimates_crm_connection_id` ON `crm_estimates` (`crm_connection_id`);
@@ -1740,6 +2974,27 @@ CREATE TABLE IF NOT EXISTS crm_jobs (
 	CONSTRAINT uq_crm_job UNIQUE (crm_connection_id, external_job_id), 
 	FOREIGN KEY(crm_connection_id) REFERENCES crm_connections (id)
 );
+
+-- Ensure all columns exist on pre-existing `crm_jobs` tables
+ALTER TABLE `crm_jobs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `crm_connection_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `external_job_id` VARCHAR(128) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `external_customer_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_status` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `revenue_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `appointment_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `appointment_reminder_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `invoiced_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_source` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_event_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `synced_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE crm_jobs
@@ -1771,6 +3026,20 @@ CREATE TABLE IF NOT EXISTS daypart_bid_adjustments (
 	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id)
 );
 
+-- Ensure all columns exist on pre-existing `daypart_bid_adjustments` tables
+ALTER TABLE `daypart_bid_adjustments`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `google_campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `day_of_week` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `hour` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `bid_modifier` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `data_source` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `applied_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_daypart_bid_adjustments_campaign_id` ON `daypart_bid_adjustments` (`campaign_id`);
 CREATE INDEX IF NOT EXISTS `ix_daypart_bid_adjustments_account_id` ON `daypart_bid_adjustments` (`account_id`);
 
@@ -1794,6 +3063,23 @@ CREATE TABLE IF NOT EXISTS email_sequences (
 	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id)
 );
 
+-- Ensure all columns exist on pre-existing `email_sequences` tables
+ALTER TABLE `email_sequences`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `step_number` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `body_html` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `body_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `delay_days` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sent_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `opened_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `replied_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_email_sequences_campaign_id` ON `email_sequences` (`campaign_id`);
 
 -- Table: email_unsubscribes
@@ -1806,6 +3092,14 @@ CREATE TABLE IF NOT EXISTS email_unsubscribes (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(unsubscribed_from_campaign_id) REFERENCES lead_campaigns (id)
 );
+
+-- Ensure all columns exist on pre-existing `email_unsubscribes` tables
+ALTER TABLE `email_unsubscribes`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `unsubscribed_from_campaign_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `reason` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_email_unsubscribes_email` ON `email_unsubscribes` (`email`);
 
@@ -1823,6 +3117,17 @@ CREATE TABLE IF NOT EXISTS fb_ads (
 	CONSTRAINT uq_fb_ad UNIQUE (account_id, fb_ad_id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `fb_ads` tables
+ALTER TABLE `fb_ads`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `fb_ad_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `fb_adset_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fb_campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `synced_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_fb_ads_fb_adset_id` ON `fb_ads` (`fb_adset_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_ads_fb_campaign_id` ON `fb_ads` (`fb_campaign_id`);
@@ -1844,6 +3149,18 @@ CREATE TABLE IF NOT EXISTS fb_adsets (
 	CONSTRAINT uq_fb_adset UNIQUE (account_id, fb_adset_id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `fb_adsets` tables
+ALTER TABLE `fb_adsets`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `fb_adset_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `fb_campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `daily_budget` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `bid_amount` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `synced_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_fb_adsets_account_id` ON `fb_adsets` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_adsets_fb_adset_id` ON `fb_adsets` (`fb_adset_id`);
@@ -1867,6 +3184,20 @@ CREATE TABLE IF NOT EXISTS fb_campaigns (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `fb_campaigns` tables
+ALTER TABLE `fb_campaigns`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `fb_campaign_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `objective` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `daily_budget` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lifetime_budget` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `start_time` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `stop_time` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `synced_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_fb_campaigns_account_id` ON `fb_campaigns` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_campaigns_fb_campaign_id` ON `fb_campaigns` (`fb_campaign_id`);
 
@@ -1888,6 +3219,21 @@ CREATE TABLE IF NOT EXISTS fb_daily_insights (
 	CONSTRAINT uq_fb_daily_insight UNIQUE (account_id, fb_campaign_id, date), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `fb_daily_insights` tables
+ALTER TABLE `fb_daily_insights`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `fb_campaign_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `spend` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `leads` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cpm` NUMERIC(10, 4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cpc` NUMERIC(10, 4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr` NUMERIC(8, 4) DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_fb_daily_insights_fb_campaign_id` ON `fb_daily_insights` (`fb_campaign_id`);
 CREATE INDEX IF NOT EXISTS `ix_fb_daily_insights_date` ON `fb_daily_insights` (`date`);
@@ -1913,6 +3259,23 @@ CREATE TABLE IF NOT EXISTS glsa_leads (
 	CONSTRAINT uq_glsa_leads_provider UNIQUE (glsa_account_id, lead_id), 
 	FOREIGN KEY(glsa_account_id) REFERENCES glsa_accounts (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `glsa_leads` tables
+ALTER TABLE `glsa_leads`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `glsa_account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_ts` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `recording_url` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_glsa_leads_glsa_account_id` ON `glsa_leads` (`glsa_account_id`);
 CREATE INDEX IF NOT EXISTS `ix_glsa_leads_job_type` ON `glsa_leads` (`job_type`);
@@ -1943,6 +3306,28 @@ CREATE TABLE IF NOT EXISTS glsa_profiles (
 	FOREIGN KEY(glsa_account_id) REFERENCES glsa_accounts (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `glsa_profiles` tables
+ALTER TABLE `glsa_profiles`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `glsa_account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `business_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `website` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `categories` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_areas` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `hours` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `license_number` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `verification_status` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `rating` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `review_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `suggestions` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_synced_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_glsa_profiles_business_name` ON `glsa_profiles` (`business_name`);
 CREATE INDEX IF NOT EXISTS `ix_glsa_profiles_account_id` ON `glsa_profiles` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_glsa_profiles_glsa_account_id` ON `glsa_profiles` (`glsa_account_id`);
@@ -1965,6 +3350,20 @@ CREATE TABLE IF NOT EXISTS keyword_overlaps (
 	FOREIGN KEY(group_id) REFERENCES location_groups (id)
 );
 
+-- Ensure all columns exist on pre-existing `keyword_overlaps` tables
+ALTER TABLE `keyword_overlaps`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `group_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id_a` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id_a` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `adgroup_id_a` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id_b` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id_b` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `adgroup_id_b` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `keyword_text` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `match_type` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detected_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Table: label_map
 CREATE TABLE IF NOT EXISTS label_map (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
@@ -1975,6 +3374,13 @@ CREATE TABLE IF NOT EXISTS label_map (
 	CONSTRAINT uq_label_entity UNIQUE (label_id, entity_type, entity_id), 
 	FOREIGN KEY(label_id) REFERENCES labels (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `label_map` tables
+ALTER TABLE `label_map`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `label_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `entity_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `entity_id` BIGINT NOT NULL DEFAULT 0;
 
 -- Table: lead_attributions
 CREATE TABLE IF NOT EXISTS lead_attributions (
@@ -1999,6 +3405,27 @@ CREATE TABLE IF NOT EXISTS lead_attributions (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(channel_id) REFERENCES marketing_channels (id) ON DELETE SET NULL
 );
+
+-- Ensure all columns exist on pre-existing `lead_attributions` tables
+ALTER TABLE `lead_attributions`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `channel_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `channel_type` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `channel_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_ingest_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `aggregator_lead_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_event_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_job_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_status` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `revenue_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_cost_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_occurred_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_lead_attributions_account_id` ON `lead_attributions` (`account_id`);
 CREATE INDEX IF NOT EXISTS `idx_lead_attr_account_occurred_at` ON `lead_attributions` (`account_id`, `lead_occurred_at`);
@@ -2025,6 +3452,22 @@ CREATE TABLE IF NOT EXISTS linkedin_campaigns (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `linkedin_campaigns` tables
+ALTER TABLE `linkedin_campaigns`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `start_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `end_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `posts_per_week` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `category_rotation` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `posts_generated` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `last_generation_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_linkedin_campaigns_account_id` ON `linkedin_campaigns` (`account_id`);
 
 -- Table: linkedin_categories
@@ -2045,6 +3488,22 @@ CREATE TABLE IF NOT EXISTS linkedin_categories (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `linkedin_categories` tables
+ALTER TABLE `linkedin_categories`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pov_statement` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `unique_expertise` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `post_frequency` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `priority` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `posts_generated` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `last_post_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_linkedin_categories_account_id` ON `linkedin_categories` (`account_id`);
 
@@ -2068,6 +3527,23 @@ CREATE TABLE IF NOT EXISTS linkedin_scheduled_posts (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `linkedin_scheduled_posts` tables
+ALTER TABLE `linkedin_scheduled_posts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `post_text` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `scheduled_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `scheduled_time` VARCHAR(5) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expertise` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `topic` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tone` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `posted_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_linkedin_scheduled_posts_scheduled_date` ON `linkedin_scheduled_posts` (`scheduled_date`);
 CREATE INDEX IF NOT EXISTS `ix_linkedin_scheduled_posts_status` ON `linkedin_scheduled_posts` (`status`);
 CREATE INDEX IF NOT EXISTS `ix_linkedin_scheduled_posts_account_id` ON `linkedin_scheduled_posts` (`account_id`);
@@ -2084,6 +3560,14 @@ CREATE TABLE IF NOT EXISTS location_group_members (
 	FOREIGN KEY(group_id) REFERENCES location_groups (id)
 );
 
+-- Ensure all columns exist on pre-existing `location_group_members` tables
+ALTER TABLE `location_group_members`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `group_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `location_label` VARCHAR(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Table: optimizer_actions
 CREATE TABLE IF NOT EXISTS optimizer_actions (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
@@ -2096,6 +3580,16 @@ CREATE TABLE IF NOT EXISTS optimizer_actions (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(recommendation_id) REFERENCES optimizer_recommendations (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `optimizer_actions` tables
+ALTER TABLE `optimizer_actions`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `recommendation_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `applied_by` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `applied_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `change_set_json` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `result_json` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(16) NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS `ix_optimizer_actions_recommendation_id` ON `optimizer_actions` (`recommendation_id`);
 
@@ -2126,6 +3620,29 @@ CREATE TABLE IF NOT EXISTS pov_profiles (
 	FOREIGN KEY(site_id) REFERENCES wp_sites (id)
 );
 
+-- Ensure all columns exist on pre-existing `pov_profiles` tables
+ALTER TABLE `pov_profiles`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scope` ENUM('global','site','service') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(191) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `slug` VARCHAR(191) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_key` VARCHAR(191) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pov_text` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `brand_voice` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tone` VARCHAR(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_needs` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expertise_bullets` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `answers_json` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_default` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `is_archived` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 -- Table: servicetitan_capacity
 CREATE TABLE IF NOT EXISTS servicetitan_capacity (
 	id INTEGER NOT NULL AUTO_INCREMENT, 
@@ -2147,6 +3664,24 @@ CREATE TABLE IF NOT EXISTS servicetitan_capacity (
 	CONSTRAINT uq_st_capacity_per_day UNIQUE (account_id, capacity_date, st_business_unit_id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `servicetitan_capacity` tables
+ALTER TABLE `servicetitan_capacity`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `capacity_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `st_business_unit_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `business_unit_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_slots` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `booked_slots` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `available_slots` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `utilization_percent` NUMERIC(5, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_technicians` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `available_technicians` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `scheduled_revenue` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `capacity_score` NUMERIC(5, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_capacity_account_id` ON `servicetitan_capacity` (`account_id`);
 CREATE INDEX IF NOT EXISTS `idx_st_capacity_account` ON `servicetitan_capacity` (`account_id`);
@@ -2180,6 +3715,29 @@ CREATE TABLE IF NOT EXISTS servicetitan_customers (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `servicetitan_customers` tables
+ALTER TABLE `servicetitan_customers`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_customer_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `first_name` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_name` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `address` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `state` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `zip_code` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_type` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lifetime_value` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_count` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `st_created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_modified_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `idx_st_customers_account` ON `servicetitan_customers` (`account_id`);
 CREATE INDEX IF NOT EXISTS `idx_st_customers_st_id` ON `servicetitan_customers` (`st_customer_id`);
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_customers_account_id` ON `servicetitan_customers` (`account_id`);
@@ -2203,6 +3761,20 @@ CREATE TABLE IF NOT EXISTS servicetitan_job_types (
 	CONSTRAINT uq_st_job_type_per_account UNIQUE (account_id, st_job_type_id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `servicetitan_job_types` tables
+ALTER TABLE `servicetitan_job_types`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_job_type_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_revenue` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_jobs` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `total_revenue` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_job_types_account_id` ON `servicetitan_job_types` (`account_id`);
 CREATE INDEX IF NOT EXISTS `idx_st_job_types_account` ON `servicetitan_job_types` (`account_id`);
@@ -2236,6 +3808,31 @@ CREATE TABLE IF NOT EXISTS servicetitan_jobs (
 	CONSTRAINT uq_st_job_per_account UNIQUE (account_id, st_job_id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `servicetitan_jobs` tables
+ALTER TABLE `servicetitan_jobs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_job_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_customer_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_job_type_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_business_unit_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_number` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_status` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_amount` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `outstanding_balance` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `invoice_amount` NUMERIC(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `scheduled_date` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `completed_date` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `start_date` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_source` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `st_created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `st_modified_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_jobs_job_number` ON `servicetitan_jobs` (`job_number`);
 CREATE INDEX IF NOT EXISTS `idx_st_jobs_status` ON `servicetitan_jobs` (`job_status`);
@@ -2273,6 +3870,23 @@ CREATE TABLE IF NOT EXISTS servicetitan_sync_logs (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `servicetitan_sync_logs` tables
+ALTER TABLE `servicetitan_sync_logs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sync_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `started_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `duration_seconds` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `records_fetched` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `records_created` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `records_updated` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `records_failed` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_details` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `api_calls_made` INTEGER DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_sync_logs_account_id` ON `servicetitan_sync_logs` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_sync_logs_status` ON `servicetitan_sync_logs` (`status`);
 CREATE INDEX IF NOT EXISTS `idx_st_sync_logs_account` ON `servicetitan_sync_logs` (`account_id`);
@@ -2299,6 +3913,20 @@ CREATE TABLE IF NOT EXISTS servicetitan_technicians (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `servicetitan_technicians` tables
+ALTER TABLE `servicetitan_technicians`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_technician_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_business_unit_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `st_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_technicians_account_id` ON `servicetitan_technicians` (`account_id`);
 CREATE INDEX IF NOT EXISTS `idx_st_technicians_account` ON `servicetitan_technicians` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_servicetitan_technicians_st_technician_id` ON `servicetitan_technicians` (`st_technician_id`);
@@ -2316,6 +3944,15 @@ CREATE TABLE IF NOT EXISTS shared_negative_items (
 	FOREIGN KEY(list_id) REFERENCES shared_negative_lists (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `shared_negative_items` tables
+ALTER TABLE `shared_negative_items`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `list_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `text` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `match_type` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_shared_negative_items_list_id` ON `shared_negative_items` (`list_id`);
 
 -- Table: shared_negative_map
@@ -2329,6 +3966,13 @@ CREATE TABLE IF NOT EXISTS shared_negative_map (
 	FOREIGN KEY(list_id) REFERENCES shared_negative_lists (id) ON DELETE CASCADE, 
 	FOREIGN KEY(campaign_id) REFERENCES ads_campaigns (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `shared_negative_map` tables
+ALTER TABLE `shared_negative_map`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `list_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_shared_negative_map_campaign_id` ON `shared_negative_map` (`campaign_id`);
 CREATE INDEX IF NOT EXISTS `ix_shared_negative_map_list_id` ON `shared_negative_map` (`list_id`);
@@ -2355,6 +3999,25 @@ CREATE TABLE IF NOT EXISTS social_calendar_posts (
 	FOREIGN KEY(account_id) REFERENCES accounts (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `social_calendar_posts` tables
+ALTER TABLE `social_calendar_posts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `platform` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `scheduled_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `scheduled_time` VARCHAR(5) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `post_type` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `copy_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `link` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_url` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `post_owner` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `engagement_rate` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_social_calendar_posts_platform` ON `social_calendar_posts` (`platform`);
 CREATE INDEX IF NOT EXISTS `ix_social_calendar_posts_account_id` ON `social_calendar_posts` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_social_calendar_posts_scheduled_date` ON `social_calendar_posts` (`scheduled_date`);
@@ -2372,6 +4035,17 @@ CREATE TABLE IF NOT EXISTS suggestions (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(snapshot_id) REFERENCES performance_snapshots (id)
 );
+
+-- Ensure all columns exist on pre-existing `suggestions` tables
+ALTER TABLE `suggestions`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `snapshot_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `suggestion_json` JSON NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `accepted` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_suggestions_user_id` ON `suggestions` (`user_id`);
 CREATE INDEX IF NOT EXISTS `ix_suggestions_snapshot_id` ON `suggestions` (`snapshot_id`);
@@ -2396,6 +4070,22 @@ CREATE TABLE IF NOT EXISTS users (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `users` tables
+ALTER TABLE `users`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(120) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `password_hash` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `email_verified` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_verified_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone_number` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sms_opt_in` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `phone_verified` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `phone_verified_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE users
@@ -2423,6 +4113,18 @@ CREATE TABLE IF NOT EXISTS wp_jobs (
 	FOREIGN KEY(site_id) REFERENCES wp_sites (id)
 );
 
+-- Ensure all columns exist on pre-existing `wp_jobs` tables
+ALTER TABLE `wp_jobs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `kind` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `payload` JSON NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `run_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `last_error` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Table: wp_keyword_rank_snapshots
 CREATE TABLE IF NOT EXISTS wp_keyword_rank_snapshots (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
@@ -2440,6 +4142,20 @@ CREATE TABLE IF NOT EXISTS wp_keyword_rank_snapshots (
 	CONSTRAINT uq_kw_snapshot UNIQUE (account_id, url, keyword, snapshot_date), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `wp_keyword_rank_snapshots` tables
+ALTER TABLE `wp_keyword_rank_snapshots`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `wp_site_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `url` VARCHAR(512) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `keyword` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `position` NUMERIC(6, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr` NUMERIC(6, 4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `snapshot_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_wp_keyword_rank_snapshots_account_id` ON `wp_keyword_rank_snapshots` (`account_id`);
 
@@ -2479,6 +4195,38 @@ CREATE TABLE IF NOT EXISTS ad_creatives (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `ad_creatives` tables
+ALTER TABLE `ad_creatives`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `platform` ENUM('facebook','instagram','linkedin','twitter','google','multi') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `image_url` VARCHAR(1000) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_prompt` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_storage_key` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `headline` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `primary_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_to_action` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `generation_method` ENUM('ai_website','ai_manual','manual','template') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `source_url` VARCHAR(1000) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `template_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_model` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `copy_model` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_audience` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_objective` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `used_in_campaign` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('draft','approved','published','archived') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `extra_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `published_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_ad_creatives_account_id` ON `ad_creatives` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_ad_creatives_user_id` ON `ad_creatives` (`user_id`);
 
@@ -2498,6 +4246,18 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
 	FOREIGN KEY(target_user_id) REFERENCES users (id), 
 	FOREIGN KEY(target_account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `admin_audit_logs` tables
+ALTER TABLE `admin_audit_logs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `admin_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `action` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `target_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `note` VARCHAR(1000) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_agent` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_admin_audit_logs_created_at` ON `admin_audit_logs` (`created_at`);
 CREATE INDEX IF NOT EXISTS `ix_admin_audit_logs_admin_user_id` ON `admin_audit_logs` (`admin_user_id`);
@@ -2529,6 +4289,27 @@ CREATE TABLE IF NOT EXISTS ads (
 	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `ads` tables
+ALTER TABLE `ads`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `ad_group_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `ad_type` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `headline1` VARCHAR(30) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `headline2` VARCHAR(30) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `headline3` VARCHAR(30) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description1` VARCHAR(90) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description2` VARCHAR(90) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `path1` VARCHAR(15) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `path2` VARCHAR(15) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `final_url` VARCHAR(2048) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `google_ad_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `variant_group` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_control` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `test_name` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_ads_ad_group_id` ON `ads` (`ad_group_id`);
 CREATE INDEX IF NOT EXISTS `ix_ads_google_ad_id` ON `ads` (`google_ad_id`);
 CREATE INDEX IF NOT EXISTS `ix_ads_variant_group` ON `ads` (`variant_group`);
@@ -2554,6 +4335,24 @@ CREATE TABLE IF NOT EXISTS agent_knowledge_sources (
 	FOREIGN KEY(approved_by_user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `agent_knowledge_sources` tables
+ALTER TABLE `agent_knowledge_sources`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `agent_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `url` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `source_type` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `category` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refresh_frequency` VARCHAR(16) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_approved` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `is_default` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `approved_by_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_fetched_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fetch_error` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_agent_knowledge_sources_agent_type` ON `agent_knowledge_sources` (`agent_type`);
 
 -- Table: alert_settings
@@ -2575,6 +4374,23 @@ CREATE TABLE IF NOT EXISTS alert_settings (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `alert_settings` tables
+ALTER TABLE `alert_settings`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `paused_campaign_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cpl_spike_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cpl_spike_threshold_percent` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cpl_spike_lookback_days` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `quality_score_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `quality_score_threshold` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_notifications_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_digest_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_digest_time` VARCHAR(5) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `max_alerts_per_day` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_alert_settings_user_id` ON `alert_settings` (`user_id`);
 
@@ -2600,6 +4416,25 @@ CREATE TABLE IF NOT EXISTS alerts (
 	FOREIGN KEY(account_id) REFERENCES accounts (id), 
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `alerts` tables
+ALTER TABLE `alerts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `alert_type` ENUM('paused_campaign','cpl_spike','quality_score_drop','custom') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `severity` ENUM('info','warning','critical') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('active','resolved','dismissed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `resolved_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `dismissed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notified_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email_sent` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `action_url` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `action_text` VARCHAR(100) DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `idx_alerts_account_status` ON `alerts` (`account_id`, `status`);
 CREATE INDEX IF NOT EXISTS `ix_alerts_created_at` ON `alerts` (`created_at`);
@@ -2628,6 +4463,19 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 	FOREIGN KEY(user_id) REFERENCES users (id), 
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
+
+-- Ensure all columns exist on pre-existing `audit_logs` tables
+ALTER TABLE `audit_logs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `action` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `resource_type` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `resource_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `context_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ip_address` VARCHAR(45) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_agent` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_audit_logs_action` ON `audit_logs` (`action`);
 CREATE INDEX IF NOT EXISTS `idx_audit_user_created` ON `audit_logs` (`user_id`, `created_at`);
@@ -2662,6 +4510,26 @@ CREATE TABLE IF NOT EXISTS budget_trackers (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `budget_trackers` tables
+ALTER TABLE `budget_trackers`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_type` ENUM('monthly','weekly','daily','campaign') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `budget_amount` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `start_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `end_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `alert_threshold_percent` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `alert_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('active','paused','completed','cancelled') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `last_checked_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_spend_amount` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `idx_budget_trackers_end_date` ON `budget_trackers` (`end_date`);
 CREATE INDEX IF NOT EXISTS `ix_budget_trackers_end_date` ON `budget_trackers` (`end_date`);
 CREATE INDEX IF NOT EXISTS `idx_budget_trackers_status` ON `budget_trackers` (`status`);
@@ -2687,6 +4555,18 @@ CREATE TABLE IF NOT EXISTS campaign_uploads (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(campaign_draft_id) REFERENCES campaign_drafts (id)
 );
+
+-- Ensure all columns exist on pre-existing `campaign_uploads` tables
+ALTER TABLE `campaign_uploads`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_draft_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `upload_status` ENUM('pending','success','failed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `google_ads_job_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_campaign_uploads_account_id` ON `campaign_uploads` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_campaign_uploads_campaign_draft_id` ON `campaign_uploads` (`campaign_draft_id`);
@@ -2720,6 +4600,30 @@ CREATE TABLE IF NOT EXISTS crm_contacts (
 	FOREIGN KEY(account_id) REFERENCES accounts (id)
 );
 
+-- Ensure all columns exist on pre-existing `crm_contacts` tables
+ALTER TABLE `crm_contacts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `stage` VARCHAR(24) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `business_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `contact_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `domain` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `address1` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `address2` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `region` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `postal_code` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `country` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_crawled_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `crawl_attempts` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `owner_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `idx_crm_contacts_domain` ON `crm_contacts` (`domain`);
 CREATE INDEX IF NOT EXISTS `idx_crm_contacts_stage` ON `crm_contacts` (`stage`);
 CREATE INDEX IF NOT EXISTS `idx_crm_contacts_email` ON `crm_contacts` (`email`);
@@ -2741,6 +4645,19 @@ CREATE TABLE IF NOT EXISTS email_templates (
 	FOREIGN KEY(created_by_user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `email_templates` tables
+ALTER TABLE `email_templates`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `body_html` LONGTEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `body_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_by_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_email_templates_name` ON `email_templates` (`name`);
 
 -- Table: email_workflows
@@ -2756,6 +4673,17 @@ CREATE TABLE IF NOT EXISTS email_workflows (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(created_by_user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `email_workflows` tables
+ALTER TABLE `email_workflows`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `target_groups` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_by_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_email_workflows_name` ON `email_workflows` (`name`);
 
@@ -2815,6 +4743,58 @@ CREATE TABLE IF NOT EXISTS facebook_ads_grader_reports (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `facebook_ads_grader_reports` tables
+ALTER TABLE `facebook_ads_grader_reports`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fb_ad_account_id` VARCHAR(128) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `fb_ad_account_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fb_business_id` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `fb_business_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `currency` VARCHAR(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `overall_score` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `overall_grade` VARCHAR(3) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `ctr_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cpc_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cpm_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `relevance_score_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `roas_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversion_rate_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `wasted_spend_365d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `projected_waste_12m` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_campaigns` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_ad_sets` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_ads` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_audiences` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks_365d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions_365d` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions_365d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `spend_365d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `revenue_365d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_monthly_spend` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `wasted_spend_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `audience_targeting_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `relevance_score_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_activity_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_format_diversity_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_structure_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `landing_page_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `mobile_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversion_tracking_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `roas_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detailed_metrics` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `best_practices` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `recommendations` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `report_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `date_range_start` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date_range_end` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pdf_download_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_facebook_ads_grader_reports_account_id` ON `facebook_ads_grader_reports` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_facebook_ads_grader_reports_fb_ad_account_id` ON `facebook_ads_grader_reports` (`fb_ad_account_id`);
 CREATE INDEX IF NOT EXISTS `ix_facebook_ads_grader_reports_overall_score` ON `facebook_ads_grader_reports` (`overall_score`);
@@ -2839,6 +4819,23 @@ CREATE TABLE IF NOT EXISTS glsa_call_records (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(lead_id) REFERENCES glsa_leads (id) ON DELETE CASCADE
 );
+
+-- Ensure all columns exist on pre-existing `glsa_call_records` tables
+ALTER TABLE `glsa_call_records`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `storage_url` VARCHAR(1024) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `mime_type` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `duration_sec` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `transcript` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `outcome_label` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `outcome_reason` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence` NUMERIC(4, 3) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `reviewed` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `reviewer_notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
 
 -- Table: google_ads_grader_reports
 CREATE TABLE IF NOT EXISTS google_ads_grader_reports (
@@ -2887,6 +4884,49 @@ CREATE TABLE IF NOT EXISTS google_ads_grader_reports (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `google_ads_grader_reports` tables
+ALTER TABLE `google_ads_grader_reports`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `google_ads_customer_id` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `google_ads_account_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `overall_score` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `overall_grade` VARCHAR(2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `quality_score_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr_avg` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `wasted_spend_90d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `projected_waste_12m` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_campaigns` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_ad_groups` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_text_ads` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active_keywords` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks_90d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions_90d` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_cpa_90d` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_monthly_spend` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `wasted_spend_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expanded_text_ads_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `text_ad_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `quality_score_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr_optimization_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_activity_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `long_tail_keywords_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impression_share_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `landing_page_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `mobile_advertising_score` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detailed_metrics` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `best_practices` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `recommendations` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `report_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `date_range_start` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date_range_end` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `shareable_token` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pdf_generated` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `pdf_download_count` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE google_ads_grader_reports
   ADD COLUMN IF NOT EXISTS shareable_token        VARCHAR(64)       DEFAULT NULL;
@@ -2912,6 +4952,18 @@ CREATE TABLE IF NOT EXISTS keywords (
 	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id) ON DELETE CASCADE
 );
 
+-- Ensure all columns exist on pre-existing `keywords` tables
+ALTER TABLE `keywords`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `ad_group_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `text` VARCHAR(256) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `match_type` VARCHAR(10) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `max_cpc_cents` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `google_keyword_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE keywords
   ADD COLUMN IF NOT EXISTS max_cpc_cents          INT               DEFAULT NULL,
@@ -2935,6 +4987,17 @@ CREATE TABLE IF NOT EXISTS linkedin_category_topics (
 	FOREIGN KEY(post_id) REFERENCES linkedin_scheduled_posts (id) ON DELETE SET NULL
 );
 
+-- Ensure all columns exist on pre-existing `linkedin_category_topics` tables
+ALTER TABLE `linkedin_category_topics`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `category_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `topic_idea` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `tone` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `used` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `used_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `post_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_linkedin_category_topics_category_id` ON `linkedin_category_topics` (`category_id`);
 
 -- Table: negative_keywords
@@ -2953,6 +5016,18 @@ CREATE TABLE IF NOT EXISTS negative_keywords (
 	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id), 
 	FOREIGN KEY(list_id) REFERENCES shared_negative_lists (id)
 );
+
+-- Ensure all columns exist on pre-existing `negative_keywords` tables
+ALTER TABLE `negative_keywords`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `scope` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_group_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `list_id` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `text` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `match_type` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_negative_keywords_ad_group_id` ON `negative_keywords` (`ad_group_id`);
 CREATE INDEX IF NOT EXISTS `ix_negative_keywords_list_id` ON `negative_keywords` (`list_id`);
@@ -2982,6 +5057,27 @@ CREATE TABLE IF NOT EXISTS page_views (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `page_views` tables
+ALTER TABLE `page_views`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `session_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `path` VARCHAR(512) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `page_title` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `referrer` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `query_string` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `viewed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `time_on_page` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ip_address` VARCHAR(45) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_agent` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `device_type` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `browser` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_source` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_medium` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_campaign` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_term` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `utm_content` VARCHAR(100) DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_page_views_viewed_at` ON `page_views` (`viewed_at`);
 CREATE INDEX IF NOT EXISTS `idx_page_views_session` ON `page_views` (`session_id`);
 CREATE INDEX IF NOT EXISTS `ix_page_views_user_id` ON `page_views` (`user_id`);
@@ -3006,6 +5102,18 @@ CREATE TABLE IF NOT EXISTS roi_settings (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(updated_by) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `roi_settings` tables
+ALTER TABLE `roi_settings`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `setting_key` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `setting_name` VARCHAR(128) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `setting_value` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `setting_type` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `category` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_by` INTEGER DEFAULT NULL;
 
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_roi_settings_setting_key` ON `roi_settings` (`setting_key`);
 
@@ -3033,6 +5141,26 @@ CREATE TABLE IF NOT EXISTS servicetitan_connections (
 	FOREIGN KEY(created_by_user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `servicetitan_connections` tables
+ALTER TABLE `servicetitan_connections`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `tenant_id` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `client_id` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `client_secret` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `access_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refresh_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `token_expires_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `app_key` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sync_enabled` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sync_frequency_hours` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `last_sync_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `next_sync_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `created_by_user_id` INTEGER DEFAULT NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_servicetitan_connections_account_id` ON `servicetitan_connections` (`account_id`);
 
 -- Table: team_invites
@@ -3053,6 +5181,19 @@ CREATE TABLE IF NOT EXISTS team_invites (
 	FOREIGN KEY(invited_by_user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `team_invites` tables
+ALTER TABLE `team_invites`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `invited_by_user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `token` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `expires_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `accepted_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `revoked_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_team_invites_account_id` ON `team_invites` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_team_invites_status` ON `team_invites` (`status`);
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_team_invites_token` ON `team_invites` (`token`);
@@ -3072,6 +5213,15 @@ CREATE TABLE IF NOT EXISTS team_members (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `team_members` tables
+ALTER TABLE `team_members`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `custom_permissions` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `last_active_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_team_members_account_id` ON `team_members` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_team_members_user_id` ON `team_members` (`user_id`);
 
@@ -3088,6 +5238,16 @@ CREATE TABLE IF NOT EXISTS tutorial_user_progress (
 	FOREIGN KEY(user_id) REFERENCES users (id), 
 	FOREIGN KEY(popup_id) REFERENCES tutorial_popups (id)
 );
+
+-- Ensure all columns exist on pre-existing `tutorial_user_progress` tables
+ALTER TABLE `tutorial_user_progress`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `popup_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `viewed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `dismissed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `dismissed_action` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `view_count` INTEGER NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS `ix_tutorial_user_progress_user_id` ON `tutorial_user_progress` (`user_id`);
 CREATE INDEX IF NOT EXISTS `ix_tutorial_user_progress_popup_id` ON `tutorial_user_progress` (`popup_id`);
@@ -3114,6 +5274,22 @@ CREATE TABLE IF NOT EXISTS user_oauth_providers (
 	FOREIGN KEY(user_id) REFERENCES users (id)
 );
 
+-- Ensure all columns exist on pre-existing `user_oauth_providers` tables
+ALTER TABLE `user_oauth_providers`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `provider` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `provider_user_id` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `picture` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `access_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refresh_token` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `token_expires_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `last_login_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_user_oauth_providers_provider` ON `user_oauth_providers` (`provider`);
 CREATE INDEX IF NOT EXISTS `ix_user_oauth_providers_user_id` ON `user_oauth_providers` (`user_id`);
 
@@ -3129,6 +5305,15 @@ CREATE TABLE IF NOT EXISTS wp_logs (
 	FOREIGN KEY(site_id) REFERENCES wp_sites (id), 
 	FOREIGN KEY(job_id) REFERENCES wp_jobs (id)
 );
+
+-- Ensure all columns exist on pre-existing `wp_logs` tables
+ALTER TABLE `wp_logs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `site_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `job_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `level` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `message` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- Table: ad_analytics_events
 CREATE TABLE IF NOT EXISTS ad_analytics_events (
@@ -3153,6 +5338,25 @@ CREATE TABLE IF NOT EXISTS ad_analytics_events (
 	FOREIGN KEY(account_id) REFERENCES accounts (id), 
 	FOREIGN KEY(creative_id) REFERENCES ad_creatives (id)
 );
+
+-- Ensure all columns exist on pre-existing `ad_analytics_events` tables
+ALTER TABLE `ad_analytics_events`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `event_type` ENUM('ad_generated','creative_saved','image_downloaded','creative_exported','creative_viewed','creative_edited','variation_created') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `platform` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `industry` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `generation_method` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_count` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_cost` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `predicted_ctr` FLOAT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `quality_score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `engagement_score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `event_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `session_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_ad_analytics_events_created_at` ON `ad_analytics_events` (`created_at`);
 CREATE INDEX IF NOT EXISTS `ix_ad_analytics_events_session_id` ON `ad_analytics_events` (`session_id`);
@@ -3180,6 +5384,22 @@ CREATE TABLE IF NOT EXISTS ad_creative_variations (
 	FOREIGN KEY(parent_creative_id) REFERENCES ad_creatives (id)
 );
 
+-- Ensure all columns exist on pre-existing `ad_creative_variations` tables
+ALTER TABLE `ad_creative_variations`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `parent_creative_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `variation_type` ENUM('headline','image','copy','cta','full') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `headline` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `primary_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `description` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `call_to_action` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_url` VARCHAR(1000) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_winner` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_ad_creative_variations_parent_creative_id` ON `ad_creative_variations` (`parent_creative_id`);
 
 -- Table: ad_generation_jobs
@@ -3199,6 +5419,19 @@ CREATE TABLE IF NOT EXISTS ad_generation_jobs (
 	FOREIGN KEY(creative_id) REFERENCES ad_creatives (id)
 );
 
+-- Ensure all columns exist on pre-existing `ad_generation_jobs` tables
+ALTER TABLE `ad_generation_jobs`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `job_type` ENUM('website_scan','image_generation','copy_generation','full_creative') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `input_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `output_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('pending','processing','completed','failed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `ix_ad_generation_jobs_creative_id` ON `ad_generation_jobs` (`creative_id`);
 CREATE INDEX IF NOT EXISTS `ix_ad_generation_jobs_user_id` ON `ad_generation_jobs` (`user_id`);
 
@@ -3214,6 +5447,16 @@ CREATE TABLE IF NOT EXISTS agent_knowledge_cache (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(source_id) REFERENCES agent_knowledge_sources (id)
 );
+
+-- Ensure all columns exist on pre-existing `agent_knowledge_cache` tables
+ALTER TABLE `agent_knowledge_cache`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `agent_type` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `source_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `summary` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `key_insights` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `refreshed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `token_count` INTEGER DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_agent_knowledge_cache_agent_type` ON `agent_knowledge_cache` (`agent_type`);
 
@@ -3235,6 +5478,21 @@ CREATE TABLE IF NOT EXISTS budget_alerts (
 	FOREIGN KEY(budget_tracker_id) REFERENCES budget_trackers (id), 
 	FOREIGN KEY(acknowledged_by_user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `budget_alerts` tables
+ALTER TABLE `budget_alerts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `budget_tracker_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `alert_type` ENUM('threshold_reached','overspend','underspend','pacing_ahead','pacing_behind','budget_depleted') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `alert_message` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `severity` ENUM('info','warning','critical') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `spend_amount` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `budget_amount` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `spend_percentage` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `acknowledged` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `acknowledged_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `acknowledged_by_user_id` INTEGER DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `idx_budget_alerts_tracker` ON `budget_alerts` (`budget_tracker_id`);
 CREATE INDEX IF NOT EXISTS `ix_budget_alerts_sent_at` ON `budget_alerts` (`sent_at`);
@@ -3260,6 +5518,19 @@ CREATE TABLE IF NOT EXISTS company_contacts (
 	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id)
 );
 
+-- Ensure all columns exist on pre-existing `company_contacts` tables
+ALTER TABLE `company_contacts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `crm_contact_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `full_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `linkedin_url` VARCHAR(512) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `role_category` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(128) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `discovered_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `idx_company_contacts_email` ON `company_contacts` (`email`);
 CREATE INDEX IF NOT EXISTS `idx_company_contacts_role` ON `company_contacts` (`role_category`);
 CREATE INDEX IF NOT EXISTS `ix_company_contacts_crm_contact_id` ON `company_contacts` (`crm_contact_id`);
@@ -3278,6 +5549,14 @@ CREATE TABLE IF NOT EXISTS contact_group_members (
 	FOREIGN KEY(group_id) REFERENCES contact_groups (id), 
 	FOREIGN KEY(added_by_user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `contact_group_members` tables
+ALTER TABLE `contact_group_members`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `contact_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `group_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `added_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `added_by_user_id` INTEGER DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `idx_contact_group_members_contact` ON `contact_group_members` (`contact_id`);
 CREATE INDEX IF NOT EXISTS `ix_contact_group_members_contact_id` ON `contact_group_members` (`contact_id`);
@@ -3302,6 +5581,21 @@ CREATE TABLE IF NOT EXISTS emails_sent (
 	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id), 
 	FOREIGN KEY(sent_by_user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `emails_sent` tables
+ALTER TABLE `emails_sent`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `crm_contact_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sent_by_user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `body_html` LONGTEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `body_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tracking_token` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `delivered` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `bounced` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `bounced_at` DATETIME DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_emails_sent_campaign_name` ON `emails_sent` (`campaign_name`);
 CREATE INDEX IF NOT EXISTS `ix_emails_sent_crm_contact_id` ON `emails_sent` (`crm_contact_id`);
@@ -3348,6 +5642,37 @@ CREATE TABLE IF NOT EXISTS leads (
 	FOREIGN KEY(crm_contact_id) REFERENCES crm_contacts (id)
 );
 
+-- Ensure all columns exist on pre-existing `leads` tables
+ALTER TABLE `leads`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `crm_contact_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `company_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `website` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `address` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source_type` ENUM('ad','map','lsa','organic') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `source_url` VARCHAR(1000) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `serp_position` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email_format` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `decision_maker_name` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `decision_maker_title` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `decision_maker_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `decision_maker_linkedin` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enrichment_status` ENUM('pending','in_progress','completed','failed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `enrichment_attempts` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enriched_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email_status` ENUM('pending','sending','sent','opened','replied','bounced','unsubscribed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `current_sequence_step` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_email_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `first_opened_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `replied_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `unsubscribed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `auto_delete_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `extra_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_leads_crm_contact_id` ON `leads` (`crm_contact_id`);
 CREATE INDEX IF NOT EXISTS `ix_leads_campaign_id` ON `leads` (`campaign_id`);
 CREATE INDEX IF NOT EXISTS `ix_leads_email_status` ON `leads` (`email_status`);
@@ -3372,6 +5697,21 @@ CREATE TABLE IF NOT EXISTS rsa_assets (
 	FOREIGN KEY(ad_id) REFERENCES ads (id)
 );
 
+-- Ensure all columns exist on pre-existing `rsa_assets` tables
+ALTER TABLE `rsa_assets`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `ad_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `google_ad_id` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `asset_type` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `asset_text` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `pinned_field` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `performance_label` VARCHAR(32) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impressions` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `clicks` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversions` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_rsa_assets_ad_id` ON `rsa_assets` (`ad_id`);
 CREATE INDEX IF NOT EXISTS `ix_rsa_assets_account_id` ON `rsa_assets` (`account_id`);
 CREATE INDEX IF NOT EXISTS `ix_rsa_assets_google_ad_id` ON `rsa_assets` (`google_ad_id`);
@@ -3395,6 +5735,21 @@ CREATE TABLE IF NOT EXISTS search_terms (
 	FOREIGN KEY(ad_group_id) REFERENCES ad_groups (id), 
 	FOREIGN KEY(keyword_id) REFERENCES keywords (id)
 );
+
+-- Ensure all columns exist on pre-existing `search_terms` tables
+ALTER TABLE `search_terms`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_group_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `keyword_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `search_term` VARCHAR(512) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `clicks` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `impressions` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cost_micros` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversions` FLOAT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `added_as_keyword` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `added_as_negative` BOOL NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01';
 
 CREATE INDEX IF NOT EXISTS `ix_search_terms_search_term` ON `search_terms` (`search_term`);
 CREATE INDEX IF NOT EXISTS `ix_search_terms_campaign_id` ON `search_terms` (`campaign_id`);
@@ -3421,6 +5776,20 @@ CREATE TABLE IF NOT EXISTS workflow_steps (
 	FOREIGN KEY(alt_email_template_id) REFERENCES email_templates (id)
 );
 
+-- Ensure all columns exist on pre-existing `workflow_steps` tables
+ALTER TABLE `workflow_steps`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `workflow_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_template_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `step_order` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `delay_days` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `delay_hours` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `condition_type` ENUM('none','email_opened','email_not_opened','link_clicked') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `condition_wait_hours` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `alt_email_template_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `condition_data` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_workflow_steps_condition_type` ON `workflow_steps` (`condition_type`);
 CREATE INDEX IF NOT EXISTS `idx_workflow_steps_order` ON `workflow_steps` (`workflow_id`, `step_order`);
 CREATE INDEX IF NOT EXISTS `idx_workflow_steps_workflow` ON `workflow_steps` (`workflow_id`);
@@ -3439,6 +5808,15 @@ CREATE TABLE IF NOT EXISTS email_clicks (
 	FOREIGN KEY(email_sent_id) REFERENCES emails_sent (id)
 );
 
+-- Ensure all columns exist on pre-existing `email_clicks` tables
+ALTER TABLE `email_clicks`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_sent_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `clicked_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `url` VARCHAR(2048) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `ip_address` VARCHAR(45) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_agent` VARCHAR(512) DEFAULT NULL;
+
 CREATE INDEX IF NOT EXISTS `idx_email_clicks_date` ON `email_clicks` (`clicked_at`);
 CREATE INDEX IF NOT EXISTS `ix_email_clicks_email_sent_id` ON `email_clicks` (`email_sent_id`);
 CREATE INDEX IF NOT EXISTS `idx_email_clicks_email` ON `email_clicks` (`email_sent_id`);
@@ -3453,6 +5831,14 @@ CREATE TABLE IF NOT EXISTS email_opens (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(email_sent_id) REFERENCES emails_sent (id)
 );
+
+-- Ensure all columns exist on pre-existing `email_opens` tables
+ALTER TABLE `email_opens`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `email_sent_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `opened_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `ip_address` VARCHAR(45) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_agent` VARCHAR(512) DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_email_opens_email_sent_id` ON `email_opens` (`email_sent_id`);
 CREATE INDEX IF NOT EXISTS `idx_email_opens_date` ON `email_opens` (`opened_at`);
@@ -3481,6 +5867,26 @@ CREATE TABLE IF NOT EXISTS lead_contacts (
 	FOREIGN KEY(lead_id) REFERENCES leads (id), 
 	FOREIGN KEY(company_contact_id) REFERENCES company_contacts (id)
 );
+
+-- Ensure all columns exist on pre-existing `lead_contacts` tables
+ALTER TABLE `lead_contacts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `company_contact_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `linkedin_url` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `role_category` ENUM('executive','owner','marketing','operations','sales','other') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `is_primary` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email_status` ENUM('pending','sending','sent','opened','replied','bounced','unsubscribed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `current_sequence_step` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_email_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `first_opened_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `replied_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `unsubscribed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_lead_contacts_lead_id` ON `lead_contacts` (`lead_id`);
 CREATE INDEX IF NOT EXISTS `ix_lead_contacts_email_status` ON `lead_contacts` (`email_status`);
@@ -3512,6 +5918,27 @@ CREATE TABLE IF NOT EXISTS lead_emails_sent (
 	FOREIGN KEY(sequence_id) REFERENCES email_sequences (id)
 );
 
+-- Ensure all columns exist on pre-existing `lead_emails_sent` tables
+ALTER TABLE `lead_emails_sent`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sequence_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `to_email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `body_html` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `body_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `mailgun_message_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('queued','sent','delivered','opened','clicked','bounced','failed','complained') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `delivered_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `opened_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicked_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `bounced_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `complained_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS `ix_lead_emails_sent_to_email` ON `lead_emails_sent` (`to_email`);
 CREATE INDEX IF NOT EXISTS `ix_lead_emails_sent_status` ON `lead_emails_sent` (`status`);
 CREATE INDEX IF NOT EXISTS `ix_lead_emails_sent_lead_id` ON `lead_emails_sent` (`lead_id`);
@@ -3539,6 +5966,21 @@ CREATE TABLE IF NOT EXISTS workflow_enrollments (
 	FOREIGN KEY(last_email_sent_id) REFERENCES emails_sent (id), 
 	FOREIGN KEY(enrolled_by_user_id) REFERENCES users (id)
 );
+
+-- Ensure all columns exist on pre-existing `workflow_enrollments` tables
+ALTER TABLE `workflow_enrollments`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `workflow_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `crm_contact_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `current_step` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('active','paused','completed','unsubscribed','bounced') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `enrolled_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `last_email_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `next_email_scheduled_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `step_history` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `completed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_email_sent_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enrolled_by_user_id` INTEGER DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_workflow_enrollments_next_email_scheduled_at` ON `workflow_enrollments` (`next_email_scheduled_at`);
 CREATE INDEX IF NOT EXISTS `idx_workflow_enrollments_next_send` ON `workflow_enrollments` (`next_email_scheduled_at`);
@@ -3575,6 +6017,27 @@ CREATE TABLE IF NOT EXISTS email_conversations (
 	FOREIGN KEY(lead_contact_id) REFERENCES lead_contacts (id)
 );
 
+-- Ensure all columns exist on pre-existing `email_conversations` tables
+ALTER TABLE `email_conversations`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_contact_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `thread_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(500) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_handled` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `requires_human` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_messages` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_messages` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `human_messages` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `prospect_messages` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_sentiment` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lead_score` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_message_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `last_prospect_reply_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_ai_reply_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `escalated_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE UNIQUE INDEX IF NOT EXISTS `ix_email_conversations_thread_id` ON `email_conversations` (`thread_id`);
 
 -- Table: lead_contact_emails
@@ -3606,6 +6069,29 @@ CREATE TABLE IF NOT EXISTS lead_contact_emails (
 	FOREIGN KEY(campaign_id) REFERENCES lead_campaigns (id)
 );
 
+-- Ensure all columns exist on pre-existing `lead_contact_emails` tables
+ALTER TABLE `lead_contact_emails`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `contact_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lead_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `sequence_step` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `subject` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `body` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `to_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email_provider` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `mailgun_message_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `brevo_message_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('queued','sent','delivered','opened','clicked','bounced','failed') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `delivered_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `opened_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicked_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `bounced_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE lead_contact_emails
   ADD COLUMN IF NOT EXISTS to_email               VARCHAR(255)      DEFAULT NULL,
@@ -3634,6 +6120,19 @@ CREATE TABLE IF NOT EXISTS conversation_alerts (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(conversation_id) REFERENCES email_conversations (id)
 );
+
+-- Ensure all columns exist on pre-existing `conversation_alerts` tables
+ALTER TABLE `conversation_alerts`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversation_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `alert_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `severity` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_read` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `read_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `dismissed` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `dismissed_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_conversation_alerts_created_at` ON `conversation_alerts` (`created_at`);
 CREATE INDEX IF NOT EXISTS `ix_conversation_alerts_is_read` ON `conversation_alerts` (`is_read`);
@@ -3664,6 +6163,29 @@ CREATE TABLE IF NOT EXISTS email_conversation_messages (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(conversation_id) REFERENCES email_conversations (id)
 );
+
+-- Ensure all columns exist on pre-existing `email_conversation_messages` tables
+ALTER TABLE `email_conversation_messages`
+  ADD COLUMN IF NOT EXISTS `id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversation_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `direction` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `from_email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `to_email` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `subject` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `body_text` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `body_html` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_ai_generated` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_model` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_prompt_used` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ai_confidence` NUMERIC(3, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `message_id` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `in_reply_to` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sentiment` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `contains_question` BOOL DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `urgency_level` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `received_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_email_conversation_messages_message_id` ON `email_conversation_messages` (`message_id`);
 
@@ -3710,6 +6232,30 @@ CREATE TABLE IF NOT EXISTS billboard_locations (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ensure all columns exist on pre-existing `billboard_locations` tables
+ALTER TABLE `billboard_locations`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `address_area` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `state` VARCHAR(2) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `zip` VARCHAR(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `lat` DECIMAL(10,7) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lng` DECIMAL(10,7) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `screen_type` ENUM('digital_billboard','static_billboard','street_level','transit','wallscape') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `size` VARCHAR(30) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `faces` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `facing` VARCHAR(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `traffic_daily` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `impressions_weekly` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cpp` DECIMAL(8,4) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `plays_per_day` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `dma` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `illuminated` TINYINT(1) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `image_placeholder` VARCHAR(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `active` TINYINT(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` TIMESTAMP DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS billboard_campaigns (
   id INT PRIMARY KEY AUTO_INCREMENT,
   account_id INT NOT NULL,
@@ -3732,6 +6278,27 @@ CREATE TABLE IF NOT EXISTS billboard_campaigns (
   FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ensure all columns exist on pre-existing `billboard_campaigns` tables
+ALTER TABLE `billboard_campaigns`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(200) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `objective` ENUM('awareness','traffic','leads') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` ENUM('draft','pending_review','active','paused','completed','cancelled') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `start_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `end_date` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_budget` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `spent` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `plays_delivered` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `impressions_delivered` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `creative_headline` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_subtext` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_cta` VARCHAR(60) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `creative_type` ENUM('ai_generated','uploaded') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` TIMESTAMP DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` TIMESTAMP DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS billboard_campaign_locations (
   id INT PRIMARY KEY AUTO_INCREMENT,
   campaign_id INT NOT NULL,
@@ -3745,6 +6312,18 @@ CREATE TABLE IF NOT EXISTS billboard_campaign_locations (
   FOREIGN KEY (campaign_id) REFERENCES billboard_campaigns(id) ON DELETE CASCADE,
   FOREIGN KEY (location_id) REFERENCES billboard_locations(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ensure all columns exist on pre-existing `billboard_campaign_locations` tables
+ALTER TABLE `billboard_campaign_locations`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `location_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `plays_per_day` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cpp` DECIMAL(8,4) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_days` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `estimated_total_plays` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `estimated_impressions` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `estimated_cost` DECIMAL(10,2) NOT NULL DEFAULT 0;
 
 -- ===== Auto Budget & Competitive Tables =====
 CREATE TABLE IF NOT EXISTS budget_change_log (
@@ -3764,6 +6343,21 @@ CREATE TABLE IF NOT EXISTS budget_change_log (
     INDEX idx_change_date (change_date),
     INDEX idx_adjustment_type (adjustment_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `budget_change_log` tables
+ALTER TABLE `budget_change_log`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `change_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `old_daily_budget_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `new_daily_budget_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `change_pct` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `change_reason` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `adjustment_type` ENUM('auto', 'manual', 'agent', 'seasonal', 'weather', 'capacity', 'competitive') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `triggered_by` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `metadata` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS user_notifications (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -3787,6 +6381,23 @@ CREATE TABLE IF NOT EXISTS user_notifications (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `user_notifications` tables
+ALTER TABLE `user_notifications`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notification_type` ENUM('budget_change', 'anomaly', 'weather_alert', 'capacity_alert', 'competitive_alert', 'forecast_alert', 'system') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `severity` ENUM('info', 'low', 'medium', 'high', 'critical') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `message` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `related_campaign_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `metadata` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_read` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_dismissed` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `read_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `dismissed_at` DATETIME DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS capacity_tracking (
     id INT AUTO_INCREMENT PRIMARY KEY,
     account_id INT NOT NULL,
@@ -3807,6 +6418,24 @@ CREATE TABLE IF NOT EXISTS capacity_tracking (
     INDEX idx_account_service (account_id, service_type),
     INDEX idx_target_date (target_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `capacity_tracking` tables
+ALTER TABLE `capacity_tracking`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `service_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `target_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `total_techs` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `slots_per_tech` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_slots` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `booked_slots` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `available_slots` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `capacity_utilization` DECIMAL(5,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `days_booked_out` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_recommendation` ENUM('increase_30', 'increase_20', 'increase_10', 'maintain', 'reduce_10', 'reduce_20', 'reduce_40') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS capacity_bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -3832,6 +6461,26 @@ CREATE TABLE IF NOT EXISTS capacity_bookings (
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `capacity_bookings` tables
+ALTER TABLE `capacity_bookings`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `service_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `booking_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `booking_time` TIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_name` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_phone` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_email` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_address` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `job_type` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `estimated_value_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('scheduled', 'completed', 'cancelled', 'no_show') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS competitive_auction_insights (
     id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id VARCHAR(50) NOT NULL,  -- Google Ads customer ID
@@ -3850,6 +6499,21 @@ CREATE TABLE IF NOT EXISTS competitive_auction_insights (
     INDEX idx_data_date (data_date),
     INDEX idx_competitor (competitor_domain)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `competitive_auction_insights` tables
+ALTER TABLE `competitive_auction_insights`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `data_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `competitor_domain` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `impression_share` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `top_of_page_rate` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `rank_lost_share` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `overlap_rate` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `position_above_rate` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `outranking_share` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS ml_models (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -3876,6 +6540,27 @@ CREATE TABLE IF NOT EXISTS ml_models (
     INDEX idx_training_date (training_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `ml_models` tables
+ALTER TABLE `ml_models`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `model_name` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `model_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `target_metric` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `service_type` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `training_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `training_samples` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `test_samples` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `feature_count` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `features_used` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `model_path` VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `hyperparameters` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `performance_metrics` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_active` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `version` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS ml_predictions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     model_id INT NOT NULL,
@@ -3895,6 +6580,22 @@ CREATE TABLE IF NOT EXISTS ml_predictions (
     INDEX idx_prediction_date (prediction_date),
     FOREIGN KEY (model_id) REFERENCES ml_models(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `ml_predictions` tables
+ALTER TABLE `ml_predictions`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `model_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `prediction_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `prediction_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `predicted_value` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `confidence_lower` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence_upper` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `actual_value` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `prediction_error` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `features_snapshot` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS auto_budget_settings (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -3918,6 +6619,26 @@ CREATE TABLE IF NOT EXISTS auto_budget_settings (
     INDEX idx_enabled (enabled)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `auto_budget_settings` tables
+ALTER TABLE `auto_budget_settings`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `enabled` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_monthly_budget_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `min_daily_budget_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `max_daily_budget_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `max_adjustment_pct` DECIMAL(5,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `min_adjustment_pct` DECIMAL(5,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enable_weather_adjustments` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enable_capacity_adjustments` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enable_competitive_adjustments` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `enable_seasonality_adjustments` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `adjustment_frequency` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notification_enabled` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notification_user_ids` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME DEFAULT NULL;
+
 CREATE TABLE IF NOT EXISTS competitive_alerts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     account_id INT NOT NULL,
@@ -3939,6 +6660,24 @@ CREATE TABLE IF NOT EXISTS competitive_alerts (
     INDEX idx_alert_date (alert_date),
     INDEX idx_is_acknowledged (is_acknowledged)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `competitive_alerts` tables
+ALTER TABLE `competitive_alerts`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `competitor_domain` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `alert_type` ENUM('new_competitor', 'position_change', 'budget_increase', 'budget_decrease', 'threat_increase', 'threat_decrease') NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `alert_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `severity` ENUM('info', 'low', 'medium', 'high') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `metric_changed` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `old_value` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `new_value` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `change_pct` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `recommendation` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_acknowledged` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `acknowledged_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME DEFAULT NULL;
 
 -- ===== Budget Forecasting Tables =====
 CREATE TABLE IF NOT EXISTS campaign_performance_history (
@@ -3995,6 +6734,35 @@ CREATE TABLE IF NOT EXISTS campaign_performance_history (
     FOREIGN KEY (campaign_id) REFERENCES ads_campaigns(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `campaign_performance_history` tables
+ALTER TABLE `campaign_performance_history`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_name` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `day_of_week` TINYINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `week_of_month` TINYINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `month` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `year` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `impressions` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `clicks` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversions` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cost_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `revenue_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ctr` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cpl_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `conversion_rate` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `roas` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_quality_score` DECIMAL(3,1) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `avg_position` DECIMAL(4,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `impression_share` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `weather_temp_high` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `weather_temp_low` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `weather_condition` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `was_holiday` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE TABLE IF NOT EXISTS service_seasonality_curves (
     id INT AUTO_INCREMENT PRIMARY KEY,
 
@@ -4032,6 +6800,25 @@ CREATE TABLE IF NOT EXISTS service_seasonality_curves (
     INDEX idx_service_type (service_type),
     INDEX idx_month (month)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `service_seasonality_curves` tables
+ALTER TABLE `service_seasonality_curves`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `service_category` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `month` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `week_of_month` TINYINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `demand_multiplier` DECIMAL(4,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cpl_multiplier` DECIMAL(4,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversion_rate_multiplier` DECIMAL(4,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `trigger_temp_high` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `trigger_temp_low` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `trigger_weather_condition` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence_score` DECIMAL(3,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE IF NOT EXISTS weather_history (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -4074,6 +6861,28 @@ CREATE TABLE IF NOT EXISTS weather_history (
     INDEX idx_zip (zip_code),
     INDEX idx_extreme (is_extreme_weather, date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `weather_history` tables
+ALTER TABLE `weather_history`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `zip_code` VARCHAR(10) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `city` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `state` VARCHAR(2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `temp_high` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `temp_low` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `temp_avg` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `feels_like_high` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `feels_like_low` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `precipitation_inches` DECIMAL(4,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `snow_inches` DECIMAL(4,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `humidity_pct` TINYINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `condition` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `wind_speed_mph` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `is_extreme_weather` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `weather_alerts` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `data_source` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE IF NOT EXISTS budget_forecasts (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -4127,6 +6936,35 @@ CREATE TABLE IF NOT EXISTS budget_forecasts (
     -- Foreign keys
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `budget_forecasts` tables
+ALTER TABLE `budget_forecasts`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `forecast_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `forecast_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `period_start` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `period_end` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `projected_spend_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `projected_leads` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `projected_revenue_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `projected_roas` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `confidence_score` DECIMAL(3,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `variance_low_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `variance_high_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `uses_historical_data` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `uses_seasonality` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `uses_weather_forecast` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `uses_capacity_constraints` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `uses_ml_model` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `model_version` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `input_features` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `actual_spend_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `actual_leads` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `actual_revenue_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `forecast_accuracy` DECIMAL(5,4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE IF NOT EXISTS capacity_tracking (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -4223,6 +7061,33 @@ CREATE TABLE IF NOT EXISTS budget_anomalies (
     FOREIGN KEY (budget_group_id) REFERENCES campaign_budget_groups(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `budget_anomalies` tables
+ALTER TABLE `budget_anomalies`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `campaign_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_group_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detected_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `anomaly_type` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `severity` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `metric_name` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `baseline_value` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `actual_value` DECIMAL(10,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `deviation_pct` DECIMAL(5,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `z_score` DECIMAL(5,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence_score` DECIMAL(3,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `possible_causes` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `affected_period_start` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `affected_period_end` DATE DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `alert_sent` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `alert_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `auto_action_taken` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `requires_manual_review` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `resolved` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `resolved_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `resolution_notes` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- ===== Campaign Budget Group Tables =====
 CREATE TABLE IF NOT EXISTS campaign_budget_groups (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -4260,6 +7125,22 @@ CREATE TABLE IF NOT EXISTS campaign_budget_groups (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `campaign_budget_groups` tables
+ALTER TABLE `campaign_budget_groups`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `name` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `monthly_budget_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `daily_budget_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `priority` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `auto_pause_on_overspend` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `alert_threshold_pct` DECIMAL(3,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `created_by` INT DEFAULT NULL;
+
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE campaign_budget_groups
   ADD COLUMN IF NOT EXISTS target_location        VARCHAR(255)      DEFAULT NULL,
@@ -4288,6 +7169,14 @@ CREATE TABLE IF NOT EXISTS campaign_budget_assignments (
     FOREIGN KEY (campaign_id) REFERENCES ads_campaigns(id) ON DELETE CASCADE,
     FOREIGN KEY (budget_group_id) REFERENCES campaign_budget_groups(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `campaign_budget_assignments` tables
+ALTER TABLE `campaign_budget_assignments`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `campaign_id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `budget_group_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `assigned_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `assigned_by` INT DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS campaign_budget_group_spend (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -4318,6 +7207,19 @@ CREATE TABLE IF NOT EXISTS campaign_budget_group_spend (
     FOREIGN KEY (budget_group_id) REFERENCES campaign_budget_groups(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `campaign_budget_group_spend` tables
+ALTER TABLE `campaign_budget_group_spend`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_group_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period_month` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `total_spend_cents` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_impressions` BIGINT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_clicks` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `total_conversions` DECIMAL(10,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `budget_status` VARCHAR(20) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `alert_sent_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `last_updated` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- ===== Digest Safety Tables =====
 CREATE TABLE IF NOT EXISTS digest_send_log (
     id              INT AUTO_INCREMENT PRIMARY KEY,
@@ -4334,6 +7236,18 @@ CREATE TABLE IF NOT EXISTS digest_send_log (
     UNIQUE KEY uq_digest_send (account_id, digest_date, channel)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ensure all columns exist on pre-existing `digest_send_log` tables
+ALTER TABLE `digest_send_log`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `digest_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `channel` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `recipient` VARCHAR(255) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(32) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `blocked_reason` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence` DECIMAL(4,3) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- Ensure migration-added columns exist on pre-existing tables
 ALTER TABLE digest_send_log
   ADD COLUMN IF NOT EXISTS blocked_reason         TEXT              DEFAULT NULL,
@@ -4347,6 +7261,14 @@ CREATE TABLE IF NOT EXISTS digest_circuit_breaker (
     updated_at          DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ensure all columns exist on pre-existing `digest_circuit_breaker` tables
+ALTER TABLE `digest_circuit_breaker`
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `consecutive_failures` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `tripped_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cooldown_seconds` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE TABLE IF NOT EXISTS digest_ai_spend (
     account_id      INT         NOT NULL,
     period          CHAR(7)     NOT NULL,   -- YYYY-MM
@@ -4355,6 +7277,14 @@ CREATE TABLE IF NOT EXISTS digest_ai_spend (
     updated_at      DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (account_id, period)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ensure all columns exist on pre-existing `digest_ai_spend` tables
+ALTER TABLE `digest_ai_spend`
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `period` CHAR(7) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `spend_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cap_cents` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE IF NOT EXISTS digest_approval_queue (
     id              INT AUTO_INCREMENT PRIMARY KEY,
@@ -4375,6 +7305,20 @@ CREATE TABLE IF NOT EXISTS digest_approval_queue (
     UNIQUE KEY uq_approval (account_id, digest_date, channel, reason)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ensure all columns exist on pre-existing `digest_approval_queue` tables
+ALTER TABLE `digest_approval_queue`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `digest_date` DATE NOT NULL DEFAULT '1970-01-01',
+  ADD COLUMN IF NOT EXISTS `channel` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `reason` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(16) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `structured_json` MEDIUMTEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `confidence` DECIMAL(4,3) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `resolved_at` DATETIME DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `resolved_by` INT DEFAULT NULL;
+
 -- ===== ML / Analytics Tables =====
 CREATE TABLE IF NOT EXISTS user_events (
     id BIGBIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -4391,6 +7335,20 @@ CREATE TABLE IF NOT EXISTS user_events (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Ensure all columns exist on pre-existing `user_events` tables
+ALTER TABLE `user_events`
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `session_fingerprint` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `event_type` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `event_source` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tool_name` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detected_trade` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `properties` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ip_hash` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `user_agent_hash` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE TABLE IF NOT EXISTS chat_messages (
     id BIGBIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     account_id INTEGER NOT NULL,
@@ -4406,6 +7364,20 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Ensure all columns exist on pre-existing `chat_messages` tables
+ALTER TABLE `chat_messages`
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `user_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `conversation_id` VARCHAR(64) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `role` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `content` TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `context_snapshot` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `model_used` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tokens_input` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `tokens_output` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `latency_ms` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE TABLE IF NOT EXISTS tool_usage_log (
     id BIGBIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     tool_name VARCHAR(100) NOT NULL,
@@ -4418,6 +7390,18 @@ CREATE TABLE IF NOT EXISTS tool_usage_log (
     converted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Ensure all columns exist on pre-existing `tool_usage_log` tables
+ALTER TABLE `tool_usage_log`
+  ADD COLUMN IF NOT EXISTS `tool_name` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `session_fingerprint` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detected_trade` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_area` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `inputs` JSON NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `outputs` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `converted` BOOLEAN NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS idx_user_events_account ON user_events(account_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_user_events_type ON user_events(event_type, created_at DESC);
@@ -4469,6 +7453,22 @@ CREATE TABLE IF NOT EXISTS agent_configurations (
     -- Foreign key
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on pre-existing `agent_configurations` tables
+ALTER TABLE `agent_configurations`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `agent_id` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `agent_type` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `enabled` BOOLEAN DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `auto_execute_threshold` DECIMAL(3,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `custom_prompt` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `risk_overrides` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `business_rules` JSON DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `run_frequency` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `created_by` INT DEFAULT NULL;
 
 -- ===== Agent Decisions Table =====
 CREATE TABLE IF NOT EXISTS agent_decisions (
@@ -4522,6 +7522,37 @@ CREATE TABLE IF NOT EXISTS agent_decisions (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Ensure all columns exist on pre-existing `agent_decisions` tables
+ALTER TABLE `agent_decisions`
+  ADD COLUMN IF NOT EXISTS `id` BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `agent_id` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `agent_type` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `decision_type` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `title` VARCHAR(500) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `description` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `reasoning` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `customer_id` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `campaign_id` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ad_group_id` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `action_data` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `risk_level` VARCHAR(20) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `requires_approval` BOOLEAN NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `confidence` DECIMAL(5, 4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expected_monthly_savings` DECIMAL(12, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expected_monthly_leads` INTEGER DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expected_improvement_pct` DECIMAL(5, 2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `execute_after` TIMESTAMP DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `expires_at` TIMESTAMP DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `executed_at` TIMESTAMP DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `execution_result` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `predicted_outcome` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `actual_outcome` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `prediction_accuracy` DECIMAL(5, 4) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 CREATE INDEX IF NOT EXISTS idx_agent_decisions_account ON agent_decisions(account_id);
 CREATE INDEX IF NOT EXISTS idx_agent_decisions_customer ON agent_decisions(customer_id);
 CREATE INDEX IF NOT EXISTS idx_agent_decisions_status ON agent_decisions(status);
@@ -4564,6 +7595,22 @@ CREATE TABLE IF NOT EXISTS agent_execution_log (
     INDEX idx_status (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on pre-existing `agent_execution_log` tables
+ALTER TABLE `agent_execution_log`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `agent_id` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `agent_type` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `cycle_start` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `cycle_duration_seconds` DECIMAL(10,3) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `opportunities_found` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `decisions_made` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `auto_executed` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `pending_approval` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` VARCHAR(50) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `error_message` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
 -- ===== Captured Leads =====
 CREATE TABLE IF NOT EXISTS captured_leads (
   id             INT AUTO_INCREMENT PRIMARY KEY,
@@ -4579,6 +7626,18 @@ CREATE TABLE IF NOT EXISTS captured_leads (
   INDEX idx_tool    (tool_name),
   INDEX idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ensure all columns exist on pre-existing `captured_leads` tables
+ALTER TABLE `captured_leads`
+  ADD COLUMN IF NOT EXISTS `id` INT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `email` VARCHAR(254) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `tool_name` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `detected_trade` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `service_area` VARCHAR(200) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `result_summary` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `source` VARCHAR(100) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ip_hash` VARCHAR(64) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` TIMESTAMP DEFAULT NULL;
 
 
 -- =============================================================
@@ -4693,6 +7752,15 @@ CREATE TABLE IF NOT EXISTS account_settings (
   UNIQUE KEY uq_account_setting (account_id, setting_key),
   KEY idx_account_settings_account (account_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ensure all columns exist on pre-existing `account_settings` tables
+ALTER TABLE `account_settings`
+  ADD COLUMN IF NOT EXISTS `id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `account_id` INT NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `setting_key` VARCHAR(100) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `setting_value` TEXT DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN IF NOT EXISTS `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- =============================================================
 

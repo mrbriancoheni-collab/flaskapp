@@ -4504,4 +4504,119 @@ CREATE TABLE IF NOT EXISTS captured_leads (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
+-- =============================================================
+-- SAFE COLUMN ADDITIONS
+-- For tables that may already exist without these columns.
+-- Every statement uses IF NOT EXISTS so re-runs are harmless.
+-- MySQL 8.0.29+ supports ADD COLUMN IF NOT EXISTS.
+-- =============================================================
+
+-- ── ads_campaigns ─────────────────────────────────────────────────────
+ALTER TABLE ads_campaigns
+  ADD COLUMN IF NOT EXISTS budget_group_id        INTEGER           DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS campaign_type          VARCHAR(32)       DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS period_budget_cents    BIGINT            DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS period_budget_start    DATE              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS period_budget_end      DATE              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS attribution_ratio      DECIMAL(5,3)      NOT NULL DEFAULT 1.000,
+  ADD COLUMN IF NOT EXISTS target_location        VARCHAR(255)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_type          ENUM('city','state','zip','dma','radius','country','custom') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_radius_miles  INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lat           DECIMAL(10,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lng           DECIMAL(11,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_criteria_ids  TEXT              DEFAULT NULL;
+
+-- ── ad_groups ──────────────────────────────────────────────────────────
+ALTER TABLE ad_groups
+  ADD COLUMN IF NOT EXISTS max_cpc_cents          INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS google_ad_group_id     VARCHAR(64)       DEFAULT NULL;
+
+-- ── keywords ───────────────────────────────────────────────────────────
+ALTER TABLE keywords
+  ADD COLUMN IF NOT EXISTS max_cpc_cents          INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS google_keyword_id      VARCHAR(64)       DEFAULT NULL;
+
+-- ── accounts ───────────────────────────────────────────────────────────
+ALTER TABLE accounts
+  ADD COLUMN IF NOT EXISTS phone                  VARCHAR(20)       DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS business_description   TEXT              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS business_services      TEXT              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS negative_keyword_examples TEXT           DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS website_url            VARCHAR(500)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS onboarding_complete    BOOLEAN           NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS detected_trade         VARCHAR(100)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS detected_location      VARCHAR(200)      DEFAULT NULL;
+
+-- ── users ──────────────────────────────────────────────────────────────
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS phone_number           VARCHAR(20)       DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS sms_opt_in             BOOLEAN           NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS phone_verified         BOOLEAN           NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS phone_verified_at      TIMESTAMP         DEFAULT NULL;
+
+-- ── crm_jobs ───────────────────────────────────────────────────────────
+ALTER TABLE crm_jobs
+  ADD COLUMN IF NOT EXISTS appointment_at                 DATETIME  DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS appointment_reminder_sent_at   DATETIME  DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS invoiced_at                    DATETIME  DEFAULT NULL;
+
+-- ── campaign_budget_groups ─────────────────────────────────────────────
+ALTER TABLE campaign_budget_groups
+  ADD COLUMN IF NOT EXISTS target_location        VARCHAR(255)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_type          ENUM('city','state','zip','dma','radius','country','custom') DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_radius_miles  INT               DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lat           DECIMAL(10,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_lng           DECIMAL(11,8)     DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS location_criteria_ids  TEXT              DEFAULT NULL;
+
+-- ── lead_contact_emails ────────────────────────────────────────────────
+ALTER TABLE lead_contact_emails
+  ADD COLUMN IF NOT EXISTS to_email               VARCHAR(255)      DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS email_provider         VARCHAR(50)       DEFAULT 'mailgun',
+  ADD COLUMN IF NOT EXISTS brevo_message_id       VARCHAR(255)      DEFAULT NULL;
+
+-- ── tutorial_popups ────────────────────────────────────────────────────
+ALTER TABLE tutorial_popups
+  ADD COLUMN IF NOT EXISTS page_element           VARCHAR(500)      DEFAULT NULL;
+
+-- ── google_ads_grader_reports ──────────────────────────────────────────
+ALTER TABLE google_ads_grader_reports
+  ADD COLUMN IF NOT EXISTS shareable_token        VARCHAR(64)       DEFAULT NULL;
+
+-- ── digest_send_log ────────────────────────────────────────────────────
+-- status may already exist as a column; only add the two extras
+ALTER TABLE digest_send_log
+  ADD COLUMN IF NOT EXISTS blocked_reason         TEXT              DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS confidence             DECIMAL(4,3)      DEFAULT NULL;
+
+-- ── ai_actions: widen status to VARCHAR (was ENUM in older schemas) ────
+ALTER TABLE ai_actions
+  MODIFY COLUMN status VARCHAR(20) NOT NULL DEFAULT 'pending';
+
+-- ── Indexes for migration-added columns ───────────────────────────────
+-- (guarded by IF NOT EXISTS — harmless if already present)
+CREATE INDEX IF NOT EXISTS `ix_ads_campaigns_budget_group_id`
+  ON `ads_campaigns` (`budget_group_id`);
+
+CREATE INDEX IF NOT EXISTS `ix_campaigns_type`
+  ON `ads_campaigns` (`account_id`, `campaign_type`);
+
+CREATE UNIQUE INDEX IF NOT EXISTS `uq_grader_shareable_token`
+  ON `google_ads_grader_reports` (`shareable_token`);
+
+-- ── account_settings (added by update_ai_action_status migration) ─────
+CREATE TABLE IF NOT EXISTS account_settings (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  account_id    INT NOT NULL,
+  setting_key   VARCHAR(100) NOT NULL,
+  setting_value TEXT,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_account_setting (account_id, setting_key),
+  KEY idx_account_settings_account (account_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =============================================================
+
 SET foreign_key_checks = 1;

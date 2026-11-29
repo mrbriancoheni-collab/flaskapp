@@ -6713,7 +6713,7 @@ CREATE TABLE IF NOT EXISTS weather_history (
     humidity_pct TINYINT DEFAULT NULL,
 
     -- Conditions
-    condition VARCHAR(50) NOT NULL,  -- sunny, cloudy, rain, snow, storm, etc.
+    `condition` VARCHAR(50) NOT NULL,  -- sunny, cloudy, rain, snow, storm, etc.
     wind_speed_mph INT DEFAULT NULL,
     is_extreme_weather BOOLEAN DEFAULT FALSE,  -- heat wave, cold snap, severe storm
 
@@ -6746,7 +6746,7 @@ ALTER TABLE `weather_history`
   ADD COLUMN IF NOT EXISTS `precipitation_inches` DECIMAL(4,2) DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `snow_inches` DECIMAL(4,2) DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `humidity_pct` TINYINT DEFAULT NULL,
-  ADD COLUMN IF NOT EXISTS `condition` VARCHAR(50) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS `condition` VARCHAR(50) DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `wind_speed_mph` INT DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `is_extreme_weather` BOOLEAN DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `weather_alerts` JSON DEFAULT NULL,

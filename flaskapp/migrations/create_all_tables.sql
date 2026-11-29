@@ -3928,7 +3928,7 @@ CREATE TABLE IF NOT EXISTS shared_negative_map (
 	campaign_id INTEGER NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_list_campaign UNIQUE (list_id, campaign_id),  
+	CONSTRAINT uq_list_campaign UNIQUE (list_id, campaign_id)  
 );
 
 -- Ensure all columns exist on pre-existing `shared_negative_map` tables
@@ -4149,7 +4149,7 @@ CREATE TABLE IF NOT EXISTS ad_creatives (
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	published_at DATETIME, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `ad_creatives` tables
@@ -4198,7 +4198,7 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
 	ip VARCHAR(45), 
 	user_agent VARCHAR(255), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), ,  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `admin_audit_logs` tables
@@ -4363,7 +4363,7 @@ CREATE TABLE IF NOT EXISTS alerts (
 	email_sent BOOL NOT NULL, 
 	action_url VARCHAR(512), 
 	action_text VARCHAR(100), 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `alerts` tables
@@ -4408,7 +4408,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 	ip_address VARCHAR(45), 
 	user_agent VARCHAR(255), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `audit_logs` tables
@@ -4452,7 +4452,7 @@ CREATE TABLE IF NOT EXISTS budget_trackers (
 	last_spend_amount INTEGER, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `budget_trackers` tables
@@ -4539,7 +4539,7 @@ CREATE TABLE IF NOT EXISTS crm_contacts (
 	crawl_attempts INTEGER NOT NULL, 
 	owner_user_id INTEGER, 
 	account_id INTEGER, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `crm_contacts` tables
@@ -4678,7 +4678,7 @@ CREATE TABLE IF NOT EXISTS facebook_ads_grader_reports (
 	pdf_download_count INTEGER, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `facebook_ads_grader_reports` tables
@@ -4816,7 +4816,7 @@ CREATE TABLE IF NOT EXISTS google_ads_grader_reports (
 	pdf_download_count INTEGER NOT NULL DEFAULT '0', 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `google_ads_grader_reports` tables
@@ -4943,7 +4943,7 @@ CREATE TABLE IF NOT EXISTS negative_keywords (
 	match_type VARCHAR(16) NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
-	PRIMARY KEY (id), ,  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `negative_keywords` tables
@@ -5063,7 +5063,7 @@ CREATE TABLE IF NOT EXISTS servicetitan_connections (
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	created_by_user_id INTEGER, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `servicetitan_connections` tables
@@ -5101,7 +5101,7 @@ CREATE TABLE IF NOT EXISTS team_invites (
 	expires_at DATETIME NOT NULL, 
 	accepted_at DATETIME, 
 	revoked_at DATETIME, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `team_invites` tables
@@ -5131,7 +5131,7 @@ CREATE TABLE IF NOT EXISTS team_members (
 	joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	last_active_at DATETIME, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_account_user UNIQUE (account_id, user_id),  
+	CONSTRAINT uq_account_user UNIQUE (account_id, user_id)  
 );
 
 -- Ensure all columns exist on pre-existing `team_members` tables
@@ -5155,7 +5155,7 @@ CREATE TABLE IF NOT EXISTS tutorial_user_progress (
 	dismissed_at DATETIME, 
 	dismissed_action VARCHAR(50), 
 	view_count INTEGER NOT NULL, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `tutorial_user_progress` tables
@@ -5219,7 +5219,7 @@ CREATE TABLE IF NOT EXISTS wp_logs (
 	level VARCHAR(16) NOT NULL, 
 	message TEXT NOT NULL, 
 	created_at DATETIME NOT NULL, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `wp_logs` tables
@@ -5249,7 +5249,7 @@ CREATE TABLE IF NOT EXISTS ad_analytics_events (
 	event_data JSON, 
 	session_id VARCHAR(255), 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id), ,  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `ad_analytics_events` tables
@@ -5326,7 +5326,7 @@ CREATE TABLE IF NOT EXISTS ad_generation_jobs (
 	error_message TEXT, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	completed_at DATETIME, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `ad_generation_jobs` tables
@@ -5383,7 +5383,7 @@ CREATE TABLE IF NOT EXISTS budget_alerts (
 	acknowledged BOOL NOT NULL, 
 	acknowledged_at DATETIME, 
 	acknowledged_by_user_id INTEGER, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `budget_alerts` tables
@@ -5450,7 +5450,7 @@ CREATE TABLE IF NOT EXISTS contact_group_members (
 	added_at DATETIME NOT NULL, 
 	added_by_user_id INTEGER, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_contact_group UNIQUE (contact_id, group_id), ,  
+	CONSTRAINT uq_contact_group UNIQUE (contact_id, group_id)  
 );
 
 -- Ensure all columns exist on pre-existing `contact_group_members` tables
@@ -5480,7 +5480,7 @@ CREATE TABLE IF NOT EXISTS emails_sent (
 	delivered BOOL NOT NULL, 
 	bounced BOOL NOT NULL, 
 	bounced_at DATETIME, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `emails_sent` tables
@@ -5538,7 +5538,7 @@ CREATE TABLE IF NOT EXISTS leads (
 	extra_data JSON, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `leads` tables
@@ -5628,7 +5628,7 @@ CREATE TABLE IF NOT EXISTS search_terms (
 	added_as_keyword BOOL NOT NULL, 
 	added_as_negative BOOL NOT NULL, 
 	date DATE NOT NULL, 
-	PRIMARY KEY (id), ,  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `search_terms` tables
@@ -5665,7 +5665,7 @@ CREATE TABLE IF NOT EXISTS workflow_steps (
 	condition_data JSON, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_workflow_step_order UNIQUE (workflow_id, step_order), ,  
+	CONSTRAINT uq_workflow_step_order UNIQUE (workflow_id, step_order)  
 );
 
 -- Ensure all columns exist on pre-existing `workflow_steps` tables
@@ -5753,7 +5753,7 @@ CREATE TABLE IF NOT EXISTS lead_contacts (
 	unsubscribed_at DATETIME, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `lead_contacts` tables
@@ -5801,7 +5801,7 @@ CREATE TABLE IF NOT EXISTS lead_emails_sent (
 	error_message TEXT, 
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
-	PRIMARY KEY (id),  
+	PRIMARY KEY (id)  
 );
 
 -- Ensure all columns exist on pre-existing `lead_emails_sent` tables
@@ -5846,7 +5846,7 @@ CREATE TABLE IF NOT EXISTS workflow_enrollments (
 	last_email_sent_id INTEGER, 
 	enrolled_by_user_id INTEGER, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_workflow_enrollment UNIQUE (workflow_id, crm_contact_id), , ,  
+	CONSTRAINT uq_workflow_enrollment UNIQUE (workflow_id, crm_contact_id)  
 );
 
 -- Ensure all columns exist on pre-existing `workflow_enrollments` tables
@@ -5944,7 +5944,7 @@ CREATE TABLE IF NOT EXISTS lead_contact_emails (
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_lead_contact_emails_contact_step UNIQUE (contact_id, sequence_step), ,  
+	CONSTRAINT uq_lead_contact_emails_contact_step UNIQUE (contact_id, sequence_step)  
 );
 
 -- Ensure all columns exist on pre-existing `lead_contact_emails` tables
@@ -6183,7 +6183,7 @@ CREATE TABLE IF NOT EXISTS billboard_campaign_locations (
   campaign_days INT NOT NULL DEFAULT 30,
   estimated_total_plays INT NOT NULL DEFAULT 0,
   estimated_impressions INT NOT NULL DEFAULT 0,
-  estimated_cost DECIMAL(10,2) NOT NULL DEFAULT 0,
+  estimated_cost DECIMAL(10,2) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Ensure all columns exist on pre-existing `billboard_campaign_locations` tables
@@ -6599,7 +6599,7 @@ CREATE TABLE IF NOT EXISTS campaign_performance_history (
     INDEX idx_account_date (account_id, date),
     INDEX idx_date (date),
     INDEX idx_month_year (month, year),
-    INDEX idx_day_of_week (day_of_week),
+    INDEX idx_day_of_week (day_of_week)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -6800,7 +6800,7 @@ CREATE TABLE IF NOT EXISTS budget_forecasts (
     -- Indexes
     INDEX idx_account_period (account_id, period_start, period_end),
     INDEX idx_forecast_date (forecast_date),
-    INDEX idx_period_start (period_start),
+    INDEX idx_period_start (period_start)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -6868,7 +6868,7 @@ CREATE TABLE IF NOT EXISTS capacity_tracking (
     -- Indexes
     UNIQUE KEY unique_account_date_service (account_id, date, service_type),
     INDEX idx_date (date),
-    INDEX idx_utilization (capacity_utilization),
+    INDEX idx_utilization (capacity_utilization)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -6918,7 +6918,7 @@ CREATE TABLE IF NOT EXISTS budget_anomalies (
     INDEX idx_account_detected (account_id, detected_at),
     INDEX idx_severity (severity, resolved),
     INDEX idx_anomaly_type (anomaly_type),
-    INDEX idx_campaign (campaign_id),
+    INDEX idx_campaign (campaign_id)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -6980,7 +6980,7 @@ CREATE TABLE IF NOT EXISTS campaign_budget_groups (
     -- Indexes
     INDEX idx_account (account_id),
     INDEX idx_status (status),
-    INDEX idx_priority (priority),
+    INDEX idx_priority (priority)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -7022,7 +7022,7 @@ CREATE TABLE IF NOT EXISTS campaign_budget_assignments (
 
     -- Indexes
     UNIQUE KEY unique_campaign_assignment (campaign_id),  -- Each campaign can only be in ONE group
-    INDEX idx_budget_group (budget_group_id),
+    INDEX idx_budget_group (budget_group_id)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -7057,7 +7057,7 @@ CREATE TABLE IF NOT EXISTS campaign_budget_group_spend (
     -- Indexes
     UNIQUE KEY unique_group_month (budget_group_id, period_month),
     INDEX idx_period (period_month),
-    INDEX idx_budget_status (budget_status),
+    INDEX idx_budget_status (budget_status)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

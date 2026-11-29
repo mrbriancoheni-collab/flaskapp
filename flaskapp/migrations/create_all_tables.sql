@@ -2168,7 +2168,7 @@ ALTER TABLE `seo_keyword_positions`
   ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS `ix_skp_account_date` ON `seo_keyword_positions` (`account_id`, `date_end`);
-CREATE INDEX IF NOT EXISTS `ix_skp_account_kw` ON `seo_keyword_positions` (`account_id`, `keyword`);
+CREATE INDEX IF NOT EXISTS `ix_skp_account_kw` ON `seo_keyword_positions` (`account_id`, `keyword`(191));
 
 -- Table: seo_scan_results
 CREATE TABLE IF NOT EXISTS seo_scan_results (
@@ -2204,7 +2204,7 @@ ALTER TABLE `seo_scan_results`
   ADD COLUMN IF NOT EXISTS `data` JSON DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
-CREATE INDEX IF NOT EXISTS `ix_ssr_url_type` ON `seo_scan_results` (`url`, `scan_type`);
+CREATE INDEX IF NOT EXISTS `ix_ssr_url_type` ON `seo_scan_results` (`url`(185), `scan_type`(55));
 CREATE INDEX IF NOT EXISTS `ix_ssr_site_type` ON `seo_scan_results` (`site_id`, `scan_type`);
 CREATE INDEX IF NOT EXISTS `ix_ssr_account_type_created` ON `seo_scan_results` (`account_id`, `scan_type`, `created_at`);
 
@@ -2483,7 +2483,7 @@ ALTER TABLE tutorial_popups
   ADD COLUMN IF NOT EXISTS page_element           VARCHAR(500)      DEFAULT NULL;
 
 CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_sequence_order` ON `tutorial_popups` (`sequence_order`);
-CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_page_path` ON `tutorial_popups` (`page_path`);
+CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_page_path` ON `tutorial_popups` (`page_path`(191));
 CREATE INDEX IF NOT EXISTS `ix_tutorial_popups_is_active` ON `tutorial_popups` (`is_active`);
 
 -- Table: wp_sites
@@ -5082,11 +5082,11 @@ CREATE INDEX IF NOT EXISTS `ix_page_views_viewed_at` ON `page_views` (`viewed_at
 CREATE INDEX IF NOT EXISTS `idx_page_views_session` ON `page_views` (`session_id`);
 CREATE INDEX IF NOT EXISTS `ix_page_views_user_id` ON `page_views` (`user_id`);
 CREATE INDEX IF NOT EXISTS `idx_page_views_user` ON `page_views` (`user_id`);
-CREATE INDEX IF NOT EXISTS `idx_page_views_path` ON `page_views` (`path`);
+CREATE INDEX IF NOT EXISTS `idx_page_views_path` ON `page_views` (`path`(191));
 CREATE INDEX IF NOT EXISTS `ix_page_views_session_id` ON `page_views` (`session_id`);
 CREATE INDEX IF NOT EXISTS `idx_page_views_date` ON `page_views` (`viewed_at`);
 CREATE INDEX IF NOT EXISTS `idx_page_views_session_date` ON `page_views` (`session_id`, `viewed_at`);
-CREATE INDEX IF NOT EXISTS `ix_page_views_path` ON `page_views` (`path`);
+CREATE INDEX IF NOT EXISTS `ix_page_views_path` ON `page_views` (`path`(191));
 
 -- Table: roi_settings
 CREATE TABLE IF NOT EXISTS roi_settings (
@@ -5751,7 +5751,7 @@ ALTER TABLE `search_terms`
   ADD COLUMN IF NOT EXISTS `added_as_negative` BOOL NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `date` DATE NOT NULL DEFAULT '1970-01-01';
 
-CREATE INDEX IF NOT EXISTS `ix_search_terms_search_term` ON `search_terms` (`search_term`);
+CREATE INDEX IF NOT EXISTS `ix_search_terms_search_term` ON `search_terms` (`search_term`(191));
 CREATE INDEX IF NOT EXISTS `ix_search_terms_campaign_id` ON `search_terms` (`campaign_id`);
 CREATE INDEX IF NOT EXISTS `ix_search_terms_keyword_id` ON `search_terms` (`keyword_id`);
 CREATE INDEX IF NOT EXISTS `ix_search_terms_ad_group_id` ON `search_terms` (`ad_group_id`);

@@ -7302,9 +7302,7 @@ CREATE TABLE IF NOT EXISTS agent_configurations (
     -- Indexes
     UNIQUE KEY unique_agent_account (agent_id, account_id),
     INDEX idx_account (account_id),
-    INDEX idx_enabled (enabled),
-
-    -- Foreign key
+    INDEX idx_enabled (enabled)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ensure all columns exist on pre-existing `agent_configurations` tables

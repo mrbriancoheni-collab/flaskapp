@@ -55,6 +55,23 @@ class ManagedAccount(db.Model):
     # Missed call threshold (percent)
     missed_call_threshold_pct = db.Column(db.Float, nullable=True, default=0.15)
 
+    # Link to the shared data layer -----------------------------------------
+    # platform_account_id: local accounts.id used as the namespace in gads_stats_daily,
+    # ads_campaigns, etc.  Set to an existing user's account for user-connected
+    # accounts, or to a shadow account auto-created for standalone managed clients.
+    # ALL sync, ML, and agent work keys off this id — the command center is just
+    # an admin view on top of the same data.
+    platform_account_id = db.Column(db.Integer, nullable=True, index=True)
+
+    # google_ads_auth_id: points to the google_ads_auth row that holds the refresh
+    # token for this account.  For user-connected accounts this is their own auth;
+    # for standalone accounts this points to an auth row using the MCC refresh token.
+    google_ads_auth_id = db.Column(db.Integer, nullable=True, index=True)
+
+    # last_sync_at: when data was last pulled from the API for this account
+    last_sync_at = db.Column(db.DateTime, nullable=True)
+    last_sync_error = db.Column(db.Text, nullable=True)
+
     status = db.Column(db.String(20), nullable=False, default="active")  # active|paused|churned
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

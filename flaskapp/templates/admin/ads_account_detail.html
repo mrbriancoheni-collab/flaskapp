@@ -19,9 +19,24 @@
           {{ f.vital_key|replace('_', ' ') }}
         </span>
       {% endfor %}
-      <div class="ml-auto flex gap-2">
+      <div class="ml-auto flex gap-2 items-center">
+        {% if account.last_sync_at %}
+          <span class="text-xs text-gray-400">synced {{ account.last_sync_at.strftime('%b %d %I:%M %p') }}</span>
+        {% endif %}
+        {% if account.platform_account_id %}
+          <form method="post" action="{{ url_for('cc_bp.account_sync', account_id=account.id) }}" class="inline">
+            <button class="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700">
+              <i class="fa-solid fa-rotate mr-1"></i>Sync
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('cc_bp.account_edit', account_id=account.id) }}"
+             class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded border border-yellow-200">
+            Connect data
+          </a>
+        {% endif %}
         <a href="{{ url_for('cc_bp.account_detail', account_id=account.id, refresh=1) }}"
-           class="text-xs text-blue-600 hover:underline">↺ refresh</a>
+           class="text-xs text-blue-600 hover:underline">↺ flags</a>
         <a href="{{ url_for('cc_bp.account_edit', account_id=account.id) }}"
            class="text-xs text-gray-500 hover:underline">edit</a>
       </div>

@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS cc_managed_accounts (
     threshold_conv_drop_pct FLOAT NULL,
     threshold_intent_share_min FLOAT NULL,
     missed_call_threshold_pct FLOAT NULL DEFAULT 0.15,
+    -- Link to shared data layer (gads_stats_daily uses this as account_id)
+    platform_account_id INT NULL,
+    google_ads_auth_id INT NULL,
+    last_sync_at DATETIME NULL,
+    last_sync_error TEXT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'active',
     notes TEXT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

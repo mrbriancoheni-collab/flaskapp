@@ -26,6 +26,10 @@ from app.models_command_center import (
 from app.services.ads_flag_engine import (
     build_diagnosis_hints, compute_portfolio_vitals, run_flag_engine,
 )
+from app.services.cc_sync import (
+    link_to_platform_account, provision_platform_account,
+    sync_managed_account, sync_all_managed_accounts,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -275,6 +279,76 @@ def account_edit_post(account_id: int):
     db.session.commit()
     flash("Account updated.", "success")
     return redirect(url_for("cc_bp.account_detail", account_id=account_id))
+
+
+@cc_bp.post("/accounts/<int:account_id>/link")
+@login_required
+@require_admin
+def account_link(account_id: int):
+    """Link a managed account to an existing platform user account."""
+    acct = _get_account_or_404(account_id)
+    platform_account_id = request.form.get("platform_account_id", type=int)
+    if not platform_account_id:
+        flash("Select a platform account to link.", "error")
+        return redirect(url_for("cc_bp.account_edit", account_id=account_id))
+    try:
+        link_to_platform_account(acct, platform_account_id)
+        flash(f"Linked to platform account #{platform_account_id}. Run a sync to pull data.", "success")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("cc_bp.account_detail", account_id=account_id))
+
+
+@cc_bp.post("/accounts/<int:account_id>/provision")
+@login_required
+@require_admin
+def account_provision(account_id: int):
+    """Provision a shadow platform account using the MCC refresh token."""
+    acct = _get_account_or_404(account_id)
+    mcc_refresh_token = request.form.get("mcc_refresh_token", "").strip()
+    if not mcc_refresh_token:
+        flash("Paste the MCC refresh token.", "error")
+        return redirect(url_for("cc_bp.account_edit", account_id=account_id))
+    try:
+        provision_platform_account(acct, mcc_refresh_token)
+        flash("Account provisioned. Run a sync to pull data.", "success")
+    except Exception as e:
+        logger.exception("provision failed for account %s", account_id)
+        flash(f"Provision failed: {e}", "error")
+    return redirect(url_for("cc_bp.account_detail", account_id=account_id))
+
+
+@cc_bp.post("/accounts/<int:account_id>/sync")
+@login_required
+@require_admin
+def account_sync(account_id: int):
+    """Trigger an on-demand sync for one account."""
+    acct = _get_account_or_404(account_id)
+    if not acct.platform_account_id:
+        flash("Connect this account first (link to platform account or provision via MCC).", "error")
+        return redirect(url_for("cc_bp.account_detail", account_id=account_id))
+    result = sync_managed_account(acct, days=30)
+    errors = result.get("errors") or ([result["error"]] if result.get("error") else [])
+    if errors:
+        flash(f"Sync completed with errors: {'; '.join(errors)}", "warning")
+    else:
+        flash(
+            f"Sync complete — {result.get('campaigns_synced', 0)} campaigns, "
+            f"{result.get('keywords_synced', 0)} keywords.",
+            "success",
+        )
+    return redirect(url_for("cc_bp.account_detail", account_id=account_id))
+
+
+@cc_bp.post("/sync-all")
+@login_required
+@require_admin
+def sync_all():
+    """Trigger nightly sync for all active managed accounts (use from cron or manually)."""
+    results = sync_all_managed_accounts(days=2)
+    ok = sum(1 for r in results.values() if not r.get("error"))
+    flash(f"Synced {ok}/{len(results)} accounts.", "success")
+    return redirect(url_for("cc_bp.dashboard"))
 
 
 @cc_bp.post("/accounts/<int:account_id>/pause")

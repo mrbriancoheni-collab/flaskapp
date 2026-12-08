@@ -1,0 +1,94 @@
+{% extends "base_admin.html" %}
+{% block title %}Approval Queue{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-xl font-bold">Approval Queue</h1>
+      <p class="text-xs text-gray-500 mt-0.5">Review and approve proposed changes before they write to Google Ads</p>
+    </div>
+    <a href="{{ url_for('cc_bp.dashboard') }}"
+       class="text-sm text-gray-500 hover:text-gray-900"><i class="fa-solid fa-arrow-left mr-1"></i>Dashboard</a>
+  </div>
+
+  {# Status filter tabs #}
+  <div class="flex gap-1 mb-4 border-b">
+    {% for tab, label in [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('all', 'All')] %}
+      <a href="{{ url_for('cc_bp.approvals', status=tab) }}"
+         class="px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors
+                {{ 'border-blue-600 text-blue-700' if status_filter == tab else 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
+        {{ label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if items %}
+    <div class="space-y-3">
+      {% for req in items %}
+        <div class="bg-white rounded-lg border p-4">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span class="text-xs px-2 py-0.5 rounded font-medium
+                       {{ 'bg-orange-100 text-orange-700' if req.status == 'pending' else
+                          'bg-green-100 text-green-700' if req.status == 'approved' else
+                          'bg-red-100 text-red-700' }}">
+                  {{ req.status }}
+                </span>
+                <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">{{ req.request_type }}</span>
+                {% if req.account %}
+                  <span class="text-xs text-gray-500">{{ req.account.name }}</span>
+                {% endif %}
+                <span class="text-xs text-gray-400 ml-auto">{{ req.created_at.strftime('%b %d, %Y %I:%M %p') if req.created_at else '' }}</span>
+              </div>
+
+              <p class="text-sm font-medium text-gray-900">{{ req.description }}</p>
+
+              {% if req.rationale %}
+                <p class="text-xs text-gray-600 mt-1">{{ req.rationale }}</p>
+              {% endif %}
+
+              {% if req.proposed_change %}
+                <details class="mt-2">
+                  <summary class="text-xs text-blue-600 cursor-pointer hover:underline">View proposed change JSON</summary>
+                  <pre class="mt-1 text-xs bg-gray-50 rounded p-2 overflow-x-auto">{{ req.proposed_change }}</pre>
+                </details>
+              {% endif %}
+
+              {% if req.reviewed_by %}
+                <p class="text-xs text-gray-400 mt-2">
+                  {{ req.status|title }} by {{ req.reviewed_by }}
+                  {% if req.reviewed_at %} on {{ req.reviewed_at.strftime('%b %d') }}{% endif %}
+                </p>
+              {% endif %}
+            </div>
+
+            {% if req.status == 'pending' %}
+              <div class="flex flex-col gap-2 flex-shrink-0">
+                <form method="post" action="{{ url_for('cc_bp.approval_approve', req_id=req.id) }}">
+                  <button class="w-full text-sm px-4 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 font-medium">
+                    <i class="fa-solid fa-check mr-1"></i>Approve
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('cc_bp.approval_reject', req_id=req.id) }}">
+                  <button class="w-full text-sm px-4 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-red-100 hover:text-red-700 border">
+                    Reject
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-16 text-gray-400">
+      <i class="fa-solid fa-check-double text-4xl mb-3 block text-green-400"></i>
+      <p class="font-medium text-gray-500">No {{ status_filter }} approvals.</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

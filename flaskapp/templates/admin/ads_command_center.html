@@ -1,0 +1,265 @@
+{% extends "base_admin.html" %}
+{% block title %}Ads Command Center{% endblock %}
+
+{% block content %}
+<div class="max-w-screen-2xl mx-auto">
+
+  {# ── Top bar ─────────────────────────────────────────────────────────────── #}
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-2xl font-bold leading-tight">Ads Command Center</h1>
+      <p class="text-xs text-gray-500 mt-0.5">
+        {{ total_accounts }} active accounts · last refresh
+        <span class="font-medium">{{ last_refresh.strftime('%I:%M %p UTC') }}</span>
+        &nbsp;
+        <a href="{{ url_for('cc_bp.dashboard', refresh=1) }}" class="text-blue-600 hover:underline">↺ refresh flags</a>
+      </p>
+    </div>
+    <div class="flex gap-2 flex-wrap justify-end">
+      {% if pending_count %}
+        <a href="{{ url_for('cc_bp.approvals') }}"
+           class="px-3 py-1.5 bg-orange-100 text-orange-800 rounded-lg text-sm font-medium border border-orange-200">
+          <i class="fa-solid fa-clock mr-1"></i> {{ pending_count }} pending approval{{ 's' if pending_count != 1 }}
+        </a>
+      {% endif %}
+      {% if pending_terms %}
+        <a href="{{ url_for('cc_bp.search_terms') }}"
+           class="px-3 py-1.5 bg-yellow-100 text-yellow-800 rounded-lg text-sm font-medium border border-yellow-200">
+          <i class="fa-solid fa-magnifying-glass mr-1"></i> {{ pending_terms }} search term{{ 's' if pending_terms != 1 }} to triage
+        </a>
+      {% endif %}
+      <a href="{{ url_for('cc_bp.account_new') }}"
+         class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+        <i class="fa-solid fa-plus mr-1"></i> Add Account
+      </a>
+    </div>
+  </div>
+
+  {# ── Vitals strip ─────────────────────────────────────────────────────────── #}
+  {# Pinned strip. Each tile is clickable — filters the grid below. #}
+  <div class="sticky top-0 z-20 bg-white border-b shadow-sm -mx-4 px-4 py-2 mb-4">
+    <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+
+      {% macro vital_tile(key, label, value_str, pct, flag_count, severity) %}
+        {% set is_active = filter_vital == key %}
+        {% set bg = 'bg-red-50 border-red-300' if severity == 'red' else ('bg-amber-50 border-amber-300' if severity == 'amber' else 'bg-white border-gray-200') %}
+        {% set dot = 'bg-red-500' if severity == 'red' else ('bg-amber-400' if severity == 'amber' else 'bg-green-400') %}
+        <a href="{{ url_for('cc_bp.dashboard', flag=key) if not is_active else url_for('cc_bp.dashboard') }}"
+           class="relative flex flex-col rounded-lg border px-2 py-1.5 cursor-pointer transition-all hover:shadow {{ bg }} {{ 'ring-2 ring-blue-400' if is_active }}">
+          <span class="text-xs text-gray-500 leading-tight truncate">{{ label }}</span>
+          <span class="text-sm font-bold text-gray-900 leading-tight mt-0.5">{{ value_str }}</span>
+          {% if pct is not none %}
+            {% set arrow = '↑' if pct > 0 else '↓' %}
+            {% set pct_color = 'text-green-600' if (key in ('lead_volume','conv_rate') and pct > 0) or (key in ('cpc','cpql','cpbj') and pct < 0) else 'text-red-500' %}
+            <span class="text-xs {{ pct_color }}">{{ arrow }} {{ (pct * 100)|abs|round(0)|int }}%</span>
+          {% endif %}
+          {% if flag_count > 0 %}
+            <span class="absolute top-1 right-1.5 text-xs font-semibold text-gray-700">{{ flag_count }}</span>
+            <span class="absolute top-1.5 right-0.5 w-1.5 h-1.5 rounded-full {{ dot }}"></span>
+          {% else %}
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full {{ dot }}"></span>
+          {% endif %}
+        </a>
+      {% endmacro %}
+
+      {% set v = vitals %}
+
+      {# Lead volume #}
+      {% set lv = v.get('lead_volume', {}) %}
+      {% set lv_sev = 'amber' if lv.get('flag_count', 0) > 0 else 'green' %}
+      {{ vital_tile('lead_volume', 'Lead Volume', lv.get('value', 0)|string,
+          lv.get('pct_change'), lv.get('flag_count', 0), lv_sev) }}
+
+      {# CPC #}
+      {% set cp = v.get('cpc', {}) %}
+      {{ vital_tile('cpc', 'Avg CPC', '$' ~ (cp.get('value_cents', 0) / 100)|round(2)|string,
+          none, cp.get('flag_count', 0), 'amber' if cp.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Cost per qualified lead #}
+      {% set cq = v.get('cpql', {}) %}
+      {{ vital_tile('cpql', 'Cost/Lead', '$' ~ (cq.get('value_cents', 0) / 100)|round(0)|int|string,
+          none, cq.get('flag_count', 0), 'amber' if cq.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Conversion rate #}
+      {% set cr = v.get('conv_rate', {}) %}
+      {% set cr_val = ((cr.get('value') or 0) * 100)|round(1)|string ~ '%' %}
+      {{ vital_tile('conv_rate', 'Conv Rate', cr_val,
+          none, cr.get('flag_count', 0), 'amber' if cr.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Cost per booked job #}
+      {% set cbj = v.get('cpbj', {}) %}
+      {{ vital_tile('cpbj', 'Cost/Booked', '$' ~ (cbj.get('value_cents', 0) / 100)|round(0)|int|string,
+          none, cbj.get('flag_count', 0), 'red' if cbj.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Spend pace #}
+      {% set sp = v.get('spend_pace', {}) %}
+      {{ vital_tile('spend_pace', 'Spend Pace', '$' ~ (sp.get('value_cents', 0) / 100)|round(0)|int|string,
+          none, sp.get('flag_count', 0), 'amber' if sp.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Tracking health #}
+      {% set th = v.get('tracking_health', {}) %}
+      {% set th_val = (th.get('broken_count', 0)|string ~ ' broken') if th.get('broken_count', 0) > 0 else 'Healthy' %}
+      {{ vital_tile('tracking_health', 'Tracking', th_val,
+          none, th.get('flag_count', 0), 'red' if th.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Intent share #}
+      {% set is_ = v.get('intent_share', {}) %}
+      {% set is_val = ((is_.get('value') or 0) * 100)|round(0)|int|string ~ '%' %}
+      {{ vital_tile('intent_share', 'Intent Share', is_val,
+          none, is_.get('flag_count', 0), 'amber' if is_.get('flag_count', 0) > 0 else 'green') }}
+
+      {# Impression share (context only — no flags) #}
+      {{ vital_tile('impression_share', 'Imp Share', '—',
+          none, 0, 'green') }}
+
+      {# Missed call rate #}
+      {% set mc = v.get('missed_call_rate', {}) %}
+      {{ vital_tile('missed_call_rate', 'Missed Calls', '—',
+          none, mc.get('flag_count', 0), 'red' if mc.get('flag_count', 0) > 0 else 'green') }}
+
+    </div>
+    {% if filter_vital %}
+      <div class="mt-1.5 text-xs text-blue-700 font-medium">
+        Filtering by <strong>{{ filter_vital|replace('_', ' ')|title }}</strong> —
+        <a href="{{ url_for('cc_bp.dashboard') }}" class="underline">clear filter</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {# ── Account grid ─────────────────────────────────────────────────────────── #}
+  {% if rows %}
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide w-6"></th>
+            <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Account</th>
+            <th class="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase tracking-wide">Leads</th>
+            <th class="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase tracking-wide">CPC</th>
+            <th class="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase tracking-wide">Cost/Booked</th>
+            <th class="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase tracking-wide">Spend</th>
+            <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Flags / Hint</th>
+            <th class="px-3 py-2 text-center text-xs font-semibold text-gray-600 uppercase tracking-wide">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 bg-white">
+          {% for row in rows %}
+            {% set a = row.account %}
+            {% set s = row.snapshot %}
+            {% set row_bg = 'bg-red-50' if row.has_red else ('bg-amber-50' if row.has_amber else '') %}
+            <tr class="{{ row_bg }} hover:bg-blue-50 transition-colors">
+
+              {# Status dot #}
+              <td class="px-3 py-2 text-center">
+                {% if row.has_red %}
+                  <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500" title="Red flag"></span>
+                {% elif row.has_amber %}
+                  <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400" title="Amber flag"></span>
+                {% else %}
+                  <span class="inline-block w-2.5 h-2.5 rounded-full bg-green-400" title="All clear"></span>
+                {% endif %}
+              </td>
+
+              {# Name + CID #}
+              <td class="px-3 py-2">
+                <a href="{{ url_for('cc_bp.account_detail', account_id=a.id) }}"
+                   class="font-semibold text-gray-900 hover:text-blue-700">{{ a.name }}</a>
+                <div class="text-xs text-gray-400">{{ a.google_customer_id }}</div>
+              </td>
+
+              {# Leads #}
+              <td class="px-3 py-2 text-right font-mono">
+                {{ s.leads_qualified if s and s.leads_qualified else '—' }}
+              </td>
+
+              {# CPC #}
+              <td class="px-3 py-2 text-right font-mono text-gray-700">
+                {% if s and s.cpc_cents %}${{ (s.cpc_cents / 100)|round(2) }}{% else %}—{% endif %}
+              </td>
+
+              {# Cost per booked job #}
+              <td class="px-3 py-2 text-right font-mono">
+                {% if s and s.cpbj_cents %}
+                  {% set over = a.allowable_cpbj_cents and s.cpbj_cents > a.allowable_cpbj_cents %}
+                  <span class="{{ 'text-red-600 font-bold' if over else 'text-gray-700' }}">
+                    ${{ (s.cpbj_cents / 100)|round(0)|int }}
+                  </span>
+                  {% if a.allowable_cpbj_cents %}
+                    <span class="text-xs text-gray-400">/{{ (a.allowable_cpbj_cents / 100)|round(0)|int }}</span>
+                  {% endif %}
+                {% else %}—{% endif %}
+              </td>
+
+              {# Spend (last snap day) #}
+              <td class="px-3 py-2 text-right font-mono text-gray-700">
+                {% if s and s.spend_cents %}${{ (s.spend_cents / 100)|round(0)|int }}{% else %}—{% endif %}
+              </td>
+
+              {# Flags + hint #}
+              <td class="px-3 py-2 max-w-xs">
+                <div class="flex flex-wrap gap-1">
+                  {% for f in row.flags %}
+                    {% set pill = 'bg-red-100 text-red-700 border-red-200' if f.severity == 'red' else 'bg-amber-100 text-amber-700 border-amber-200' %}
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs border {{ pill }}">
+                      {{ f.vital_key|replace('_', ' ') }}
+                    </span>
+                  {% endfor %}
+                </div>
+                {% if row.flag_hints %}
+                  <div class="text-xs text-gray-500 mt-1 leading-tight">
+                    {{ row.flag_hints[0]|truncate(90) }}
+                  </div>
+                {% endif %}
+              </td>
+
+              {# Actions #}
+              <td class="px-3 py-2 text-center whitespace-nowrap">
+                <a href="{{ url_for('cc_bp.account_detail', account_id=a.id) }}"
+                   class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-50 rounded hover:bg-blue-100 border border-blue-200">
+                  View
+                </a>
+                <a href="{{ url_for('cc_bp.search_terms', account_id=a.id) }}"
+                   class="inline-flex items-center px-2 py-1 text-xs font-medium text-gray-600 bg-gray-50 rounded hover:bg-gray-100 border border-gray-200 ml-1">
+                  Terms
+                </a>
+              </td>
+
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% else %}
+    <div class="text-center py-16 text-gray-400">
+      <i class="fa-solid fa-chart-line text-4xl mb-3 block"></i>
+      <p class="text-lg font-medium text-gray-500">No accounts yet</p>
+      <p class="text-sm mt-1">Add your first managed account to get started.</p>
+      <a href="{{ url_for('cc_bp.account_new') }}"
+         class="inline-flex items-center mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+        <i class="fa-solid fa-plus mr-2"></i> Add Account
+      </a>
+    </div>
+  {% endif %}
+
+  {# ── Quick links ──────────────────────────────────────────────────────────── #}
+  <div class="mt-6 flex flex-wrap gap-3 text-sm">
+    <a href="{{ url_for('cc_bp.search_terms') }}" class="text-blue-600 hover:underline">
+      <i class="fa-solid fa-magnifying-glass mr-1"></i>Search Term Triage
+    </a>
+    <span class="text-gray-300">|</span>
+    <a href="{{ url_for('cc_bp.approvals') }}" class="text-blue-600 hover:underline">
+      <i class="fa-solid fa-check-double mr-1"></i>Approval Queue
+    </a>
+    <span class="text-gray-300">|</span>
+    <a href="{{ url_for('cc_bp.booked_jobs') }}" class="text-blue-600 hover:underline">
+      <i class="fa-solid fa-file-import mr-1"></i>Import Booked Jobs
+    </a>
+    <span class="text-gray-300">|</span>
+    <a href="{{ url_for('admin_bp.google_ads_settings') }}" class="text-blue-600 hover:underline">
+      <i class="fa-solid fa-cog mr-1"></i>AI Settings
+    </a>
+  </div>
+
+</div>
+{% endblock %}

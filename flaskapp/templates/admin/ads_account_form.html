@@ -1,0 +1,115 @@
+{% extends "base_admin.html" %}
+{% block title %}{{ 'Edit' if account else 'Add' }} Managed Account{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-xl font-bold">{{ 'Edit' if account else 'Add' }} Managed Account</h1>
+    <a href="{{ url_for('cc_bp.dashboard') }}"
+       class="text-sm text-gray-500 hover:text-gray-900"><i class="fa-solid fa-arrow-left mr-1"></i>Dashboard</a>
+  </div>
+
+  <form method="post"
+        action="{{ url_for('cc_bp.account_edit_post', account_id=account.id) if account else url_for('cc_bp.account_new_post') }}"
+        class="bg-white rounded-lg border p-6 space-y-5">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Client Name <span class="text-red-500">*</span></label>
+        <input name="name" type="text" required value="{{ account.name if account else '' }}"
+               class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+               placeholder="Acme Plumbing">
+      </div>
+
+      {% if not account %}
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Google Customer ID <span class="text-red-500">*</span></label>
+          <input name="google_customer_id" type="text" required
+                 class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                 placeholder="123-456-7890">
+          <p class="text-xs text-gray-400 mt-1">Found in Google Ads top-right corner</p>
+        </div>
+      {% endif %}
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">MCC Customer ID</label>
+        <input name="manager_customer_id" type="text" value="{{ account.manager_customer_id if account else '' }}"
+               class="w-full border rounded-lg px-3 py-2 text-sm"
+               placeholder="Your manager account CID">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+        <select name="industry" class="w-full border rounded-lg px-3 py-2 text-sm">
+          {% for opt in ['home_services', 'hvac', 'plumbing', 'electrical', 'roofing', 'landscaping', 'cleaning', 'pest_control', 'other'] %}
+            <option value="{{ opt }}" {{ 'selected' if account and account.industry == opt }}>
+              {{ opt|replace('_', ' ')|title }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
+        <select name="timezone" class="w-full border rounded-lg px-3 py-2 text-sm">
+          {% for tz in ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Phoenix', 'America/Anchorage', 'Pacific/Honolulu'] %}
+            <option value="{{ tz }}" {{ 'selected' if account and account.timezone == tz }}>{{ tz }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </div>
+
+    <hr class="border-gray-200">
+    <h2 class="text-sm font-semibold text-gray-700">Budget &amp; Targets</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Plan ($)</label>
+        <input name="plan_monthly" type="number" step="0.01" min="0"
+               value="{{ (account.plan_monthly_cents / 100)|round(2) if account and account.plan_monthly_cents else '' }}"
+               class="w-full border rounded-lg px-3 py-2 text-sm"
+               placeholder="250.00">
+        <p class="text-xs text-gray-400 mt-1">What client pays you/mo</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Ad Budget ($)</label>
+        <input name="monthly_ad_budget" type="number" step="0.01" min="0"
+               value="{{ (account.monthly_ad_budget_cents / 100)|round(2) if account and account.monthly_ad_budget_cents else '' }}"
+               class="w-full border rounded-lg px-3 py-2 text-sm"
+               placeholder="1000.00">
+        <p class="text-xs text-gray-400 mt-1">Client's Google Ads spend budget</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Max Cost / Booked Job ($)</label>
+        <input name="allowable_cpbj" type="number" step="0.01" min="0"
+               value="{{ (account.allowable_cpbj_cents / 100)|round(2) if account and account.allowable_cpbj_cents else '' }}"
+               class="w-full border rounded-lg px-3 py-2 text-sm"
+               placeholder="150.00">
+        <p class="text-xs text-gray-400 mt-1">Red flag triggers above this</p>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+      <textarea name="notes" rows="3"
+                class="w-full border rounded-lg px-3 py-2 text-sm"
+                placeholder="Any notes about this account…">{{ account.notes if account and account.notes else '' }}</textarea>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+        {{ 'Save Changes' if account else 'Add Account' }}
+      </button>
+      <a href="{{ url_for('cc_bp.dashboard') }}"
+         class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+
+</div>
+{% endblock %}

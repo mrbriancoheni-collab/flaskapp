@@ -985,6 +985,14 @@ def create_app():
     except Exception:
         app.logger.exception("Failed to register servicetitan_bp")
 
+    # --- Ads Command Center (admin multi-account management) ---
+    try:
+        from app.admin.ads_command_center_routes import cc_bp
+        app.register_blueprint(cc_bp)  # url_prefix=/admin/ads-command-center
+        app.logger.info("cc_bp registered at /admin/ads-command-center")
+    except Exception:
+        app.logger.exception("Failed to register cc_bp")
+
     # --- Marketing Command Center ---
     try:
         from app.marketing import marketing_bp

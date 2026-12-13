@@ -413,40 +413,40 @@
 
       <!-- RevForge Intelligence -->
       {% if has_endpoint('account_bp.action_queue') or has_endpoint('account_bp.chat') or has_endpoint('account_bp.autopilot_settings') %}
-      <div class="pt-2 text-sm font-semibold text-gray-600 uppercase"><i class="fa-solid fa-robot mr-1 text-green-700"></i>RevForge AI</div>
+      <div class="pt-2 text-sm font-semibold text-gray-600 uppercase"><i class="fa-solid fa-robot mr-1" style="color:var(--cp-violet);"></i>RevForge AI</div>
       {% if has_endpoint('account_bp.action_queue') %}
-      <a href="{{ url_for('account_bp.action_queue') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='actions' %}font-semibold text-green-700{% endif %}">
+      <a href="{{ url_for('account_bp.action_queue') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='actions' %}font-semibold{% endif %}" {% if SECTION=='actions' %}style="color:var(--cp-violet);"{% endif %}>
         <i class="fa-solid fa-bolt text-amber-500"></i><span>Action Queue</span>
         <span id="nav-action-badge" class="ml-auto hidden text-xs bg-amber-500 text-white rounded-full px-1.5 py-0.5 font-bold"></span>
       </a>
       {% endif %}
       {% if has_endpoint('account_bp.chat') %}
-      <a href="{{ url_for('account_bp.chat') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='chat' %}font-semibold text-green-700{% endif %}">
-        <i class="fa-solid fa-comments text-green-600"></i><span>AI Assistant</span>
+      <a href="{{ url_for('account_bp.chat') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='chat' %}font-semibold{% endif %}" {% if SECTION=='chat' %}style="color:var(--cp-violet);"{% endif %}>
+        <i class="fa-solid fa-comments" style="color:var(--cp-violet);"></i><span>AI Assistant</span>
       </a>
       {% endif %}
       {% if has_endpoint('account_bp.autopilot_settings') %}
-      <a href="{{ url_for('account_bp.autopilot_settings') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='autopilot' %}font-semibold text-green-700{% endif %}">
+      <a href="{{ url_for('account_bp.autopilot_settings') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='autopilot' %}font-semibold{% endif %}" {% if SECTION=='autopilot' %}style="color:var(--cp-violet);"{% endif %}>
         <i class="fa-solid fa-sliders text-blue-600"></i><span>Autopilot</span>
       </a>
       {% endif %}
       {% if has_endpoint('account_bp.trade_profile') %}
-      <a href="{{ url_for('account_bp.trade_profile') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='trade_profile' %}font-semibold text-green-700{% endif %}">
+      <a href="{{ url_for('account_bp.trade_profile') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='trade_profile' %}font-semibold{% endif %}" {% if SECTION=='trade_profile' %}style="color:var(--cp-violet);"{% endif %}>
         <i class="fa-solid fa-hard-hat text-orange-500"></i><span>Trade Profile</span>
       </a>
       {% endif %}
       {% if has_endpoint('account_bp.performance_timeline') %}
-      <a href="{{ url_for('account_bp.performance_timeline') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='performance' %}font-semibold text-green-700{% endif %}">
+      <a href="{{ url_for('account_bp.performance_timeline') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='performance' %}font-semibold{% endif %}" {% if SECTION=='performance' %}style="color:var(--cp-violet);"{% endif %}>
         <i class="fa-solid fa-chart-line text-blue-500"></i><span>Performance</span>
       </a>
       {% endif %}
       {% if has_endpoint('account_bp.rsa_generator') %}
-      <a href="{{ url_for('account_bp.rsa_generator') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='rsa_generator' %}font-semibold text-green-700{% endif %}">
-        <i class="fa-solid fa-wand-magic-sparkles text-purple-500"></i><span>Ad Copy AI</span>
+      <a href="{{ url_for('account_bp.rsa_generator') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='rsa_generator' %}font-semibold{% endif %}" {% if SECTION=='rsa_generator' %}style="color:var(--cp-violet);"{% endif %}>
+        <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--cp-violet);"></i><span>Ad Copy AI</span>
       </a>
       {% endif %}
       {% if has_endpoint('account_bp.billboard_dashboard') %}
-      <a href="{{ url_for('account_bp.billboard_dashboard') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='billboard' %}font-semibold text-green-700{% endif %}">
+      <a href="{{ url_for('account_bp.billboard_dashboard') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='billboard' %}font-semibold{% endif %}" {% if SECTION=='billboard' %}style="color:var(--cp-violet);"{% endif %}>
         <i class="fa-solid fa-rectangle-ad text-amber-500"></i><span>Billboard Ads</span>
       </a>
       {% endif %}
@@ -699,7 +699,8 @@
       {% if has_endpoint('multiloc_bp.dashboard') %}
         <a href="/account/locations/"
            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors min-h-12
-                  {% if SECTION == 'locations' %}bg-indigo-50 text-indigo-700{% else %}text-gray-700 hover:bg-gray-100{% endif %}">
+                  {% if SECTION == 'locations' %}font-semibold{% else %}text-gray-700 hover:bg-gray-100{% endif %}"
+           {% if SECTION == 'locations' %}style="background:var(--cp-paper);color:var(--cp-violet);"{% endif %}>
           <i class="fa-solid fa-map-location-dot w-4 text-center"></i>
           <span>Locations</span>
         </a>
@@ -751,19 +752,19 @@
       </button>
       <div id="more-rail-menu" class="hidden fixed w-56 bg-white text-gray-800 rounded-lg shadow-xl border py-1 z-50" role="menu">
         {% if has_endpoint('wp_bp.insights') %}
-          <a href="{{ url_for('wp_bp.insights') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='wp' %}text-indigo-600 font-semibold{% endif %}"><i class="fa-brands fa-wordpress w-4 text-center"></i><span>WordPress &amp; Content</span></a>
+          <a href="{{ url_for('wp_bp.insights') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='wp' %}font-semibold{% endif %}" {% if SECTION=='wp' %}style="color:var(--cp-violet);"{% endif %}><i class="fa-brands fa-wordpress w-4 text-center"></i><span>WordPress &amp; Content</span></a>
         {% endif %}
         {% if has_endpoint('seo_bp.index') %}
-          <a href="{{ url_for('seo_bp.index') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='seo' %}text-indigo-600 font-semibold{% endif %}"><i class="fa-solid fa-magnifying-glass-chart w-4 text-center"></i><span>SEO</span></a>
+          <a href="{{ url_for('seo_bp.index') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='seo' %}font-semibold{% endif %}" {% if SECTION=='seo' %}style="color:var(--cp-violet);"{% endif %}><i class="fa-solid fa-magnifying-glass-chart w-4 text-center"></i><span>SEO</span></a>
         {% endif %}
         {% if has_endpoint('linkedin_bp.index') %}
-          <a href="{{ url_for('linkedin_bp.index') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='linkedin' %}text-indigo-600 font-semibold{% endif %}"><i class="fa-brands fa-linkedin w-4 text-center"></i><span>LinkedIn</span></a>
+          <a href="{{ url_for('linkedin_bp.index') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='linkedin' %}font-semibold{% endif %}" {% if SECTION=='linkedin' %}style="color:var(--cp-violet);"{% endif %}><i class="fa-brands fa-linkedin w-4 text-center"></i><span>LinkedIn</span></a>
         {% endif %}
         {% if has_endpoint('social_calendar_bp.index') %}
-          <a href="{{ url_for('social_calendar_bp.index') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='social_calendar' %}text-indigo-600 font-semibold{% endif %}"><i class="fa-solid fa-calendar-days w-4 text-center"></i><span>Social Calendar</span></a>
+          <a href="{{ url_for('social_calendar_bp.index') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='social_calendar' %}font-semibold{% endif %}" {% if SECTION=='social_calendar' %}style="color:var(--cp-violet);"{% endif %}><i class="fa-solid fa-calendar-days w-4 text-center"></i><span>Social Calendar</span></a>
         {% endif %}
         {% if has_endpoint('multiloc_bp.dashboard') %}
-          <a href="/account/locations/" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='locations' %}text-indigo-600 font-semibold{% endif %}"><i class="fa-solid fa-map-location-dot w-4 text-center"></i><span>Locations</span></a>
+          <a href="/account/locations/" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 {% if SECTION=='locations' %}font-semibold{% endif %}" {% if SECTION=='locations' %}style="color:var(--cp-violet);"{% endif %}><i class="fa-solid fa-map-location-dot w-4 text-center"></i><span>Locations</span></a>
         {% endif %}
       </div>
       <script nonce="{{ g.csp_nonce }}">
@@ -816,7 +817,7 @@
 
     <!-- SECONDARY SIDEBAR (contextual menu) -->
     <aside class="w-64 bg-white border-r px-3 py-4 overflow-y-auto flex flex-col">
-      <a href="{{ url_for(ep('home')) }}" class="hidden lg:flex items-center gap-2 px-2 py-2 mb-2 hover:text-indigo-600">
+      <a href="{{ url_for(ep('home')) }}" class="hidden lg:flex items-center gap-2 px-2 py-2 mb-2" style="transition:color .15s;" onmouseover="this.style.color='var(--cp-violet)'" onmouseout="this.style.color=''"  >
         <img src="{{ url_for('static', filename='brand/logos/revforge-wordmark.svg') }}" alt="RevForge" style="height:28px;width:auto;">
       </a>
 
@@ -838,7 +839,7 @@
       #}
 
       {% if not is_paid and has_endpoint('pricing') %}
-        <a href="{{ url_for(ep('pricing')) }}" class="flex items-center justify-center gap-2 w-full px-4 py-3 mb-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-xl font-bold transition-all shadow-md hover:shadow-lg">
+        <a href="{{ url_for(ep('pricing')) }}" class="flex items-center justify-center gap-2 w-full px-4 py-3 mb-4 font-bold transition-all" style="background:var(--cp-lime);color:var(--cp-ink);border:2px solid var(--cp-ink);border-radius:999px;box-shadow:5px 5px 0 #111;font-family:'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.04em;">
           <i class="fa-solid fa-crown"></i>
           <span>Upgrade to Pro</span>
         </a>
@@ -859,10 +860,11 @@
       {% if has_endpoint('ads_grader_bp.index') %}
         <div class="mt-3 pt-3 border-t">
           <div class="sidebar-label"><i class="fa-solid fa-wrench"></i>Tools</div>
-          <a class="secondary-link bg-gradient-to-r from-green-50 to-emerald-50 border border-green-300 hover:from-green-100 hover:to-emerald-100 transition-all"
+          <a class="secondary-link transition-all"
+             style="background:var(--cp-paper);border:2px solid var(--cp-violet);"
              href="{{ url_for('ads_grader_bp.index') }}">
-            <i class="fa-brands fa-google text-green-600"></i>
-            <span class="font-semibold text-green-700">Google Ads Inspector</span>
+            <i class="fa-brands fa-google" style="color:var(--cp-violet);"></i>
+            <span class="font-semibold" style="color:var(--cp-violet);">Google Ads Inspector</span>
           </a>
         </div>
       {% endif %}

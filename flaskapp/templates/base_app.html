@@ -14,6 +14,10 @@
 
   gtag('config', 'G-HZBKX56R65');
 </script>
+  <!-- Chat Pop Fonts: Space Grotesk + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome for icons -->
@@ -26,19 +30,24 @@
   <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='brand/icons/revforge-icon-16.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/icons/apple-touch-icon.png') }}">
   <link rel="manifest" href="{{ url_for('static', filename='brand/site.webmanifest') }}">
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#5B2BFF">
 
   <style>
     :root{
-      --brand:#7c3aed;
-      --brand-dark:#6d28d9;
+      --cp-violet:#5B2BFF;
+      --cp-violet-dark:#3F18C9;
+      --cp-lime:#D4FF3A;
+      --cp-ink:#111111;
+      --cp-paper:#F7F5FF;
+      --brand:#5B2BFF;
+      --brand-dark:#3F18C9;
       --gray-50:#f9fafb;
       --gray-100:#f3f4f6;
       --gray-200:#e5e7eb;
       --gray-500:#6b7280;
       --gray-900:#111827;
-      --indigo-50:#eef2ff;
-      --indigo-600:#4f46e5;
+      --indigo-50:#f0eeff;
+      --indigo-600:#5B2BFF;
     }
     .nav-link{display:inline-flex;align-items:center;gap:.5rem;transition:background-color .15s,color .15s;border-radius:.375rem;}
     .nav-link:hover{background-color:rgba(0,0,0,.04);}
@@ -50,8 +59,8 @@
     .primary-btn.active{background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.2);}
 
     .secondary-link{display:flex;align-items:center;gap:.5rem;padding:.5rem .625rem;border-radius:.5rem;color:#111827;}
-    .secondary-link:hover{background:#eef2ff;}
-    .secondary-link.active{background:#eef2ff;color:#4f46e5;font-weight:600;}
+    .secondary-link:hover{background:var(--cp-paper);}
+    .secondary-link.active{background:var(--cp-paper);color:var(--cp-violet);font-weight:600;}
 
     .sidebar-label{display:flex;align-items:center;gap:.5rem;padding:.25rem .625rem .5rem .625rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:#6b7280;text-transform:uppercase}
 
@@ -67,16 +76,21 @@
     .nav-section-content.expanded{max-height:500px;}
     .sub-link{display:flex;align-items:center;gap:.5rem;padding:.5rem .625rem .5rem 1.875rem;border-radius:.5rem;color:#4b5563;font-size:.875rem;position:relative;}
     .sub-link:before{content:'';position:absolute;left:.875rem;width:2px;height:100%;background-color:#e5e7eb;}
-    .sub-link:hover{background-color:#eef2ff;color:#4f46e5;}
-    .sub-link.active{background-color:#eef2ff;color:#4f46e5;font-weight:600;}
+    .sub-link:hover{background-color:var(--cp-paper);color:var(--cp-violet);}
+    .sub-link.active{background-color:var(--cp-paper);color:var(--cp-violet);font-weight:600;}
     .sub-link i{width:1rem;text-align:center;flex:0 0 auto;font-size:.75rem;}
 
     .btn-primary-hero{
-      display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.75rem 1rem;font-weight:700;border-radius:.75rem;
-      color:#fff;background:linear-gradient(90deg,var(--brand),var(--brand-dark));box-shadow:0 4px 14px rgba(124,58,237,.4);
-      transition:transform .1s ease, box-shadow .2s ease, background .2s ease;
+      display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;
+      padding:.75rem 1rem;font-weight:700;font-family:'Space Grotesk',sans-serif;
+      text-transform:uppercase;letter-spacing:.04em;
+      border-radius:999px;border:2px solid var(--cp-ink);
+      color:var(--cp-ink);background:var(--cp-lime);
+      box-shadow:5px 5px 0 #111;min-height:44px;
+      transition:transform .1s,box-shadow .1s;
     }
-    .btn-primary-hero:hover{background:var(--brand-dark);transform:translateY(-1px);box-shadow:0 6px 18px rgba(124,58,237,.5);}
+    .btn-primary-hero:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #111;}
+    .btn-primary-hero:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111;}
     .fs-chip{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:72px;padding:0 .5rem;}
 
     /* Skeleton loading screens */
@@ -196,8 +210,8 @@
       </a>
       <div class="flex items-center gap-2">
         {% if not is_paid and has_endpoint('pricing') %}
-          <a href="{{ url_for(ep('pricing')) }}" class="flex items-center gap-1.5 px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md">
-            <i class="fa-solid fa-crown text-yellow-300"></i>
+          <a href="{{ url_for(ep('pricing')) }}" class="flex items-center gap-1.5 px-3 py-2 font-semibold text-sm transition-all" style="background:var(--cp-lime);color:var(--cp-ink);border:2px solid var(--cp-ink);border-radius:999px;box-shadow:4px 4px 0 #111;">
+            <i class="fa-solid fa-crown"></i>
             <span>Upgrade</span>
           </a>
         {% endif %}
@@ -220,8 +234,8 @@
 
       <!-- Today's Tasks (prominent) -->
       {% if has_endpoint('daily_tasks_bp.index') %}
-      <a href="{{ url_for('daily_tasks_bp.index') }}" class="block px-3 py-3 rounded nav-link min-h-12 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 hover:from-indigo-100 hover:to-purple-100">
-        <i class="fa-solid fa-list-check text-indigo-600"></i><span class="font-semibold text-indigo-700">Today's Tasks</span>
+      <a href="{{ url_for('daily_tasks_bp.index') }}" class="block px-3 py-3 rounded nav-link min-h-12" style="background:var(--cp-paper);border:2px solid var(--cp-violet);">
+        <i class="fa-solid fa-list-check" style="color:var(--cp-violet);"></i><span class="font-semibold" style="color:var(--cp-violet);">Today's Tasks</span>
       </a>
       {% endif %}
 
@@ -357,10 +371,10 @@
       {% endif %}
 
       {% if has_endpoint('ads_grader_bp.index') %}
-        <div class="pt-3 mt-3 border-t text-sm font-semibold text-green-600 uppercase">Free Tools</div>
-        <a class="block px-3 py-3 nav-link min-h-12 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 hover:from-green-100 hover:to-emerald-100" href="{{ url_for('ads_grader_bp.index') }}">
-          <i class="fa-brands fa-google text-green-600"></i><span class="font-semibold text-green-700">Google Ads Inspector</span>
-          <span class="ml-auto text-[10px] bg-green-500 text-white px-1.5 py-0.5 rounded-full font-bold">FREE</span>
+        <div class="pt-3 mt-3 border-t text-sm font-semibold uppercase" style="color:var(--cp-violet);">Free Tools</div>
+        <a class="block px-3 py-3 nav-link min-h-12" style="background:var(--cp-paper);border:2px solid var(--cp-violet);" href="{{ url_for('ads_grader_bp.index') }}">
+          <i class="fa-brands fa-google" style="color:var(--cp-violet);"></i><span class="font-semibold" style="color:var(--cp-violet);">Google Ads Inspector</span>
+          <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full font-bold" style="background:var(--cp-lime);color:var(--cp-ink);">FREE</span>
         </a>
         <a class="block px-3 py-3 nav-link min-h-12" href="{{ url_for('ads_grader_bp.quick_wins_dashboard') }}">
           <i class="fa-solid fa-bolt text-yellow-500"></i><span>Quick Wins</span>
@@ -368,7 +382,7 @@
       {% endif %}
 
       {% if has_endpoint('integrations_hub_bp.hub') %}
-        <a href="{{ url_for('integrations_hub_bp.hub') }}" class="block px-3 py-3 nav-link min-h-12 {% if SECTION=='integrations' %}font-semibold text-indigo-600{% endif %}">
+        <a href="{{ url_for('integrations_hub_bp.hub') }}" class="block px-3 py-3 nav-link min-h-12 {% if SECTION=='integrations' %}font-semibold{% endif %}" {% if SECTION=='integrations' %}style="color:var(--cp-violet);"{% endif %}>
           <i class="fa-solid fa-plug"></i><span>Integrations</span>
         </a>
       {% endif %}

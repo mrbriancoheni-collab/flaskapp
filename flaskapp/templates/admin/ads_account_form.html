@@ -1,48 +1,137 @@
 {% extends "base_admin.html" %}
 {% block title %}{{ 'Edit' if account else 'Add' }} Managed Account{% endblock %}
 
-{% block content %}
-<div class="max-w-2xl mx-auto">
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cp-violet: #5B2BFF; --cp-violet-dark: #3F18C9;
+    --cp-lime: #D4FF3A; --cp-ink: #111111;
+    --cp-paper: #F7F5FF; --cp-white: #FFFFFF;
+    --cp-shadow: 4px 4px 0 #111; --cp-shadow-sm: 3px 3px 0 #111; --cp-shadow-btn: 5px 5px 0 #111;
+  }
+  .cc-wrap { font-family: 'Inter', system-ui, sans-serif; }
+  .cc-headline { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; }
+  .cc-eyebrow { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
+  .cc-section-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: .9rem; color: var(--cp-ink); }
 
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-xl font-bold">{{ 'Edit' if account else 'Add' }} Managed Account</h1>
-    <a href="{{ url_for('cc_bp.dashboard') }}"
-       class="text-sm text-gray-500 hover:text-gray-900"><i class="fa-solid fa-arrow-left mr-1"></i>Dashboard</a>
+  .cc-page-header {
+    background: var(--cp-violet); border-radius: 0 0 16px 16px;
+    padding: 1rem 1.5rem .9rem; margin: -1.5rem -1.5rem 1.5rem;
+    box-shadow: var(--cp-shadow);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .btn-primary { display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--cp-lime); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .82rem;
+    padding: .55rem 1.2rem; border-radius: 999px; border: 2px solid var(--cp-ink);
+    box-shadow: var(--cp-shadow-btn); transition: transform .08s, box-shadow .08s;
+    white-space: nowrap; min-height: 44px; text-decoration: none; cursor: pointer; }
+  .btn-primary:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #111; }
+  .btn-primary:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #111; }
+
+  .btn-ghost-sm { display: inline-flex; align-items: center; gap: .3rem;
+    background: rgba(255,255,255,.18); color: #fff;
+    font-size: .72rem; font-weight: 600; padding: .35rem .7rem;
+    border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4);
+    text-decoration: none; }
+  .btn-ghost-sm:hover { background: rgba(255,255,255,.28); }
+
+  .btn-ink { display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--cp-white); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .82rem;
+    padding: .55rem 1.2rem; border-radius: 999px; border: 2px solid var(--cp-ink);
+    box-shadow: 3px 3px 0 #111; text-decoration: none; cursor: pointer; min-height: 44px; }
+  .btn-ink:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 #111; }
+
+  .btn-ink-sm { display: inline-flex; align-items: center; gap: .25rem;
+    background: var(--cp-white); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .78rem;
+    padding: .35rem .9rem; border-radius: 999px; border: 1.5px solid var(--cp-ink);
+    box-shadow: 2px 2px 0 #111; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .btn-ink-sm:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 #111; }
+
+  .cc-form-card { background: var(--cp-white); border: 2px solid var(--cp-ink);
+    border-radius: 14px; box-shadow: var(--cp-shadow); padding: 1.5rem;
+    margin-bottom: 1.5rem; }
+
+  .cc-field label { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .65rem; letter-spacing: .07em; text-transform: uppercase; color: #555;
+    display: block; margin-bottom: .3rem; }
+  .cc-field input[type=text], .cc-field input[type=number], .cc-field input[type=password],
+  .cc-field select, .cc-field textarea {
+    width: 100%; font-size: .85rem; border: 1.5px solid #ccc; border-radius: 8px;
+    padding: .5rem .75rem; color: var(--cp-ink); outline: none;
+    font-family: 'Inter', sans-serif; transition: border-color .1s; }
+  .cc-field input:focus, .cc-field select:focus, .cc-field textarea:focus {
+    border-color: var(--cp-violet); box-shadow: 0 0 0 3px rgba(91,43,255,.12); }
+  .cc-field .hint { font-size: .68rem; color: #888; margin-top: .25rem; }
+  .cc-field .req { color: #ef4444; }
+
+  .cc-divider { border: none; border-top: 2px solid #e8e4ff; margin: 1rem 0; }
+
+  /* Data connection options */
+  .cc-connection-opt { border: 2px solid var(--cp-ink); border-radius: 12px;
+    box-shadow: var(--cp-shadow-sm); padding: 1rem; }
+  .cc-connection-opt:hover { background: var(--cp-paper); }
+  .cc-mono { font-family: 'Space Grotesk', monospace; background: var(--cp-paper);
+    padding: .05rem .3rem; border-radius: 4px; font-size: .78rem;
+    border: 1px solid #d8d4ff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cc-wrap max-w-2xl mx-auto">
+
+  {# ── Page header ─────────────────────────────────────────────────────── #}
+  <div class="cc-page-header">
+    <div>
+      <div class="cc-eyebrow mb-1" style="color:rgba(255,255,255,.65);">ADS MANAGEMENT</div>
+      <h1 class="cc-headline text-white text-xl leading-tight">
+        {{ 'Edit' if account else 'Add' }} Managed Account.
+      </h1>
+    </div>
+    <a href="{{ url_for('cc_bp.dashboard') }}" class="btn-ghost-sm">
+      <i class="fa-solid fa-arrow-left"></i>Dashboard
+    </a>
   </div>
 
+  {# ── Main form ────────────────────────────────────────────────────────── #}
   <form method="post"
         action="{{ url_for('cc_bp.account_edit_post', account_id=account.id) if account else url_for('cc_bp.account_new_post') }}"
-        class="bg-white rounded-lg border p-6 space-y-5">
+        class="cc-form-card">
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Client Name <span class="text-red-500">*</span></label>
+      <div class="cc-field">
+        <label>Client Name <span class="req">*</span></label>
         <input name="name" type="text" required value="{{ account.name if account else '' }}"
-               class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                placeholder="Acme Plumbing">
       </div>
 
       {% if not account %}
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Google Customer ID <span class="text-red-500">*</span></label>
-          <input name="google_customer_id" type="text" required
-                 class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                 placeholder="123-456-7890">
-          <p class="text-xs text-gray-400 mt-1">Found in Google Ads top-right corner</p>
+        <div class="cc-field">
+          <label>Google Customer ID <span class="req">*</span></label>
+          <input name="google_customer_id" type="text" required placeholder="123-456-7890">
+          <div class="hint">Found in Google Ads top-right corner.</div>
         </div>
       {% endif %}
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">MCC Customer ID</label>
-        <input name="manager_customer_id" type="text" value="{{ account.manager_customer_id if account else '' }}"
-               class="w-full border rounded-lg px-3 py-2 text-sm"
+      <div class="cc-field">
+        <label>MCC Customer ID</label>
+        <input name="manager_customer_id" type="text"
+               value="{{ account.manager_customer_id if account else '' }}"
                placeholder="Your manager account CID">
       </div>
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Industry</label>
-        <select name="industry" class="w-full border rounded-lg px-3 py-2 text-sm">
+      <div class="cc-field">
+        <label>Industry</label>
+        <select name="industry">
           {% for opt in ['home_services', 'hvac', 'plumbing', 'electrical', 'roofing', 'landscaping', 'cleaning', 'pest_control', 'other'] %}
             <option value="{{ opt }}" {{ 'selected' if account and account.industry == opt }}>
               {{ opt|replace('_', ' ')|title }}
@@ -51,9 +140,9 @@
         </select>
       </div>
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
-        <select name="timezone" class="w-full border rounded-lg px-3 py-2 text-sm">
+      <div class="cc-field">
+        <label>Timezone</label>
+        <select name="timezone">
           {% for tz in ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Phoenix', 'America/Anchorage', 'Pacific/Honolulu'] %}
             <option value="{{ tz }}" {{ 'selected' if account and account.timezone == tz }}>{{ tz }}</option>
           {% endfor %}
@@ -62,136 +151,118 @@
 
     </div>
 
-    <hr class="border-gray-200">
-    <h2 class="text-sm font-semibold text-gray-700">Budget &amp; Targets</h2>
+    <hr class="cc-divider">
+    <div class="cc-section-title mb-4">Budget &amp; Targets</div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Plan ($)</label>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+      <div class="cc-field">
+        <label>Monthly Plan ($)</label>
         <input name="plan_monthly" type="number" step="0.01" min="0"
                value="{{ (account.plan_monthly_cents / 100)|round(2) if account and account.plan_monthly_cents else '' }}"
-               class="w-full border rounded-lg px-3 py-2 text-sm"
                placeholder="250.00">
-        <p class="text-xs text-gray-400 mt-1">What client pays you/mo</p>
+        <div class="hint">What client pays you/mo.</div>
       </div>
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Ad Budget ($)</label>
+      <div class="cc-field">
+        <label>Monthly Ad Budget ($)</label>
         <input name="monthly_ad_budget" type="number" step="0.01" min="0"
                value="{{ (account.monthly_ad_budget_cents / 100)|round(2) if account and account.monthly_ad_budget_cents else '' }}"
-               class="w-full border rounded-lg px-3 py-2 text-sm"
                placeholder="1000.00">
-        <p class="text-xs text-gray-400 mt-1">Client's Google Ads spend budget</p>
+        <div class="hint">Client's Google Ads spend budget.</div>
       </div>
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Max Cost / Booked Job ($)</label>
+      <div class="cc-field">
+        <label>Max Cost / Booked Job ($)</label>
         <input name="allowable_cpbj" type="number" step="0.01" min="0"
                value="{{ (account.allowable_cpbj_cents / 100)|round(2) if account and account.allowable_cpbj_cents else '' }}"
-               class="w-full border rounded-lg px-3 py-2 text-sm"
                placeholder="150.00">
-        <p class="text-xs text-gray-400 mt-1">Red flag triggers above this</p>
+        <div class="hint">Red flag triggers above this.</div>
       </div>
     </div>
 
-    <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-      <textarea name="notes" rows="3"
-                class="w-full border rounded-lg px-3 py-2 text-sm"
-                placeholder="Any notes about this account…">{{ account.notes if account and account.notes else '' }}</textarea>
+    <div class="cc-field mb-6">
+      <label>Notes</label>
+      <textarea name="notes" rows="3" placeholder="Any notes about this account…">{{ account.notes if account and account.notes else '' }}</textarea>
     </div>
 
-    <div class="flex gap-3 pt-2">
-      <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+    <div class="flex gap-3 flex-wrap">
+      <button type="submit" class="btn-primary">
         {{ 'Save Changes' if account else 'Add Account' }}
       </button>
-      <a href="{{ url_for('cc_bp.dashboard') }}"
-         class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">
-        Cancel
-      </a>
+      <a href="{{ url_for('cc_bp.dashboard') }}" class="btn-ink">Cancel</a>
     </div>
 
   </form>
 
   {# ── Data connection (shown after account exists) ───────────────────── #}
   {% if account %}
-    <div class="mt-6 bg-white rounded-lg border p-5 space-y-5">
-      <h2 class="text-sm font-semibold text-gray-700">Data Connection</h2>
-
+    <div class="cc-form-card space-y-4">
+      <div class="cc-section-title mb-1">Data Connection</div>
       <p class="text-xs text-gray-500">
         Connect this account to pull live data from Google Ads into the shared ML tables
-        (<code class="bg-gray-100 px-1 rounded">gads_stats_daily</code>,
-        <code class="bg-gray-100 px-1 rounded">ads_campaigns</code>, etc.).
-        Choose <strong>one</strong> of the two options below.
+        (<span class="cc-mono">gads_stats_daily</span>, <span class="cc-mono">ads_campaigns</span>, etc.).
+        Choose <strong>one</strong> option below.
       </p>
 
+      {# Connection status banner #}
       {% if account.platform_account_id %}
-        <div class="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-          <i class="fa-solid fa-circle-check text-green-600"></i>
-          <div class="text-sm">
+        <div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:10px;padding:.75rem 1rem;display:flex;align-items:center;gap:.75rem;box-shadow:3px 3px 0 #15803d;">
+          <i class="fa-solid fa-circle-check" style="color:#16a34a;"></i>
+          <div class="text-sm flex-1">
             Connected — platform account <strong>#{{ account.platform_account_id }}</strong>.
             {% if account.last_sync_at %}
               Last sync {{ account.last_sync_at.strftime('%b %d %I:%M %p') }}.
             {% endif %}
             {% if account.last_sync_error %}
-              <span class="text-red-600 ml-2">Error: {{ account.last_sync_error[:80] }}</span>
+              <span class="text-red-600 ml-2 text-xs">Error: {{ account.last_sync_error[:80] }}</span>
             {% endif %}
           </div>
           <form method="post" action="{{ url_for('cc_bp.account_sync', account_id=account.id) }}" class="ml-auto">
-            <button class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700">
-              <i class="fa-solid fa-rotate mr-1"></i>Sync Now
-            </button>
+            <button class="btn-ink-sm"><i class="fa-solid fa-rotate"></i>Sync Now</button>
           </form>
         </div>
       {% else %}
-        <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-yellow-800">
+        <div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:10px;padding:.6rem 1rem;font-size:.8rem;color:#92400e;box-shadow:3px 3px 0 #d97706;">
           <i class="fa-solid fa-triangle-exclamation mr-1"></i>
           No data connection yet — this account shows no metrics until connected.
         </div>
       {% endif %}
 
-      {# Option A: link to existing platform user #}
-      <div class="border rounded-lg p-4">
-        <h3 class="text-sm font-medium text-gray-800 mb-1">
-          Option A — Client is already a platform user
-        </h3>
+      {# Option A #}
+      <div class="cc-connection-opt">
+        <div class="cc-section-title text-sm mb-0.5">Option A — Client is already a platform user</div>
         <p class="text-xs text-gray-500 mb-3">
-          Use their existing OAuth connection. Find their <code>accounts.id</code> from the
-          <a href="{{ url_for('admin_bp.accounts') }}" class="text-blue-600 hover:underline">Accounts list</a>.
+          Use their existing OAuth connection. Find their <span class="cc-mono">accounts.id</span> from the
+          <a href="{{ url_for('admin_bp.accounts') }}" style="color:var(--cp-violet);font-weight:600;">Accounts list</a>.
         </p>
         <form method="post" action="{{ url_for('cc_bp.account_link', account_id=account.id) }}"
-              class="flex gap-2 items-end">
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Platform Account ID</label>
+              class="flex gap-2 items-end flex-wrap">
+          <div class="cc-field" style="margin-bottom:0;">
+            <label>Platform Account ID</label>
             <input name="platform_account_id" type="number" required
                    value="{{ account.platform_account_id or '' }}"
-                   class="border rounded px-2 py-1.5 text-sm w-32">
+                   style="width:8rem;">
           </div>
-          <button type="submit" class="text-sm px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700">
-            Link Account
-          </button>
+          <button type="submit" class="btn-ink-sm">Link Account</button>
         </form>
       </div>
 
-      {# Option B: standalone via MCC refresh token #}
-      <div class="border rounded-lg p-4">
-        <h3 class="text-sm font-medium text-gray-800 mb-1">
-          Option B — Standalone client (you manage via MCC)
-        </h3>
+      {# Option B #}
+      <div class="cc-connection-opt">
+        <div class="cc-section-title text-sm mb-0.5">Option B — Standalone client (you manage via MCC)</div>
         <p class="text-xs text-gray-500 mb-3">
-          Paste your MCC refresh token once. A shadow platform account is created and all 100
-          clients can share the same MCC token — each syncs independently using their customer ID.
+          Paste your MCC refresh token once. A shadow platform account is created — all 100 clients
+          can share the same MCC token and sync independently with their own customer ID.
         </p>
         <form method="post" action="{{ url_for('cc_bp.account_provision', account_id=account.id) }}"
-              class="space-y-2">
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">MCC Refresh Token</label>
+              class="space-y-3">
+          <div class="cc-field">
+            <label>MCC Refresh Token</label>
             <input name="mcc_refresh_token" type="password" placeholder="Paste refresh token…"
-                   class="border rounded px-2 py-1.5 text-sm w-full font-mono">
-            <p class="text-xs text-gray-400 mt-1">
-              Stored encrypted. All 100 managed accounts can share one MCC token.
-            </p>
+                   style="font-family:monospace;">
+            <div class="hint">Stored encrypted. Up to 100 managed accounts can share one MCC token.</div>
           </div>
-          <button type="submit" class="text-sm px-3 py-1.5 bg-green-600 text-white rounded hover:bg-green-700">
-            Provision &amp; Create Shadow Account
+          <button type="submit" class="btn-ink-sm"
+                  style="border-color:#16a34a;color:#15803d;box-shadow:2px 2px 0 #15803d;">
+            <i class="fa-solid fa-key mr-1"></i>Provision &amp; Create Shadow Account
           </button>
         </form>
       </div>

@@ -1,50 +1,130 @@
 {% extends "base_admin.html" %}
 {% block title %}Approval Queue{% endblock %}
 
-{% block content %}
-<div class="max-w-4xl mx-auto">
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cp-violet: #5B2BFF; --cp-violet-dark: #3F18C9;
+    --cp-lime: #D4FF3A; --cp-ink: #111111;
+    --cp-paper: #F7F5FF; --cp-white: #FFFFFF;
+    --cp-shadow: 4px 4px 0 #111; --cp-shadow-sm: 3px 3px 0 #111; --cp-shadow-btn: 5px 5px 0 #111;
+  }
+  .cc-wrap { font-family: 'Inter', system-ui, sans-serif; }
+  .cc-headline { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; }
+  .cc-eyebrow { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
 
-  <div class="flex items-center justify-between mb-6">
+  .cc-page-header {
+    background: var(--cp-violet); border-radius: 0 0 16px 16px;
+    padding: 1rem 1.5rem .9rem; margin: -1.5rem -1.5rem 1.5rem;
+    box-shadow: var(--cp-shadow);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .btn-primary { display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--cp-lime); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .78rem;
+    padding: .45rem .9rem; border-radius: 999px; border: 2px solid var(--cp-ink);
+    box-shadow: var(--cp-shadow-btn); transition: transform .08s, box-shadow .08s;
+    white-space: nowrap; min-height: 36px; text-decoration: none; cursor: pointer; }
+  .btn-primary:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #111; }
+
+  .btn-ghost-sm { display: inline-flex; align-items: center; gap: .3rem;
+    background: rgba(255,255,255,.18); color: #fff;
+    font-size: .72rem; font-weight: 600; padding: .35rem .7rem;
+    border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4);
+    text-decoration: none; }
+  .btn-ghost-sm:hover { background: rgba(255,255,255,.28); }
+
+  .btn-ink-sm { display: inline-flex; align-items: center; gap: .25rem;
+    background: var(--cp-white); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .78rem;
+    padding: .35rem .85rem; border-radius: 999px; border: 1.5px solid var(--cp-ink);
+    box-shadow: 2px 2px 0 #111; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .btn-ink-sm:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 #111; }
+
+  /* Tab strip */
+  .cc-tabs { display: flex; gap: 0; margin-bottom: 1.25rem;
+    border: 2px solid var(--cp-ink); border-radius: 12px; overflow: hidden;
+    box-shadow: var(--cp-shadow-sm); }
+  .cc-tab { flex: 1; text-align: center; padding: .55rem .5rem;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: .8rem;
+    text-decoration: none; color: #666; background: var(--cp-white);
+    border-right: 2px solid var(--cp-ink); transition: background .1s; }
+  .cc-tab:last-child { border-right: none; }
+  .cc-tab:hover { background: var(--cp-paper); color: var(--cp-ink); }
+  .cc-tab.active { background: var(--cp-violet); color: #fff; }
+
+  /* Approval cards */
+  .cc-approval-card { background: var(--cp-white); border: 2px solid var(--cp-ink);
+    border-radius: 14px; box-shadow: var(--cp-shadow); padding: 1.1rem;
+    margin-bottom: .85rem; }
+
+  .cc-empty { background: var(--cp-paper); border-radius: 14px; border: 2px dashed #c0bfff;
+    padding: 4rem 2rem; text-align: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cc-wrap max-w-4xl mx-auto">
+
+  {# ── Page header ─────────────────────────────────────────────────────── #}
+  <div class="cc-page-header">
     <div>
-      <h1 class="text-xl font-bold">Approval Queue</h1>
-      <p class="text-xs text-gray-500 mt-0.5">Review and approve proposed changes before they write to Google Ads</p>
+      <div class="cc-eyebrow mb-1" style="color:rgba(255,255,255,.65);">ADS MANAGEMENT</div>
+      <h1 class="cc-headline text-white text-xl leading-tight mb-1">Approval Queue.</h1>
+      <p class="text-xs text-white/70">Review proposed changes before they write to Google Ads.</p>
     </div>
-    <a href="{{ url_for('cc_bp.dashboard') }}"
-       class="text-sm text-gray-500 hover:text-gray-900"><i class="fa-solid fa-arrow-left mr-1"></i>Dashboard</a>
+    <a href="{{ url_for('cc_bp.dashboard') }}" class="btn-ghost-sm">
+      <i class="fa-solid fa-arrow-left"></i>Dashboard
+    </a>
   </div>
 
-  {# Status filter tabs #}
-  <div class="flex gap-1 mb-4 border-b">
+  {# ── Status tabs ──────────────────────────────────────────────────────── #}
+  <div class="cc-tabs">
     {% for tab, label in [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('all', 'All')] %}
       <a href="{{ url_for('cc_bp.approvals', status=tab) }}"
-         class="px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors
-                {{ 'border-blue-600 text-blue-700' if status_filter == tab else 'border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
-        {{ label }}
-      </a>
+         class="cc-tab {{ 'active' if status_filter == tab }}">{{ label }}</a>
     {% endfor %}
   </div>
 
+  {# ── Approval cards ───────────────────────────────────────────────────── #}
   {% if items %}
-    <div class="space-y-3">
+    <div>
       {% for req in items %}
-        <div class="bg-white rounded-lg border p-4">
-          <div class="flex items-start justify-between gap-4">
+        <div class="cc-approval-card">
+          <div class="flex items-start justify-between gap-4 flex-wrap">
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap mb-1">
-                <span class="text-xs px-2 py-0.5 rounded font-medium
-                       {{ 'bg-orange-100 text-orange-700' if req.status == 'pending' else
-                          'bg-green-100 text-green-700' if req.status == 'approved' else
-                          'bg-red-100 text-red-700' }}">
-                  {{ req.status }}
-                </span>
-                <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">{{ req.request_type }}</span>
-                {% if req.account %}
-                  <span class="text-xs text-gray-500">{{ req.account.name }}</span>
+              <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                {# Status pill #}
+                {% if req.status == 'pending' %}
+                  <span style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:.65rem;padding:.15rem .5rem;border-radius:999px;font-weight:700;">pending</span>
+                {% elif req.status == 'approved' %}
+                  <span style="background:#dcfce7;color:#15803d;border:1px solid #86efac;font-size:.65rem;padding:.15rem .5rem;border-radius:999px;font-weight:700;">approved</span>
+                {% else %}
+                  <span style="background:#ffe4e4;color:#991b1b;border:1px solid #fca5a5;font-size:.65rem;padding:.15rem .5rem;border-radius:999px;font-weight:700;">rejected</span>
                 {% endif %}
-                <span class="text-xs text-gray-400 ml-auto">{{ req.created_at.strftime('%b %d, %Y %I:%M %p') if req.created_at else '' }}</span>
+
+                {# Type pill #}
+                <span style="background:#ede9ff;color:var(--cp-violet);border:1px solid #c4b5fd;font-size:.65rem;padding:.15rem .5rem;border-radius:999px;font-weight:700;">
+                  {{ req.request_type }}
+                </span>
+
+                {% if req.account %}
+                  <span class="text-xs text-gray-500 font-semibold">{{ req.account.name }}</span>
+                {% endif %}
+
+                <span class="text-xs text-gray-400 ml-auto">
+                  {{ req.created_at.strftime('%b %d, %Y %I:%M %p') if req.created_at else '' }}
+                </span>
               </div>
 
-              <p class="text-sm font-medium text-gray-900">{{ req.description }}</p>
+              <p class="font-semibold text-sm mb-0.5" style="font-family:'Space Grotesk',sans-serif;color:var(--cp-ink);">
+                {{ req.description }}
+              </p>
 
               {% if req.rationale %}
                 <p class="text-xs text-gray-600 mt-1">{{ req.rationale }}</p>
@@ -52,15 +132,15 @@
 
               {% if req.proposed_change %}
                 <details class="mt-2">
-                  <summary class="text-xs text-blue-600 cursor-pointer hover:underline">View proposed change JSON</summary>
-                  <pre class="mt-1 text-xs bg-gray-50 rounded p-2 overflow-x-auto">{{ req.proposed_change }}</pre>
+                  <summary class="text-xs font-semibold cursor-pointer" style="color:var(--cp-violet);">View proposed change JSON</summary>
+                  <pre class="mt-1.5 text-xs rounded p-3 overflow-x-auto"
+                       style="background:var(--cp-paper);border:1.5px solid #d8d4ff;border-radius:8px;">{{ req.proposed_change }}</pre>
                 </details>
               {% endif %}
 
               {% if req.reviewed_by %}
                 <p class="text-xs text-gray-400 mt-2">
-                  {{ req.status|title }} by {{ req.reviewed_by }}
-                  {% if req.reviewed_at %} on {{ req.reviewed_at.strftime('%b %d') }}{% endif %}
+                  {{ req.status|title }} by {{ req.reviewed_by }}{% if req.reviewed_at %} on {{ req.reviewed_at.strftime('%b %d') }}{% endif %}
                 </p>
               {% endif %}
             </div>
@@ -68,12 +148,12 @@
             {% if req.status == 'pending' %}
               <div class="flex flex-col gap-2 flex-shrink-0">
                 <form method="post" action="{{ url_for('cc_bp.approval_approve', req_id=req.id) }}">
-                  <button class="w-full text-sm px-4 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 font-medium">
-                    <i class="fa-solid fa-check mr-1"></i>Approve
+                  <button class="btn-primary" style="min-height:36px;font-size:.8rem;">
+                    <i class="fa-solid fa-check"></i>Approve
                   </button>
                 </form>
                 <form method="post" action="{{ url_for('cc_bp.approval_reject', req_id=req.id) }}">
-                  <button class="w-full text-sm px-4 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-red-100 hover:text-red-700 border">
+                  <button class="btn-ink-sm" style="border-color:#ef4444;color:#dc2626;box-shadow:2px 2px 0 #dc2626;">
                     Reject
                   </button>
                 </form>
@@ -84,9 +164,10 @@
       {% endfor %}
     </div>
   {% else %}
-    <div class="text-center py-16 text-gray-400">
-      <i class="fa-solid fa-check-double text-4xl mb-3 block text-green-400"></i>
-      <p class="font-medium text-gray-500">No {{ status_filter }} approvals.</p>
+    <div class="cc-empty">
+      <i class="fa-solid fa-check-double text-4xl mb-3 block" style="color:#22c55e;"></i>
+      <p class="cc-headline text-lg" style="color:var(--cp-ink);">No {{ status_filter }} approvals.</p>
+      <p class="text-sm text-gray-500 mt-1">All clear for now.</p>
     </div>
   {% endif %}
 

@@ -14,6 +14,8 @@
 
   <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}" sizes="any">
 
+  {% block extra_head %}{% endblock %}
+
   <style>
     :root{
       --brand:#7c3aed; --brand-dark:#6d28d9;

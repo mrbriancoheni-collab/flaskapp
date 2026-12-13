@@ -10,11 +10,12 @@
     <link rel="icon" type="image/png" sizes="16x16" href="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/img/favicon-16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/img/apple-touch-icon.png">
     <link rel="manifest" href="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/img/site.webmanifest">
-    <meta name="theme-color" content="#1A5C35">
+    <meta name="theme-color" content="#5B2BFF">
 
     <!-- Preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="dns-prefetch" href="//www.google-analytics.com">
     <link rel="dns-prefetch" href="//www.googletagmanager.com">
 
@@ -31,7 +32,7 @@
 
         <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="site-logo" aria-label="RevForge Home">
             <svg class="logo-icon" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M12.5 2L4 13h7l-1.5 7L18 9h-7l1.5-7z" fill="#1A5C35" stroke="#1A5C35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12.5 2L4 13h7l-1.5 7L18 9h-7l1.5-7z" fill="#5B2BFF" stroke="#5B2BFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span class="logo-text">RevForge</span>
         </a>

@@ -1,8 +1,8 @@
 <section class="features-section" id="features">
     <div class="container">
         <div class="section-header">
-            <h2>Everything your ad campaigns need</h2>
-            <p>From keyword automation to billboard planning &mdash; Grittie is the only platform built for the unique needs of trade contractors.</p>
+            <h2>Everything you need to win more local jobs</h2>
+            <p>From AI-powered campaigns to multi-channel advertising &mdash; Grittie is the only growth platform built for trade contractors.</p>
         </div>
 
         <div class="features-cards">
@@ -11,7 +11,7 @@
                 <div class="feature-icon" style="background:var(--orange);color:var(--charcoal)">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:inline"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                 </div>
-                <h3>Google Ads AI</h3>
+                <h3>AI Campaign Manager</h3>
                 <p>Autopilot campaigns that optimize themselves — bids, budgets, and keywords adjusted daily by AI trained on trade contractor data.</p>
             </div>
 
@@ -19,8 +19,8 @@
                 <div class="feature-icon" style="background:var(--violet);color:var(--lime)">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:inline"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </div>
-                <h3>RSA Copy Generator</h3>
-                <p>AI-written ad headlines in seconds. 15 Google-compliant headlines and 4 descriptions tailored to your trade and service area.</p>
+                <h3>AI Ad Copy Generator</h3>
+                <p>AI-written headlines and ad copy in seconds. Platform-ready creative tailored to your trade, your market, and your services.</p>
             </div>
 
             <div class="feature-card">
@@ -43,8 +43,8 @@
                 <div class="feature-icon" style="background:var(--violet);color:var(--lime)">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:inline"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
                 </div>
-                <h3>Negative Keywords</h3>
-                <p>Block irrelevant traffic automatically. Grittie mines your search terms and adds negatives before they waste another dollar.</p>
+                <h3>Traffic Filtering</h3>
+                <p>Block irrelevant traffic automatically. Grittie mines your search terms and filters out wasted spend before it hits your budget.</p>
             </div>
 
             <div class="feature-card">

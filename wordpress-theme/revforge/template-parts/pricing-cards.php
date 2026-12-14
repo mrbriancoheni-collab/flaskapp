@@ -1,10 +1,10 @@
-<section class="pricing-section" id="pricing">
+<section class="pricing-plans" id="pricing">
   <div class="container">
 
     <div class="section-header">
-      <div class="section-kicker">Pricing</div>
-      <h2 class="section-title">Pick your pilot.</h2>
-      <p class="section-sub">AI handles the heavy lifting. You choose how much human expertise to add.</p>
+      <span class="section-eyebrow">Pricing</span>
+      <h2>Pick your pilot.</h2>
+      <p>AI handles the heavy lifting. You choose how much human expertise to add.</p>
     </div>
 
     <div class="pricing-plans__grid">
@@ -13,7 +13,8 @@
       <div class="plan-card">
         <div class="plan-card__label">AI Only</div>
         <div class="plan-card__price">
-          <span class="plan-card__amount">$7</span>
+          <span class="plan-card__dollar">$</span>
+          <span class="plan-card__amount">7</span>
           <span class="plan-card__period">/mo</span>
         </div>
         <div class="plan-card__tagline">Your ads on autopilot — no guesswork, no agencies.</div>
@@ -34,7 +35,8 @@
         <div class="plan-card__badge">Best Results</div>
         <div class="plan-card__label">AI + Human</div>
         <div class="plan-card__price">
-          <span class="plan-card__amount">$250</span>
+          <span class="plan-card__dollar">$</span>
+          <span class="plan-card__amount">250</span>
           <span class="plan-card__period">/mo</span>
         </div>
         <div class="plan-card__tagline">AI does the work. A real Google Ads expert checks every move.</div>

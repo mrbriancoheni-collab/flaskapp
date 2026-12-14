@@ -4,7 +4,7 @@
         <div class="hero-content">
             <div class="hero-eyebrow">Built for trade contractors</div>
             <h1>Stop Wasting Ad Budget.<br>Start Winning Local Leads.</h1>
-            <p class="hero-sub">Grittie automates your Google Ads for HVAC, plumbing, roofing and other trade businesses &mdash; so you show up first and pay less per lead.</p>
+            <p class="hero-sub">Grittie puts your advertising on autopilot — AI that runs your campaigns, tracks your leads, and grows your local business while you stay on the job.</p>
             <div class="hero-actions">
                 <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn btn-primary btn-lg">
                     Start Free &mdash; No Credit Card
@@ -43,7 +43,7 @@
                 </div>
                 <div style="margin-top:12px;background:rgba(212,255,58,.1);color:var(--lime);padding:8px 12px;border-radius:6px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;flex-shrink:0"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                    AI: Add 12 negative keywords &mdash; save $240/mo
+                    AI: Reallocate budget &mdash; save $240/mo
                 </div>
             </div>
         </div>

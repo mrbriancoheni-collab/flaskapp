@@ -10,81 +10,87 @@ get_header(); ?>
     <!-- HERO -->
     <section class="inner-hero">
         <div class="container">
-            <div class="inner-hero__eyebrow">Free Tools</div>
-            <h1>Free tools for trade contractors running Google Ads.</h1>
-            <p>No login required. Use them as often as you like.</p>
+            <span class="inner-hero__eyebrow">Free Tools</span>
+            <h1>Tools that do the work,<br>not just the math.</h1>
+            <p>Free, no-login utilities built specifically for trade contractors running Google Ads. No account required.</p>
         </div>
     </section>
 
-    <!-- TOOLS GRID -->
+    <!-- TOOLS GRID: product cards -->
     <section class="tools-section">
         <div class="container">
-            <div class="tools-grid">
+            <div class="tools-product-grid">
 
-                <div class="tool-card">
-                    <div class="tool-card__icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <div class="tool-product-card">
+                    <div class="tool-product-card__top">
+                        <div class="tool-product-card__icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        </div>
+                        <span class="tool-product-card__badge">FREE</span>
                     </div>
-                    <div class="tool-card__body">
-                        <h3>RSA Headline Generator <span class="tool-card__badge">Free</span></h3>
-                        <p>Enter your trade and city. Get 15 Google-compliant headlines in seconds — written for homeowners, not marketing teams.</p>
-                        <a href="<?php echo esc_url( revforge_app_url() . 'tools/rsa' ); ?>" class="tool-card__cta">Open tool &rarr;</a>
-                    </div>
+                    <h3>RSA Headline Generator</h3>
+                    <p>Enter your trade and city. Get 15 Google-compliant headlines with character counts and quality scores — in under 10 seconds.</p>
+                    <a href="<?php echo esc_url( revforge_app_url() . 'tools/rsa' ); ?>" class="btn-orange btn-orange--block">Generate Headlines &rarr;</a>
                 </div>
 
-                <div class="tool-card">
-                    <div class="tool-card__icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <div class="tool-product-card">
+                    <div class="tool-product-card__top">
+                        <div class="tool-product-card__icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <span class="tool-product-card__badge">FREE</span>
                     </div>
-                    <div class="tool-card__body">
-                        <h3>Negative Keyword Builder <span class="tool-card__badge">Free</span></h3>
-                        <p>Select your trade. Download a ready-to-import negative keyword list that blocks DIY queries, job seekers, and irrelevant searches.</p>
-                        <a href="<?php echo esc_url( revforge_app_url() . 'tools/negatives' ); ?>" class="tool-card__cta">Open tool &rarr;</a>
-                    </div>
+                    <h3>Negative Keyword Builder</h3>
+                    <p>Select your trade. Download a ready-to-import CSV of 300–600 negative keywords that blocks DIY queries, job seekers, and geographic mismatches.</p>
+                    <a href="<?php echo esc_url( revforge_app_url() . 'tools/negatives' ); ?>" class="btn-orange btn-orange--block">Build Negative List &rarr;</a>
                 </div>
 
-                <div class="tool-card">
-                    <div class="tool-card__icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                <div class="tool-product-card">
+                    <div class="tool-product-card__top">
+                        <div class="tool-product-card__icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                        </div>
+                        <span class="tool-product-card__badge">FREE</span>
                     </div>
-                    <div class="tool-card__body">
-                        <h3>Google Ads Budget Calculator <span class="tool-card__badge">Free</span></h3>
-                        <p>How much should you spend? Enter your trade, city, and target leads per month. Get a recommended monthly budget with cost-per-lead estimates.</p>
-                        <a href="<?php echo esc_url( revforge_app_url() . 'tools/budget' ); ?>" class="tool-card__cta">Open tool &rarr;</a>
-                    </div>
+                    <h3>Budget Calculator</h3>
+                    <p>Enter your trade, market size, and target cost-per-lead. Get a recommended daily budget with breakdown by campaign type — no signup needed.</p>
+                    <a href="<?php echo esc_url( revforge_app_url() . 'tools/budget' ); ?>" class="btn-orange btn-orange--block">Calculate Budget &rarr;</a>
                 </div>
 
-                <div class="tool-card">
-                    <div class="tool-card__icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <div class="tool-product-card">
+                    <div class="tool-product-card__top">
+                        <div class="tool-product-card__icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15.92v1z"/></svg>
+                        </div>
+                        <span class="tool-product-card__badge">FREE</span>
                     </div>
-                    <div class="tool-card__body">
-                        <h3>Quality Score Checker <span class="tool-card__badge">Free</span></h3>
-                        <p>Paste your keyword + headline + landing page URL. Get an estimated Quality Score and specific tips to improve it before you run the ad.</p>
-                        <a href="<?php echo esc_url( revforge_app_url() . 'tools/quality-score' ); ?>" class="tool-card__cta">Open tool &rarr;</a>
-                    </div>
+                    <h3>Cost Per Lead Calculator</h3>
+                    <p>Know your true cost-per-lead and cost-per-booked-job, not just cost-per-click. See where your budget is profitable and where it's not.</p>
+                    <a href="<?php echo esc_url( revforge_app_url() . 'tools/cpl' ); ?>" class="btn-orange btn-orange--block">Calculate CPL &rarr;</a>
                 </div>
 
-                <div class="tool-card">
-                    <div class="tool-card__icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                <div class="tool-product-card">
+                    <div class="tool-product-card__top">
+                        <div class="tool-product-card__icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        </div>
+                        <span class="tool-product-card__badge">FREE</span>
                     </div>
-                    <div class="tool-card__body">
-                        <h3>Campaign Structure Template <span class="tool-card__badge">Free</span></h3>
-                        <p>Download a Google Sheets campaign structure template pre-built for HVAC, plumbing, roofing, or electrical contractors. Import directly into Google Ads Editor.</p>
-                        <a href="<?php echo esc_url( revforge_app_url() . 'tools/template' ); ?>" class="tool-card__cta">Download template &rarr;</a>
-                    </div>
+                    <h3>Ad Spend ROI Estimator</h3>
+                    <p>Enter your average ticket and close rate. See the minimum cost-per-lead that makes Google Ads profitable — before you spend a dollar.</p>
+                    <a href="<?php echo esc_url( revforge_app_url() . 'tools/roi' ); ?>" class="btn-orange btn-orange--block">Estimate ROI &rarr;</a>
                 </div>
 
-                <div class="tool-card">
-                    <div class="tool-card__icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <div class="tool-product-card">
+                    <div class="tool-product-card__top">
+                        <div class="tool-product-card__icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <span class="tool-product-card__badge">FREE</span>
                     </div>
-                    <div class="tool-card__body">
-                        <h3>Keyword Research Tool <span class="tool-card__badge">Free</span></h3>
-                        <p>Enter a trade and zip code. Get a list of high-intent local keywords with estimated search volume and competition level — no Google account needed.</p>
-                        <a href="<?php echo esc_url( revforge_app_url() . 'tools/keywords' ); ?>" class="tool-card__cta">Open tool &rarr;</a>
-                    </div>
+                    <h3>Keyword Research Tool</h3>
+                    <p>Enter a trade and zip code. Get a list of high-intent local keywords with estimated search volume and competition level — no Google account needed.</p>
+                    <a href="<?php echo esc_url( revforge_app_url() . 'tools/keywords' ); ?>" class="btn-orange btn-orange--block">Research Keywords &rarr;</a>
                 </div>
 
             </div>
@@ -92,12 +98,12 @@ get_header(); ?>
     </section>
 
     <!-- UPGRADE CTA -->
-    <section style="background:var(--concrete);padding:0 0 80px;">
-        <div class="container" style="text-align:center;">
-            <div style="background:var(--charcoal);border-radius:var(--radius-lg);padding:52px 40px;max-width:640px;margin:0 auto;">
-                <div style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--charcoal);background:var(--orange);border-radius:999px;padding:5px 14px;display:inline-block;margin-bottom:16px;">Want all of this automated?</div>
-                <h2 style="color:var(--white);font-size:clamp(1.5rem,3vw,2rem);margin:0 0 12px;">These tools come built into Grittie.</h2>
-                <p style="color:rgba(255,255,255,.65);font-size:.9375rem;line-height:1.65;margin:0 0 28px;">Start with the full AI platform for $7/mo. Connect your Google Ads account and Grittie runs these tools automatically — every week, without you lifting a finger.</p>
+    <section class="tools-upgrade">
+        <div class="container">
+            <div class="tools-upgrade__inner">
+                <span class="page-eyebrow">Want this automated?</span>
+                <h2>These tools come built into Grittie.</h2>
+                <p>Start with the full AI platform for $7/mo. Connect your Google Ads account and Grittie runs these automatically — every week, without you lifting a finger.</p>
                 <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn-orange">Start 14-Day Free Trial &rarr;</a>
             </div>
         </div>

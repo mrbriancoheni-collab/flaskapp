@@ -1,24 +1,25 @@
 <?php
-/* Template Name: SEO – Website for HVAC */
+/* Template Name: SEO – Website Agent for HVAC */
 $seo = [
     'trade'        => 'HVAC',
     'trade_pl'     => 'HVAC contractors',
-    'product'      => 'Website',
+    'product'      => 'Website Agent',
     'product_slug' => 'website',
-    'hero_h1'      => 'HVAC Contractor Websites Built for Local SEO',
-    'hero_sub'     => 'An AI-built HVAC website that ranks in every city you serve, loads in under 2 seconds, and converts visitors into booked service calls.',
+    'hero_h1'      => 'AI That Edits Your HVAC Website to Rank Higher on Google',
+    'hero_sub'     => 'The Grittie Website Agent audits your existing HVAC website and makes targeted SEO, AEO, and GEO edits that push you to the top of local search — no redesign, no agency, no waiting.',
     'stat1_val'    => 'Top 3',
-    'stat1_label'  => 'local Google rankings in 60 days',
-    'stat2_val'    => '< 2s',
-    'stat2_label'  => 'page load time',
-    'stat3_val'    => '48 hrs',
-    'stat3_label'  => 'from signup to live site',
+    'stat1_label'  => 'local rankings within 60–90 days',
+    'stat2_val'    => '12+',
+    'stat2_label'  => 'on-page SEO signals optimized per page',
+    'stat3_val'    => '100%',
+    'stat3_label'  => 'AI-driven — no manual edits needed',
     'faqs'         => [
-        ['q' => 'What should an HVAC website include for local SEO?', 'a' => 'Essential HVAC SEO pages include individual service pages (AC repair, furnace replacement, heat pump installation), city/neighborhood service area pages, and an about page with local trust signals. Grittie builds all of these automatically.'],
-        ['q' => 'How long does it take to rank an HVAC website on Google?', 'a' => 'With properly optimized local pages, most HVAC websites start seeing ranking improvements in 30–60 days. Grittie\'s agent keeps the site fresh with seasonal content updates that maintain and improve rankings over time.'],
-        ['q' => 'Do I need a separate landing page for each HVAC service?', 'a' => 'Yes — dedicated pages for AC repair, heating installation, maintenance plans, and emergency service each rank better than a single page trying to cover everything. Grittie generates and optimizes each page individually.'],
+        ['q' => 'What does the Website Agent actually change on my HVAC website?', 'a' => 'The agent audits your existing pages and makes edits to title tags, meta descriptions, heading structure, content depth, schema markup, internal links, and local signals — all the on-page factors that determine where you rank for HVAC searches in your city.'],
+        ['q' => 'What is AEO and why does it matter for HVAC contractors?', 'a' => 'Answer Engine Optimization (AEO) structures your content to appear in Google AI Overviews — the AI-generated answers at the top of search results. When a homeowner asks "who is the best HVAC company in Phoenix," AEO helps ensure your business gets mentioned. Grittie scores your pages against 12 AEO signals and edits them accordingly.'],
+        ['q' => 'Do I need to rebuild my HVAC website for this to work?', 'a' => 'No — the Website Agent works with your existing site. It makes edits through your connected WordPress installation or via recommendations your developer can apply. The goal is to maximize your current site\'s performance, not start over.'],
+        ['q' => 'What is GEO and how does it affect HVAC SEO?', 'a' => 'Generative Engine Optimization (GEO) optimizes your content for AI search tools like Perplexity, ChatGPT, and Google\'s AI-powered results. As more homeowners use AI to find local contractors, GEO ensures your HVAC business appears in those results.'],
     ],
-    'cta_h2'       => 'Get your HVAC website live in 48 hours',
+    'cta_h2'       => 'Start ranking higher for HVAC searches in your area',
 ];
 get_header();
 get_template_part( 'template-parts/seo-trade-product', null, $seo );

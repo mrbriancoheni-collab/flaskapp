@@ -65,7 +65,7 @@ function revforge_enqueue_assets() {
         'revforge-main',
         get_template_directory_uri() . '/assets/css/main.css',
         [ 'revforge-fonts' ],
-        '1.4.0'
+        '1.5.0'
     );
     wp_enqueue_script(
         'revforge-main',

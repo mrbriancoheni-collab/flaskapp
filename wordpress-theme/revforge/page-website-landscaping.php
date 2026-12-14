@@ -1,24 +1,25 @@
 <?php
-/* Template Name: SEO – Website for Landscaping */
+/* Template Name: SEO – Website Agent for Landscaping */
 $seo = [
     'trade'        => 'Landscaping',
     'trade_pl'     => 'landscaping companies',
-    'product'      => 'Website',
+    'product'      => 'Website Agent',
     'product_slug' => 'website',
-    'hero_h1'      => 'Landscaping Company Websites Built for Local SEO',
-    'hero_sub'     => 'An AI-built landscaping website with stunning project galleries, local SEO pages for every city you serve, and booking forms that convert.',
+    'hero_h1'      => 'AI That Edits Your Landscaping Website to Rank Higher on Google',
+    'hero_sub'     => 'The Grittie Website Agent audits your existing landscaping website and makes targeted SEO, AEO, and GEO edits that push you to the top of local search — no agency, no waiting.',
     'stat1_val'    => 'Top 3',
-    'stat1_label'  => 'local Google rankings in 60 days',
-    'stat2_val'    => '< 2s',
-    'stat2_label'  => 'page load time',
-    'stat3_val'    => '48 hrs',
-    'stat3_label'  => 'from signup to live site',
+    'stat1_label'  => 'local rankings within 60–90 days',
+    'stat2_val'    => '12+',
+    'stat2_label'  => 'on-page SEO signals optimized per page',
+    'stat3_val'    => '100%',
+    'stat3_label'  => 'AI-driven — no manual edits needed',
     'faqs'         => [
-        ['q' => 'What makes a landscaping website rank well on Google?', 'a' => 'Service-specific pages (lawn care, hardscaping, design installs, irrigation) combined with city-level service area pages drive the most organic traffic. Grittie builds each with optimized copy, schema markup, and fast load times.'],
-        ['q' => 'Should landscaping websites have a project gallery?', 'a' => 'Absolutely — project photos are the #1 trust signal for landscaping customers. Grittie\'s agent includes a gallery section built for fast loading and mobile display, with schema markup that gets images into Google search results.'],
-        ['q' => 'How do I rank my landscaping website for multiple cities?', 'a' => 'Create individual service area pages for each city with locally relevant content — not just the city name swapped in. Grittie generates unique, optimized copy for each location page, avoiding duplicate content penalties.'],
+        ['q' => 'What does the Website Agent change on my landscaping website?', 'a' => 'The agent audits your existing pages and edits title tags, meta descriptions, heading structure, content, schema markup, internal links, and local signals — the on-page factors that determine where you rank for landscaping searches in your area.'],
+        ['q' => 'How does AEO help landscaping companies appear in Google AI results?', 'a' => 'Answer Engine Optimization structures your content to appear in Google AI Overviews. When a homeowner asks "who does landscaping near me," AEO helps your business appear in the AI-generated answer at the top of the page. Grittie scores your pages against 12 AEO signals.'],
+        ['q' => 'Does the Website Agent handle seasonal landscaping content?', 'a' => 'Yes — the agent understands seasonal demand for lawn care, spring cleanup, irrigation, and fall prep, and keeps your content and pages optimized for the right keywords throughout the year to capture search demand when it peaks.'],
+        ['q' => 'Does the Website Agent work with my existing landscaping website?', 'a' => 'Yes — the agent connects to your WordPress site and makes targeted edits to maximize performance for landscaping keywords in your market. No redesign or migration required.'],
     ],
-    'cta_h2'       => 'Get your landscaping website live in 48 hours',
+    'cta_h2'       => 'Start ranking higher for landscaping searches in your service area',
 ];
 get_header();
 get_template_part( 'template-parts/seo-trade-product', null, $seo );

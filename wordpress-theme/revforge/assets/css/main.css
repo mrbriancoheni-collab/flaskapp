@@ -1896,27 +1896,37 @@ a { color: var(--orange); }
 .agents-section .section-header h2 { color: var(--charcoal); }
 .agents-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
   margin-bottom: 48px;
 }
 .agent-card {
   background: var(--white);
   border: 2px solid var(--charcoal);
   border-radius: var(--radius-lg);
-  padding: 36px 32px;
+  padding: 28px 24px;
   position: relative;
   transition: transform .15s, box-shadow .15s;
   display: flex;
   flex-direction: column;
 }
 .agent-card:hover { transform: translate(-3px,-3px); }
-.agent-card--google  { box-shadow: 6px 6px 0 var(--violet); }
-.agent-card--google:hover  { box-shadow: 9px 9px 0 var(--violet); }
-.agent-card--facebook { box-shadow: 6px 6px 0 var(--orange); }
-.agent-card--facebook:hover { box-shadow: 9px 9px 0 var(--orange); }
-.agent-card--website { box-shadow: 6px 6px 0 var(--violet); }
-.agent-card--website:hover { box-shadow: 9px 9px 0 var(--violet); }
+.agent-card--google    { box-shadow: 6px 6px 0 var(--violet); }
+.agent-card--google:hover    { box-shadow: 9px 9px 0 var(--violet); }
+.agent-card--facebook  { box-shadow: 6px 6px 0 var(--orange); }
+.agent-card--facebook:hover  { box-shadow: 9px 9px 0 var(--orange); }
+.agent-card--website   { box-shadow: 6px 6px 0 var(--violet); }
+.agent-card--website:hover   { box-shadow: 9px 9px 0 var(--violet); }
+.agent-card--glsa      { box-shadow: 6px 6px 0 var(--orange); }
+.agent-card--glsa:hover      { box-shadow: 9px 9px 0 var(--orange); }
+.agent-card--gmb       { box-shadow: 6px 6px 0 var(--violet); }
+.agent-card--gmb:hover       { box-shadow: 9px 9px 0 var(--violet); }
+.agent-card--reputation { box-shadow: 6px 6px 0 var(--orange); }
+.agent-card--reputation:hover { box-shadow: 9px 9px 0 var(--orange); }
+.agent-card--linkedin  { box-shadow: 6px 6px 0 var(--violet); }
+.agent-card--linkedin:hover  { box-shadow: 9px 9px 0 var(--violet); }
+.agent-card--creative  { box-shadow: 6px 6px 0 var(--orange); }
+.agent-card--creative:hover  { box-shadow: 9px 9px 0 var(--orange); }
 .agent-card__tag {
   display: inline-block;
   font-size: .625rem; font-weight: 800; letter-spacing: .14em;
@@ -1954,7 +1964,8 @@ a { color: var(--orange); }
 }
 .agent-card__link:hover { color: var(--orange); }
 .agents-cta { text-align: center; }
-@media (max-width: 860px) { .agents-grid { grid-template-columns: 1fr; gap: 20px; } }
+@media (max-width: 1100px) { .agents-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+@media (max-width: 540px)  { .agents-grid { grid-template-columns: 1fr; gap: 16px; } }
 @media (max-width: 540px) { .agent-card { padding: 28px 24px; } }
 
 /* ── Nav dropdown ───────────────────────────────────────────────────────── */

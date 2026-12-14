@@ -1,24 +1,25 @@
 <?php
-/* Template Name: SEO – Website for Roofing */
+/* Template Name: SEO – Website Agent for Roofing */
 $seo = [
     'trade'        => 'Roofing',
     'trade_pl'     => 'roofing contractors',
-    'product'      => 'Website',
+    'product'      => 'Website Agent',
     'product_slug' => 'website',
-    'hero_h1'      => 'Roofing Contractor Websites Built for Local SEO',
-    'hero_sub'     => 'An AI-built roofing website that ranks for storm damage, replacement, and repair searches — turning local traffic into booked jobs.',
+    'hero_h1'      => 'AI That Edits Your Roofing Website to Rank Higher on Google',
+    'hero_sub'     => 'The Grittie Website Agent audits your existing roofing website and makes targeted SEO, AEO, and GEO edits that push you to the top of local search — no agency, no waiting.',
     'stat1_val'    => 'Top 3',
-    'stat1_label'  => 'local Google rankings in 60 days',
-    'stat2_val'    => '< 2s',
-    'stat2_label'  => 'page load time',
-    'stat3_val'    => '48 hrs',
-    'stat3_label'  => 'from signup to live site',
+    'stat1_label'  => 'local rankings within 60–90 days',
+    'stat2_val'    => '12+',
+    'stat2_label'  => 'on-page SEO signals optimized per page',
+    'stat3_val'    => '100%',
+    'stat3_label'  => 'AI-driven — no manual edits needed',
     'faqs'         => [
-        ['q' => 'What pages should a roofing website have for local SEO?', 'a' => 'Dedicated pages for roof replacement, storm damage repair, roof inspection, gutters, and insurance claims — plus city and neighborhood pages for every area you serve. Grittie generates optimized copy for each page automatically.'],
-        ['q' => 'How do I rank my roofing website after a storm?', 'a' => 'Grittie\'s agent can quickly publish storm-specific landing pages targeting your city and storm type, capturing searches from homeowners who just experienced damage before competitors can react.'],
-        ['q' => 'Do roofing websites need financing information to convert?', 'a' => 'Yes — roofing is a large purchase and financing information increases conversion rates significantly. Grittie\'s agent includes financing sections on relevant pages and updates them when your terms change.'],
+        ['q' => 'What does the Website Agent change on my roofing website?', 'a' => 'The agent audits your existing pages and edits title tags, meta descriptions, heading structure, content, schema markup, internal links, and local signals — the on-page factors that determine where you rank for roofing searches in your area.'],
+        ['q' => 'How does AEO help roofing contractors appear in AI search results?', 'a' => 'Answer Engine Optimization structures your content to appear in Google AI Overviews. When a homeowner asks "who does roof replacement near me," AEO helps your business appear in the AI answer. Grittie scores pages against 12 AEO signals and edits them to maximize inclusion.'],
+        ['q' => 'Does the Website Agent work with my current roofing website?', 'a' => 'Yes — the agent works with your existing WordPress site. No redesign required. It makes targeted edits to maximize your current site\'s performance for roofing keywords.'],
+        ['q' => 'How does the Website Agent help after a storm or hail event?', 'a' => 'The agent can quickly update your site to target storm damage repair keywords when weather events hit your area, maximizing your visibility at exactly the right time for high-intent "storm damage roof repair" searches.'],
     ],
-    'cta_h2'       => 'Get your roofing website live in 48 hours',
+    'cta_h2'       => 'Start ranking higher for roofing searches in your service area',
 ];
 get_header();
 get_template_part( 'template-parts/seo-trade-product', null, $seo );

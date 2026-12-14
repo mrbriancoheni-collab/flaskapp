@@ -21,7 +21,7 @@ get_header(); ?>
 <section class="f-hero">
   <div class="container">
     <div class="f-hero__kicker">Platform Features</div>
-    <h1 class="f-hero__h1">Every tool a&nbsp;trade contractor<br>needs to&nbsp;win on&nbsp;Google.</h1>
+    <h1 class="f-hero__h1">Every tool a trade contractor needs to win on&nbsp;Google.</h1>
     <p class="f-hero__sub">AI automation, smart budgeting, and lead tracking —<br>built for the trades, not for agencies.</p>
     <div class="f-hero__btns">
       <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn-orange">Start Free Trial &rarr;</a>

@@ -36,7 +36,7 @@ get_header(); ?>
     <section class="pricing-hero">
         <div class="container pricing-hero__inner">
             <div class="pricing-hero__eyebrow">Simple pricing</div>
-            <h1>Pick your level<br>of support.</h1>
+            <h1>Pick your level of&nbsp;support.</h1>
             <p>Start with AI automation at $7/mo.<br>Add a human expert when you need one.</p>
             <p class="pricing-hero__subtext">No setup fees. No contracts. Cancel anytime.</p>
         </div>

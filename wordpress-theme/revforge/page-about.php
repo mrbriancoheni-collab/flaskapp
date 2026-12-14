@@ -12,7 +12,7 @@ get_header(); ?>
             <div class="about-hero__inner">
                 <div class="about-hero__headline">
                     <span class="page-eyebrow">About Grittie</span>
-                    <h1>Built for the trades.<br>By people who've run the ads.</h1>
+                    <h1>Built for the trades. By people who've run the&nbsp;ads.</h1>
                 </div>
                 <div class="about-hero__aside">
                     <p>Grittie started because great contractors were wasting thousands on Google Ads — not because their work was bad, but because ad management is a full-time job and they already had one.</p>

@@ -11,7 +11,7 @@ get_header(); ?>
     <section class="inner-hero">
         <div class="container">
             <span class="inner-hero__eyebrow">Free Tools</span>
-            <h1>Tools that do the work,<br>not just the math.</h1>
+            <h1>Tools that do the work, not just the&nbsp;math.</h1>
             <p>Free, no-login utilities built specifically for trade contractors running Google Ads. No account required.</p>
         </div>
     </section>

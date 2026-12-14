@@ -10,7 +10,7 @@ get_header(); ?>
     <section class="inner-hero">
         <div class="container">
             <span class="inner-hero__eyebrow">Ad Guides</span>
-            <h1>Everything you need to run<br>Google Ads like a pro.</h1>
+            <h1>Everything you need to run Google Ads like a&nbsp;pro.</h1>
             <p>Practical guides built for trade contractors — not agencies. No fluff, no filler. Just what works.</p>
         </div>
     </section>

@@ -5,6 +5,34 @@ img, video, svg { max-width: 100%; display: block; }
 input, button, textarea, select { font: inherit; }
 p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
 
+/* Skip-to-content — visible only on keyboard focus */
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+.skip-to-content:focus {
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  z-index: 9999;
+  padding: 10px 20px;
+  background: var(--charcoal);
+  color: var(--white);
+  border-radius: 0 0 8px 8px;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
 /* === TOKENS (CSS vars) === */
 :root {
   --charcoal: #1C1C1A;
@@ -47,7 +75,7 @@ body {
   background: var(--concrete);
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3, h4, h5, h6 { line-height: 1.2; font-weight: 700; color: var(--charcoal); font-family: var(--font-display); letter-spacing: -0.02em; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.2; font-weight: 700; color: var(--charcoal); font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
 a { color: var(--orange); }
 
 /* === LAYOUT UTILITIES === */

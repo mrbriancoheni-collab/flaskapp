@@ -3,7 +3,7 @@
 
         <div class="hero-content">
             <div class="hero-eyebrow">AI marketing platform</div>
-            <h1>AI agents that run your marketing.<br>You run your business.</h1>
+            <h1>AI agents that run your marketing. You run your&nbsp;business.</h1>
             <p class="hero-sub">Google Ads, Facebook, and your website — each powered by a dedicated AI agent that works 24/7 to grow your local trade business.</p>
             <div class="hero-actions">
                 <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn btn-primary btn-lg">

@@ -2,7 +2,7 @@
     <div class="container">
         <div class="section-header">
             <h2 class="section-title">Everything your ad campaigns need</h2>
-            <p class="section-sub">From keyword automation to billboard planning — RevForge is the only platform built for the unique needs of trade contractors.</p>
+            <p class="section-sub">From keyword automation to billboard planning — Grittie is the only platform built for the unique needs of trade contractors.</p>
         </div>
 
         <div class="features-grid">
@@ -36,7 +36,7 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
                 </div>
                 <h3 class="feature-card__title">Smart Budget</h3>
-                <p class="feature-card__desc">Stop overspending on underperforming keywords. RevForge reallocates your budget to campaigns that actually generate leads.</p>
+                <p class="feature-card__desc">Stop overspending on underperforming keywords. Grittie reallocates your budget to campaigns that actually generate leads.</p>
             </div>
 
             <div class="feature-card">
@@ -44,7 +44,7 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
                 </div>
                 <h3 class="feature-card__title">Negative Keywords</h3>
-                <p class="feature-card__desc">Block irrelevant traffic automatically. RevForge mines your search terms and adds negatives before they waste another dollar.</p>
+                <p class="feature-card__desc">Block irrelevant traffic automatically. Grittie mines your search terms and adds negatives before they waste another dollar.</p>
             </div>
 
             <div class="feature-card">

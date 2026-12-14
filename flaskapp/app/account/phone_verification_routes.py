@@ -72,7 +72,7 @@ def _generate_and_send_code(phone: str) -> None:
 
     _send_sms(
         phone,
-        f"Your RevForge verification code is: {code}. Valid for {_CODE_TTL_MINUTES} minutes.",
+        f"Your Grittie verification code is: {code}. Valid for {_CODE_TTL_MINUTES} minutes.",
     )
 
 

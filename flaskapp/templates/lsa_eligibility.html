@@ -1,5 +1,5 @@
 {% extends "base_public.html" %}
-{% block title %}Google LSA Eligibility Checker for Trade Contractors | RevForge{% endblock %}
+{% block title %}Google LSA Eligibility Checker for Trade Contractors | Grittie{% endblock %}
 {% block meta_description %}Check if your trade contracting business qualifies for Google Local Services Ads (Google Guaranteed). Instant eligibility results, CPL estimates, and next steps — free, no sign-up.{% endblock %}
 
 {% block head_extra %}
@@ -13,7 +13,7 @@
   "operatingSystem": "Any",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "description": "Free tool to check Google Local Services Ads eligibility for HVAC, plumbing, electrical, roofing, and other trade contractors. Includes cost-per-lead estimates and next steps.",
-  "provider": { "@type": "Organization", "name": "RevForge", "url": "https://getrevforge.io" }
+  "provider": { "@type": "Organization", "name": "Grittie", "url": "https://getrevforge.io" }
 }
 </script>
 <style>
@@ -375,9 +375,9 @@
     <div class="cta-section">
       <div class="inline-flex items-center gap-2 text-sm font-semibold px-3 py-1 rounded-full mb-4"
            style="background: rgba(255,255,255,0.15); color: #fff;">
-        <i class="fa-solid fa-bolt"></i> RevForge AI
+        <i class="fa-solid fa-bolt"></i> Grittie AI
       </div>
-      <h2 class="text-2xl lg:text-3xl font-extrabold mb-3">RevForge manages both LSA and Google Ads — one dashboard, full attribution.</h2>
+      <h2 class="text-2xl lg:text-3xl font-extrabold mb-3">Grittie manages both LSA and Google Ads — one dashboard, full attribution.</h2>
       <p class="text-green-100 mb-6 max-w-xl mx-auto">
         See exactly which calls came from LSA, which from PPC, and which from Google Maps. Optimize spend across all three channels from one place.
       </p>
@@ -586,8 +586,8 @@
 
     panel.scrollIntoView({behavior:'smooth', block:'start'});
 
-    if (window.RevForgeTracker) {
-      RevForgeTracker.logToolUse('lsa-eligibility', {trade: trade, state: state, licensed: licensed, liability: liability}, {status: title}, trade, state);
+    if (window.GrittieTracker) {
+      GrittieTracker.logToolUse('lsa-eligibility', {trade: trade, state: state, licensed: licensed, liability: liability}, {status: title}, trade, state);
       if (!sessionStorage.getItem('rf_cap_lsa')) {
         sessionStorage.setItem('rf_cap_lsa', '1');
         setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('lsa-eligibility', title + ' — ' + trade + ' in ' + state, trade); }, 1800);

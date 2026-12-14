@@ -789,7 +789,7 @@ def _run_monthly_google_ads_performance_emails(app) -> None:
                 to=user_email,
                 subject=f"📊 Google Ads Monthly Performance Report - {analysis.get('grade', 'N/A')} Grade",
                 html_body=email_html,
-                from_name="RevForge Google Ads AI"
+                from_name="Grittie Google Ads AI"
             )
 
             if success:
@@ -1087,15 +1087,15 @@ def _run_weekly_ai_actions_digest(app):
                     if not user or not user.email:
                         continue
 
-                    subject = f"RevForge AI: {row.total} actions this week"
+                    subject = f"Grittie AI: {row.total} actions this week"
                     body = (
                         f"Hi {user.first_name or 'there'},\n\n"
-                        f"Your RevForge AI made {row.total} change(s) to your Google Ads this week:\n"
+                        f"Your Grittie AI made {row.total} change(s) to your Google Ads this week:\n"
                         f"  • {row.executed or 0} executed\n"
                         f"  • {row.pending or 0} pending review\n\n"
                         f"Log in to review, approve, or undo any changes:\n"
                         f"https://getrevforge.io/account/google/ads/ai-actions\n\n"
-                        f"— The RevForge Team"
+                        f"— The Grittie Team"
                     )
                     send_email(to=user.email, subject=subject, body=body)
                     sent += 1
@@ -1198,7 +1198,7 @@ def _run_weekly_sms_digest(app) -> None:
                         pass
 
                     account_name = (account.name or "Your account").split()[0]
-                    lines = [f"RevForge weekly · {account_name}"]
+                    lines = [f"Grittie weekly · {account_name}"]
                     lines.append(f"Leads: {leads_this_week}  |  CPL: {cpl_str}")
                     if top_campaign:
                         lines.append(f"Top: {top_campaign[:40]}")

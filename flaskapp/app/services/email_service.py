@@ -51,7 +51,7 @@ def get_email_config() -> Dict[str, Any]:
     return {
         'provider': current_app.config.get('EMAIL_PROVIDER', os.getenv('EMAIL_PROVIDER', 'brevo')),
         'from_email': from_email,
-        'from_name': current_app.config.get('EMAIL_FROM_NAME', os.getenv('EMAIL_FROM_NAME', 'RevForge')),
+        'from_name': current_app.config.get('EMAIL_FROM_NAME', os.getenv('EMAIL_FROM_NAME', 'Grittie')),
 
         # SMTP settings - prefer MAIL_* env vars (used by test_email.py)
         'smtp_host': (current_app.config.get('MAIL_SERVER') or os.getenv('MAIL_SERVER') or
@@ -432,7 +432,7 @@ def send_team_invite_email(invite, inviter) -> bool:
                     <tr>
                         <td style="padding: 20px 40px; text-align: center; background-color: #f9fafb; border-radius: 0 0 8px 8px;">
                             <p style="margin: 0; font-size: 12px; color: #9ca3af;">
-                                © {{ year }} RevForge. All rights reserved.
+                                © {{ year }} Grittie. All rights reserved.
                             </p>
                         </td>
                     </tr>
@@ -458,7 +458,7 @@ If you don't have an account yet, you'll be able to create one when you click th
 
 If you didn't expect this invitation, you can safely ignore this email.
 
-© 2025 RevForge. All rights reserved.
+© 2025 Grittie. All rights reserved.
     """
 
     return send_email(
@@ -485,7 +485,7 @@ def send_welcome_email(user) -> bool:
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to RevForge</title>
+    <title>Welcome to Grittie</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb;">
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9fafb; padding: 40px 20px;">
@@ -495,7 +495,7 @@ def send_welcome_email(user) -> bool:
                     <!-- Header -->
                     <tr>
                         <td style="padding: 40px 40px 20px; text-align: center; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border-radius: 8px 8px 0 0;">
-                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 600;">Welcome to RevForge!</h1>
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 600;">Welcome to Grittie!</h1>
                         </td>
                     </tr>
 
@@ -540,7 +540,7 @@ def send_welcome_email(user) -> bool:
                     <tr>
                         <td style="padding: 20px 40px; text-align: center; background-color: #f9fafb; border-radius: 0 0 8px 8px;">
                             <p style="margin: 0; font-size: 12px; color: #9ca3af;">
-                                © {{ year }} RevForge. All rights reserved.
+                                © {{ year }} Grittie. All rights reserved.
                             </p>
                         </td>
                     </tr>
@@ -553,7 +553,7 @@ def send_welcome_email(user) -> bool:
     """, user=user, dashboard_url=f"{current_app.config.get('BASE_URL', 'https://getrevforge.io')}/account/dashboard", year=2025)
 
     text_body = f"""
-Welcome to RevForge!
+Welcome to Grittie!
 
 Hi {user.name},
 
@@ -568,12 +568,12 @@ Go to your dashboard: {current_app.config.get('BASE_URL', 'https://getrevforge.i
 
 Need help? Check out our documentation or contact support.
 
-© 2025 RevForge. All rights reserved.
+© 2025 Grittie. All rights reserved.
     """
 
     return send_email(
         to=user.email,
-        subject="Welcome to RevForge - Let's Get Started!",
+        subject="Welcome to Grittie - Let's Get Started!",
         html_body=html_body,
         text_body=text_body
     )
@@ -720,7 +720,7 @@ def send_google_ads_optimizations_email(user, account, optimization_count, total
                                 This analysis was automatically generated for <strong>{{ account.name }}</strong>
                             </p>
                             <p style="margin: 0; font-size: 12px; color: #9ca3af;">
-                                © {{ year }} RevForge. All rights reserved.
+                                © {{ year }} Grittie. All rights reserved.
                             </p>
                         </td>
                     </tr>
@@ -756,7 +756,7 @@ Pro Tip: Start with high-priority items for the biggest impact.
 
 This analysis was automatically generated for {account.name}
 
-© 2025 RevForge. All rights reserved.
+© 2025 Grittie. All rights reserved.
     """
 
     return send_email(
@@ -877,7 +877,7 @@ def send_tracked_email_to_crm_contact(
         # Extract name from email if it's support@, hello@, etc.
         if '@' in from_email:
             local_part = from_email.split('@')[0]
-            sender_name = local_part.capitalize() if local_part != 'noreply' else 'RevForge'
+            sender_name = local_part.capitalize() if local_part != 'noreply' else 'Grittie'
         current_app.logger.info(f"Using custom from address: {sender_email}")
     # Priority 2: Bulk campaign - use David credentials
     elif campaign_name:

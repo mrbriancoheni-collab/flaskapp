@@ -1,5 +1,5 @@
 """
-Autopilot settings — control what RevForge applies automatically.
+Autopilot settings — control what Grittie applies automatically.
 
 Routes:
   GET  /account/autopilot  — show settings

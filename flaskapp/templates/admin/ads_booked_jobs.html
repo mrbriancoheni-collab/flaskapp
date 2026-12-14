@@ -1,0 +1,179 @@
+{% extends "base_admin.html" %}
+{% block title %}Booked Jobs Import{% endblock %}
+
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cp-violet: #5B2BFF; --cp-violet-dark: #3F18C9;
+    --cp-lime: #D4FF3A; --cp-ink: #111111;
+    --cp-paper: #F7F5FF; --cp-white: #FFFFFF;
+    --cp-shadow: 4px 4px 0 #111; --cp-shadow-sm: 3px 3px 0 #111; --cp-shadow-btn: 5px 5px 0 #111;
+  }
+  .cc-wrap { font-family: 'Inter', system-ui, sans-serif; }
+  .cc-headline { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; }
+  .cc-eyebrow { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
+
+  .cc-page-header {
+    background: var(--cp-violet); border-radius: 0 0 16px 16px;
+    padding: 1rem 1.5rem .9rem; margin: -1.5rem -1.5rem 1.5rem;
+    box-shadow: var(--cp-shadow);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .btn-primary { display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--cp-lime); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .78rem;
+    padding: .45rem .9rem; border-radius: 999px; border: 2px solid var(--cp-ink);
+    box-shadow: var(--cp-shadow-btn); transition: transform .08s, box-shadow .08s;
+    white-space: nowrap; min-height: 36px; text-decoration: none; cursor: pointer; }
+  .btn-primary:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #111; }
+  .btn-primary:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #111; }
+
+  .btn-ghost-sm { display: inline-flex; align-items: center; gap: .3rem;
+    background: rgba(255,255,255,.18); color: #fff;
+    font-size: .72rem; font-weight: 600; padding: .35rem .7rem;
+    border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4);
+    text-decoration: none; }
+  .btn-ghost-sm:hover { background: rgba(255,255,255,.28); }
+
+  .btn-ink-sm { display: inline-flex; align-items: center; gap: .25rem;
+    background: var(--cp-white); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .72rem;
+    padding: .28rem .65rem; border-radius: 999px; border: 1.5px solid var(--cp-ink);
+    box-shadow: 2px 2px 0 #111; text-decoration: none; cursor: pointer; }
+  .btn-ink-sm:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 #111; }
+
+  .cc-import-card { background: var(--cp-white); border: 2px solid var(--cp-ink);
+    border-radius: 14px; box-shadow: var(--cp-shadow); padding: 1.25rem;
+    margin-bottom: 1.25rem; }
+  .cc-import-card label { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .65rem; letter-spacing: .07em; text-transform: uppercase; color: #555;
+    display: block; margin-bottom: .2rem; }
+  .cc-import-card select, .cc-import-card input[type=file] {
+    font-size: .82rem; border: 1.5px solid #ccc; border-radius: 7px;
+    padding: .35rem .6rem; color: var(--cp-ink); outline: none; }
+  .cc-import-card select:focus { border-color: var(--cp-violet); }
+
+  .cc-spec { font-family: 'Space Grotesk', monospace; font-size: .72rem;
+    background: var(--cp-paper); border: 1.5px solid #d8d4ff; border-radius: 8px;
+    padding: .6rem .9rem; margin-top: .75rem; color: #555; }
+
+  .cc-filter-bar { display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+  .cc-filter-bar select { font-size: .82rem; border: 1.5px solid #ccc; border-radius: 7px;
+    padding: .35rem .6rem; color: var(--cp-ink); outline: none; }
+
+  .cc-card { background: var(--cp-white); border: 2px solid var(--cp-ink);
+    border-radius: 14px; box-shadow: var(--cp-shadow); overflow: hidden; }
+  .cc-table th { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .6rem; letter-spacing: .07em; text-transform: uppercase;
+    color: #555; padding: .55rem .75rem; background: var(--cp-paper);
+    border-bottom: 2px solid var(--cp-ink); }
+  .cc-table td { font-size: .8rem; color: var(--cp-ink); padding: .5rem .75rem;
+    border-bottom: 1px solid #e8e4ff; vertical-align: middle; }
+  .cc-table tr:last-child td { border-bottom: none; }
+  .cc-table tr:hover td { background: #f5f3ff; }
+
+  .cc-empty { background: var(--cp-paper); border-radius: 14px; border: 2px dashed #c0bfff;
+    padding: 4rem 2rem; text-align: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cc-wrap max-w-4xl mx-auto">
+
+  {# ── Page header ─────────────────────────────────────────────────────── #}
+  <div class="cc-page-header">
+    <div>
+      <div class="cc-eyebrow mb-1" style="color:rgba(255,255,255,.65);">ADS MANAGEMENT</div>
+      <h1 class="cc-headline text-white text-xl leading-tight mb-1">Booked Jobs.</h1>
+      <p class="text-xs text-white/70">Source of truth for cost-per-booked-job targets.</p>
+    </div>
+    <a href="{{ url_for('cc_bp.dashboard') }}" class="btn-ghost-sm">
+      <i class="fa-solid fa-arrow-left"></i>Dashboard
+    </a>
+  </div>
+
+  {# ── Import form ──────────────────────────────────────────────────────── #}
+  <div class="cc-import-card">
+    <h2 class="cc-headline text-base mb-3" style="color:var(--cp-ink);">Import from CSV</h2>
+    <form method="post" action="{{ url_for('cc_bp.booked_jobs_import') }}" enctype="multipart/form-data"
+          class="flex flex-wrap gap-4 items-end">
+      <div>
+        <label>Account</label>
+        <select name="account_id" required>
+          <option value="">Select account…</option>
+          {% for a in accounts %}
+            <option value="{{ a.id }}" {{ 'selected' if account_id == a.id }}>{{ a.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>CSV File</label>
+        <input type="file" name="csv_file" accept=".csv" required>
+      </div>
+      <button type="submit" class="btn-primary">
+        <i class="fa-solid fa-file-import"></i>Import
+      </button>
+    </form>
+    <div class="cc-spec">
+      <strong>Required columns:</strong> job_date (YYYY-MM-DD) &nbsp;·&nbsp;
+      <strong>Optional:</strong> source, gclid, revenue, ad_cost, notes
+    </div>
+  </div>
+
+  {# ── Account filter ───────────────────────────────────────────────────── #}
+  <form method="get" class="cc-filter-bar">
+    <select name="account_id">
+      <option value="">All accounts</option>
+      {% for a in accounts %}
+        <option value="{{ a.id }}" {{ 'selected' if account_id == a.id }}>{{ a.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-ink-sm">Filter</button>
+  </form>
+
+  {# ── Jobs table ───────────────────────────────────────────────────────── #}
+  {% if jobs %}
+    <div class="cc-card overflow-x-auto">
+      <table class="cc-table min-w-full">
+        <thead>
+          <tr>
+            <th class="text-left">Date</th>
+            <th class="text-left">Account</th>
+            <th class="text-left">Source</th>
+            <th class="text-right">Revenue</th>
+            <th class="text-right">Ad Cost</th>
+            <th class="text-left">GCLID</th>
+            <th class="text-left">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for j in jobs %}
+            <tr>
+              <td class="font-mono text-xs">{{ j.job_date }}</td>
+              <td class="text-xs">{{ j.account.name if j.account else '—' }}</td>
+              <td class="text-xs text-gray-500">{{ j.source or '—' }}</td>
+              <td class="text-right font-mono text-xs">${{ (j.revenue_cents / 100)|round(0)|int if j.revenue_cents else '—' }}</td>
+              <td class="text-right font-mono text-xs">${{ (j.ad_cost_cents / 100)|round(0)|int if j.ad_cost_cents else '—' }}</td>
+              <td class="font-mono text-xs text-gray-400">{{ j.gclid[:12] ~ '…' if j.gclid and j.gclid|length > 12 else j.gclid or '—' }}</td>
+              <td class="text-xs text-gray-500" style="max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ j.notes or '' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="cc-empty">
+      <i class="fa-solid fa-file-import text-4xl mb-3 block" style="color:var(--cp-violet);"></i>
+      <p class="cc-headline text-lg" style="color:var(--cp-ink);">
+        {% if account_id %}No booked jobs imported yet.{% else %}Select an account to view jobs.{% endif %}
+      </p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

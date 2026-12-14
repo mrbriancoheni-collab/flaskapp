@@ -1,6 +1,6 @@
 {% extends "base_public.html" %}
 
-{% block title %}{{ post.title }} — RevForge{% endblock %}
+{% block title %}{{ post.title }} — Grittie{% endblock %}
 {% block meta_description %}{{ post.meta_description }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ post.title }}{% endblock %}
@@ -22,16 +22,16 @@
   "wordCount": {{ (post.reading_time * 200) | int }},
   "author": {
     "@type": "Person",
-    "name": "RevForge Editorial Team",
+    "name": "Grittie Editorial Team",
     "url": "https://getrevforge.io/about"
   },
   "publisher": {
     "@type": "Organization",
-    "name": "RevForge",
+    "name": "Grittie",
     "url": "https://getrevforge.io",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://getrevforge.io/static/brand/logos/revforge-wordmark.svg"
+      "url": "https://getrevforge.io/static/brand/logos/grittie-wordmark.svg"
     }
   },
   "mainEntityOfPage": {
@@ -108,9 +108,9 @@
 
   <!-- Author / CTA strip -->
   <div class="mt-16 rounded-2xl bg-gradient-to-br from-primary-600 to-purple-700 p-8 text-white text-center">
-    <p class="text-sm font-semibold uppercase tracking-wide text-primary-200 mb-2">Written by the RevForge team</p>
+    <p class="text-sm font-semibold uppercase tracking-wide text-primary-200 mb-2">Written by the Grittie team</p>
     <h2 class="text-2xl font-extrabold mb-3">Stop doing marketing yourself.</h2>
-    <p class="text-white/80 mb-6 max-w-xl mx-auto">RevForge's AI agents handle your ads, SEO, reviews, and lead follow-up 24/7 — no marketing expertise required.</p>
+    <p class="text-white/80 mb-6 max-w-xl mx-auto">Grittie's AI agents handle your ads, SEO, reviews, and lead follow-up 24/7 — no marketing expertise required.</p>
     {% if has_endpoint('signup') %}
       <a href="{{ url_for(ep('signup')) }}" class="inline-block bg-white text-primary-700 font-bold px-8 py-3 rounded-lg hover:bg-gray-50 transition-colors shadow-lg">
         Start Free Trial →

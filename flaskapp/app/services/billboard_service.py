@@ -38,7 +38,7 @@ Return ONLY valid JSON with this exact structure:
 STRICT RULES:
 - headline: maximum 7 words, bold and punchy, no punctuation except exclamation mark
 - subtext: maximum 10 words, one supporting benefit or trust signal
-- cta: maximum 5 words — phone number format "Call 555-0100" or simple URL "GetRevForge.com"
+- cta: maximum 5 words — phone number format "Call 555-0100" or simple URL "GetGrittie.com"
 - design_tip: one sentence about color, contrast, or layout specific to this copy
 - Use title case for headline
 - Include the city or area in headline or subtext when possible

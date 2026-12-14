@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% block title %}Capacity-Aware Bidding · RevForge{% endblock %}
+{% block title %}Capacity-Aware Bidding · Grittie{% endblock %}
 
 {% block content %}
 {# ── Defaults ──────────────────────────────────────────────────────────────── #}
@@ -46,7 +46,7 @@
         <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wide rounded-full border border-amber-300 bg-amber-50 text-amber-700">Beta</span>
       </div>
       <p class="text-sm text-gray-500 mt-1 max-w-xl">
-        When your team is at capacity, RevForge automatically reduces bids or pauses ads — so you don't pay for leads you can't service.
+        When your team is at capacity, Grittie automatically reduces bids or pauses ads — so you don't pay for leads you can't service.
       </p>
     </div>
   </div>
@@ -153,7 +153,7 @@
       <div class="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3">
         <div>
           <div class="text-sm font-semibold text-gray-800">Automatically reduce bids when at capacity</div>
-          <div class="text-xs text-gray-500 mt-0.5">RevForge adjusts bids without manual intervention</div>
+          <div class="text-xs text-gray-500 mt-0.5">Grittie adjusts bids without manual intervention</div>
         </div>
         <label class="relative inline-flex items-center cursor-pointer ml-4">
           <input type="checkbox" name="pause_when_full" value="1" id="pause_toggle"
@@ -191,7 +191,7 @@
     <div class="grid sm:grid-cols-3 gap-4">
       {% for step, title, desc, icon in [
         ('1', 'Set your capacity',       'Enter how many jobs your team can handle per week.',      'fa-sliders'),
-        ('2', 'RevForge monitors',        'We track bookings from your CRM or manual updates.',      'fa-eye'),
+        ('2', 'Grittie monitors',        'We track bookings from your CRM or manual updates.',      'fa-eye'),
         ('3', 'Bids adjust automatically','When you approach capacity, bids reduce or ads pause.',   'fa-wand-magic-sparkles')
       ] %}
       <div class="flex flex-col items-center text-center gap-3 p-4 bg-gray-50 rounded-xl">

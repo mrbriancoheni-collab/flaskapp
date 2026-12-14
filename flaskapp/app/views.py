@@ -18,7 +18,7 @@ from app.auth.utils import login_required
 # We keep explicit endpoint names so URLs stay 'home', 'chatgpt', etc.
 main_bp = Blueprint("main_bp", __name__, template_folder="../templates")
 
-APP_NAME = "RevForge"
+APP_NAME = "Grittie"
 
 # ---------------------------------------------------------------------
 # Pass through the app-wide helpers so we DON'T shadow them here.
@@ -54,8 +54,8 @@ def home():
         return render_template("home.html")
     except Exception:
         return (
-            "<!doctype html><html><head><title>RevForge</title></head>"
-            "<body><h1>RevForge</h1><p>Server is running.</p>"
+            "<!doctype html><html><head><title>Grittie</title></head>"
+            "<body><h1>Grittie</h1><p>Server is running.</p>"
             "<p><a href='/_deploy_check'>/_deploy_check</a></p></body></html>"
         ), 200
 
@@ -336,9 +336,9 @@ def llms_txt():
         f"- [{p['title']}](https://getrevforge.io/blog/{p['slug']}): {p['excerpt']}"
         for p in POSTS
     )
-    body = f"""# RevForge
+    body = f"""# Grittie
 
-> RevForge is a full-service AI marketing platform built specifically for trade and field service businesses (HVAC, plumbing, electrical, roofing, landscaping, pest control, and more). Autonomous AI agents manage Google Ads, Meta Ads, Local Services Ads, SEO, Google Business Profile, reputation management, and lead follow-up 24/7 — no marketing expertise or dedicated marketing team required. Works for both residential (B2C) and commercial (B2B) trade businesses across the United States.
+> Grittie is a full-service AI marketing platform built specifically for trade and field service businesses (HVAC, plumbing, electrical, roofing, landscaping, pest control, and more). Autonomous AI agents manage Google Ads, Meta Ads, Local Services Ads, SEO, Google Business Profile, reputation management, and lead follow-up 24/7 — no marketing expertise or dedicated marketing team required. Works for both residential (B2C) and commercial (B2B) trade businesses across the United States.
 
 ## Key Facts
 

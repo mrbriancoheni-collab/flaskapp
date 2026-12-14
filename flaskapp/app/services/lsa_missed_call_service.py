@@ -304,7 +304,7 @@ def send_missed_call_notification(
             </div>
 
             <div class="footer">
-                <p>This is an automated alert from RevForge's AI monitoring system.</p>
+                <p>This is an automated alert from Grittie's AI monitoring system.</p>
                 <p style="margin-top: 10px; font-size: 12px;">
                     To stop receiving these alerts, update your notification settings in your dashboard.
                 </p>

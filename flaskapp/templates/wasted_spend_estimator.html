@@ -1,7 +1,7 @@
 {% extends "base_public.html" %}
-{% block title %}Google Ads Wasted Spend Estimator for Trade Contractors — Free Tool | RevForge{% endblock %}
+{% block title %}Google Ads Wasted Spend Estimator for Trade Contractors — Free Tool | Grittie{% endblock %}
 {% block meta_description %}Find out how much of your Google Ads budget is being wasted. Most trade contractor accounts waste 30–45% of their budget. Enter your spend and account details to see your estimated waste — and how to fix it.{% endblock %}
-{% block og_title %}Google Ads Wasted Spend Estimator for Trade Contractors — RevForge{% endblock %}
+{% block og_title %}Google Ads Wasted Spend Estimator for Trade Contractors — Grittie{% endblock %}
 {% block og_description %}Diagnose your Google Ads waste in 60 seconds. See how much you're losing to off-hours clicks, keyword mismatches, and missing conversion tracking.{% endblock %}
 
 {% block head_extra %}
@@ -16,7 +16,7 @@
   "description": "Estimate how much of your Google Ads budget is being wasted due to missing negative keywords, off-hours bidding, and poor conversion tracking. Built for HVAC, plumbing, roofing, and other trade businesses.",
   "url": "https://getrevforge.io/free-tools/wasted-spend-estimator",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "provider": {"@type": "Organization", "name": "RevForge", "url": "https://getrevforge.io"}
+  "provider": {"@type": "Organization", "name": "Grittie", "url": "https://getrevforge.io"}
 }
 </script>
 {% endblock %}
@@ -189,11 +189,11 @@
           <div id="waste-items" class="space-y-3"></div>
         </div>
 
-        <!-- RevForge Fixes -->
+        <!-- Grittie Fixes -->
         <div class="rounded-2xl p-6" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;">
           <h3 class="text-sm font-bold mb-4 flex items-center gap-2" style="color:#14532d;">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
-            What RevForge Fixes Automatically
+            What Grittie Fixes Automatically
           </h3>
           <ul id="fixes-list" class="space-y-2 text-sm" style="color:#166534;"></ul>
         </div>
@@ -214,7 +214,7 @@
           <i class="fa-solid fa-magnifying-glass-chart"></i> Free Ads Audit
         </a>
         <a href="/signup" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-black/20 text-white border border-white/30 hover:bg-black/30 transition">
-          <i class="fa-solid fa-rocket"></i> Start Free with RevForge
+          <i class="fa-solid fa-rocket"></i> Start Free with Grittie
         </a>
       </div>
     </div>
@@ -264,7 +264,7 @@
       <i class="fa-solid fa-circle-info" style="color:#D97706;"></i> How This Estimator Works
     </h3>
     <div class="text-sm text-gray-500 space-y-2 leading-relaxed">
-      <p>Waste rates are estimated from industry benchmarks and RevForge account data. <strong>Base waste rate</strong> is determined by account age: new accounts lack historical data for Google's algorithm to optimize (&asymp;42% waste), while mature, well-optimized accounts still carry &asymp;22% structural waste from auction dynamics.</p>
+      <p>Waste rates are estimated from industry benchmarks and Grittie account data. <strong>Base waste rate</strong> is determined by account age: new accounts lack historical data for Google's algorithm to optimize (&asymp;42% waste), while mature, well-optimized accounts still carry &asymp;22% structural waste from auction dynamics.</p>
       <p>Additional waste factors: <strong>Missing negative keywords</strong> (+8%) — without blocking irrelevant searches, trade accounts attract DIY searches, competitor searches, and wrong-service queries. <strong>24/7 bidding</strong> (+7%) — most trade calls happen 7am–7pm; off-hours clicks rarely convert but still cost. <strong>Missing conversion tracking</strong> (+5%) — Google's algorithm optimizes blind, wasting spend on sessions it can't learn from.</p>
       <p>Waste is capped at 58% (absolute ceiling for any managed account) and floored at 15% (unavoidable market friction). The chart segmentation is a reasonable approximation; exact waste attribution requires real account data from our <a href="/ads-grader" style="color:#D97706;" class="underline">free Ads Grader</a>.</p>
     </div>
@@ -311,10 +311,10 @@
 
   const AGE_BASE = { new: 42, '3to12': 35, '1to3': 28, '3plus': 22 };
   const FIXES = {
-    negKw:  { label: 'Negative keyword list missing', fix: 'RevForge builds and continuously expands your negative keyword list — blocking DIY searchers, wrong-service queries, and competitor brand terms before they cost you a click.' },
-    hours:  { label: 'Running ads 24/7', fix: 'RevForge applies automated ad scheduling based on your business hours and historical conversion data — your budget only runs when people are actually booking.' },
-    conv:   { label: 'No conversion tracking', fix: 'RevForge sets up call tracking, form-submission tracking, and chat lead tracking — giving Google\'s algorithm real conversion signals to optimize bids toward.' },
-    age:    { label: 'Account optimization gaps', fix: 'RevForge audits ad copy, landing page relevance, keyword match types, and bid strategy to close structural waste that accumulates in every account over time.' },
+    negKw:  { label: 'Negative keyword list missing', fix: 'Grittie builds and continuously expands your negative keyword list — blocking DIY searchers, wrong-service queries, and competitor brand terms before they cost you a click.' },
+    hours:  { label: 'Running ads 24/7', fix: 'Grittie applies automated ad scheduling based on your business hours and historical conversion data — your budget only runs when people are actually booking.' },
+    conv:   { label: 'No conversion tracking', fix: 'Grittie sets up call tracking, form-submission tracking, and chat lead tracking — giving Google\'s algorithm real conversion signals to optimize bids toward.' },
+    age:    { label: 'Account optimization gaps', fix: 'Grittie audits ad copy, landing page relevance, keyword match types, and bid strategy to close structural waste that accumulates in every account over time.' },
   };
 
   let chartInstance = null;
@@ -421,8 +421,8 @@
       return '<li class="flex items-start gap-2"><i class="fa-solid fa-check-circle mt-0.5 flex-shrink-0" style="color:#1A5C35;"></i><div><strong class="block text-xs mb-0.5">' + f.label + '</strong>' + f.fix + '</div></li>';
     }).join('');
 
-    if (window.RevForgeTracker) {
-      RevForgeTracker.logToolUse('wasted-spend-estimator', {spend: spend, age: age}, {waste_rate: wasteRate, monthly_waste: Math.round(monthlyWaste)}, '', '');
+    if (window.GrittieTracker) {
+      GrittieTracker.logToolUse('wasted-spend-estimator', {spend: spend, age: age}, {waste_rate: wasteRate, monthly_waste: Math.round(monthlyWaste)}, '', '');
       if (!sessionStorage.getItem('rf_cap_waste')) {
         sessionStorage.setItem('rf_cap_waste', '1');
         setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('wasted-spend-estimator', wasteRate + '% waste rate, $' + Math.round(monthlyWaste) + '/mo wasted', ''); }, 1800);

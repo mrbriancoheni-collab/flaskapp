@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>{% block title %}RevForge — The Revenue Command Center for the Trades{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}RevForge is the revenue command center for trade businesses. AI-powered ads, local SEO, reputation, and lead follow-up — all in one place. HVAC, plumbing, electrical, roofing, and more.{% endblock %}">
+  <title>{% block title %}Grittie — AI Marketing for the Trades{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Grittie is AI marketing for the trades. AI-powered ads, local SEO, reputation, and lead follow-up — all in one place. HVAC, plumbing, electrical, roofing, and more.{% endblock %}">
   <meta name="robots" content="{% block meta_robots %}index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1{% endblock %}">
   <link rel="canonical" href="{% block canonical %}https://getrevforge.io{{ request.path }}{% endblock %}">
 
   <!-- Open Graph -->
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:site_name" content="RevForge">
+  <meta property="og:site_name" content="Grittie">
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
   <meta property="og:image" content="{% block og_image %}https://getrevforge.io/static/img/og-default.png{% endblock %}">
@@ -18,7 +18,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@revforge">
+  <meta name="twitter:site" content="@grittie">
   <meta name="twitter:title" content="{% block twitter_title %}{{ self.title() }}{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}{{ self.meta_description() }}{% endblock %}">
   <meta name="twitter:image" content="{% block twitter_image %}https://getrevforge.io/static/img/og-default.png{% endblock %}">
@@ -32,20 +32,20 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "RevForge",
+    "name": "Grittie",
     "url": "https://getrevforge.io",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://getrevforge.io/static/brand/logos/revforge-wordmark.svg",
+      "url": "https://getrevforge.io/static/brand/logos/grittie-wordmark.svg",
       "width": 200,
       "height": 40
     },
-    "description": "The revenue command center for trade businesses. AI-powered ads, local SEO, reputation management, and lead follow-up for HVAC, plumbing, electrical, roofing, and other trade contractors.",
+    "description": "AI marketing for the trades. AI-powered ads, local SEO, reputation management, and lead follow-up for HVAC, plumbing, electrical, roofing, and other trade contractors.",
     "foundingDate": "2023",
     "sameAs": [
-      "https://twitter.com/revforge",
-      "https://www.facebook.com/revforge",
-      "https://www.linkedin.com/company/revforge"
+      "https://twitter.com/grittie",
+      "https://www.facebook.com/grittie",
+      "https://www.linkedin.com/company/grittie"
     ],
     "contactPoint": {
       "@type": "ContactPoint",
@@ -83,9 +83,9 @@
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "RevForge",
+    "name": "Grittie",
     "url": "https://getrevforge.io",
-    "description": "The revenue command center for the trades",
+    "description": "AI marketing for the trades",
     "potentialAction": {
       "@type": "SearchAction",
       "target": {
@@ -107,10 +107,10 @@
     gtag('config', 'G-HZBKX56R65');
   </script>
 
-  <!-- Modern Fonts: Inter -->
+  <!-- Grittie Fonts: Archivo Black (headings) + Inter (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
   <!-- AOS Animation Library -->
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
@@ -125,39 +125,42 @@
       theme: {
         fontFamily: {
           sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          display: ['Archivo Black', 'sans-serif'],
         },
         extend: {
           colors: {
             primary: {
-              50: '#f5f3ff',
-              100: '#ede9fe',
-              200: '#ddd6fe',
-              300: '#c4b5fd',
-              400: '#a78bfa',
-              500: '#8b5cf6',
-              600: '#7c3aed',
-              700: '#6d28d9',
-              800: '#5b21b6',
-              900: '#4c1d95',
-              950: '#2e1065',
+              50: '#fff4f0',
+              100: '#ffe9e0',
+              200: '#ffd4c0',
+              300: '#ffb090',
+              400: '#ff8050',
+              500: '#FF5A1F',
+              600: '#FF5A1F',
+              700: '#1C1C1A',
+              800: '#141412',
+              900: '#0a0a09',
+              950: '#050504',
             },
             dark: {
-              900: '#0a0118',
-              800: '#120426',
-              700: '#1a0a30',
+              900: '#1C1C1A',
+              800: '#2a2a27',
+              700: '#3a3a36',
             }
           },
           boxShadow: {
             'soft': '0 4px 24px -2px rgba(0, 0, 0, 0.08)',
-            'glow': '0 0 40px rgba(124, 58, 237, 0.15)',
-            'glow-lg': '0 0 60px rgba(124, 58, 237, 0.25)',
+            'glow': '0 0 40px rgba(255, 90, 31, 0.15)',
+            'glow-lg': '0 0 60px rgba(255, 90, 31, 0.25)',
             'card': '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08)',
             'card-hover': '0 4px 12px rgba(0,0,0,0.05), 0 20px 40px rgba(0,0,0,0.12)',
+            'hard': '5px 5px 0 #5B2BFF',
+            'hard-md': '7px 7px 0 #5B2BFF',
           },
           backgroundImage: {
             'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-            'hero-gradient': 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 50%, #ede9fe 100%)',
-            'dark-gradient': 'linear-gradient(180deg, #0a0118 0%, #1a0a30 100%)',
+            'hero-gradient': 'linear-gradient(135deg, #EFECE6 0%, #ffffff 50%, #f5f2ec 100%)',
+            'dark-gradient': 'linear-gradient(180deg, #1C1C1A 0%, #2a2a27 100%)',
           },
           animation: {
             'float': 'float 6s ease-in-out infinite',
@@ -212,27 +215,37 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
-      color: white;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+      background: #FF5A1F;
+      color: #1C1C1A;
+      border: 2px solid #1C1C1A;
+      border-radius: 999px;
+      box-shadow: 5px 5px 0 #5B2BFF;
+      transition: transform .1s, box-shadow .1s;
+      font-family: 'Archivo Black', sans-serif;
+      letter-spacing: -0.01em;
     }
 
     .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+      transform: translate(-2px,-2px);
+      box-shadow: 7px 7px 0 #5B2BFF;
+    }
+
+    .btn-primary:active {
+      transform: translate(2px,2px);
+      box-shadow: 2px 2px 0 #5B2BFF;
     }
 
     .btn-secondary {
       background: white;
-      color: #1f2937;
-      border: 1px solid #e5e7eb;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      color: #1C1C1A;
+      border: 2px solid #1C1C1A;
+      box-shadow: none;
     }
 
     .btn-secondary:hover {
-      background: #f9fafb;
-      border-color: #d1d5db;
-      transform: translateY(-1px);
+      background: #EFECE6;
+      border-color: #1C1C1A;
+      transform: translate(-1px,-1px);
     }
 
     .btn-ghost {
@@ -249,13 +262,13 @@
 
     .btn-outline {
       background: transparent;
-      color: #6d28d9;
-      border: 2px solid #c4b5fd;
+      color: #FF5A1F;
+      border: 2px solid #FF5A1F;
     }
 
     .btn-outline:hover {
-      background: #f5f3ff;
-      border-color: #a78bfa;
+      background: #fff4f0;
+      border-color: #e04000;
     }
 
     .btn-lg { padding: 1rem 2rem; font-size: 1rem; }
@@ -270,9 +283,9 @@
       border-radius: 100px;
       font-size: 0.8125rem;
       font-weight: 600;
-      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
-      color: #6d28d9;
-      border: 1px solid #ddd6fe;
+      background: #EFECE6;
+      color: #1C1C1A;
+      border: 1px solid #5A5852;
     }
 
     .chip {
@@ -283,8 +296,8 @@
       border-radius: 100px;
       font-size: 0.75rem;
       font-weight: 600;
-      background: #f5f3ff;
-      color: #6d28d9;
+      background: #EFECE6;
+      color: #1C1C1A;
     }
 
     /* Section spacing */
@@ -319,12 +332,11 @@
       -webkit-backdrop-filter: blur(20px);
     }
 
-    /* Gradient text */
+    /* Gradient text — solid orange per Grittie brand (no gradients) */
     .gradient-text {
-      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: #FF5A1F;
+      -webkit-text-fill-color: initial;
+      background: none;
     }
 
     /* Nav dropdown */
@@ -354,14 +366,14 @@
     /* Hero patterns */
     .hero-pattern {
       background-image:
-        radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 40%),
-        radial-gradient(circle at 40% 80%, rgba(109, 40, 217, 0.05) 0%, transparent 40%);
+        radial-gradient(circle at 20% 50%, rgba(255, 90, 31, 0.07) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 90, 31, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(28, 28, 26, 0.04) 0%, transparent 40%);
     }
 
     /* Footer gradient */
     .footer-gradient {
-      background: linear-gradient(180deg, #0a0118 0%, #120426 50%, #1a0a30 100%);
+      background: linear-gradient(180deg, #1C1C1A 0%, #2a2a27 100%);
     }
 
     .footer-glow {
@@ -388,15 +400,14 @@
       font-size: 3rem;
       font-weight: 800;
       line-height: 1;
-      background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #FF5A1F;
+      font-family: 'Archivo Black', sans-serif;
     }
 
     /* Testimonial card */
     .testimonial-card {
-      background: linear-gradient(135deg, #ffffff 0%, #faf5ff 100%);
-      border: 1px solid #ede9fe;
+      background: #EFECE6;
+      border: 1px solid #5A5852;
     }
 
     /* Logo marquee */
@@ -444,10 +455,10 @@
   <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-gray-100/50">
     <nav class="container-lg flex items-center justify-between h-16 lg:h-20">
       <!-- Logo -->
-      <a href="{{ url_for(ep('home')) }}" class="flex items-center gap-2 font-bold text-xl" aria-label="RevForge home">
+      <a href="{{ url_for(ep('home')) }}" class="flex items-center gap-2 font-bold text-xl" aria-label="Grittie home">
         <img
-          src="{{ url_for('static', filename='brand/logos/revforge-wordmark.svg') }}"
-          alt="RevForge"
+          src="{{ url_for('static', filename='brand/logos/grittie-wordmark.svg') }}"
+          alt="Grittie"
           class="h-7 lg:h-8">
       </a>
 
@@ -578,7 +589,7 @@
         </div>
 
         <!-- Free Tools Link -->
-        <a href="/free-tools" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800 rounded-lg hover:bg-emerald-50 transition">
+        <a href="/free-tools" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary-700 hover:text-primary-800 rounded-lg hover:bg-primary-50 transition">
           <i class="fa-solid fa-screwdriver-wrench"></i>
           Free Tools
         </a>
@@ -695,7 +706,7 @@
       </details>
 
       <!-- Free Tools -->
-      <a href="/free-tools" class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">
+      <a href="/free-tools" class="flex items-center gap-2 p-3 rounded-xl bg-primary-50 text-primary-700 font-semibold">
         <i class="fa-solid fa-screwdriver-wrench"></i>
         Free Tools
       </a>
@@ -757,8 +768,8 @@
         <div>
           <a href="{{ url_for(ep('home')) }}" class="inline-block">
             <img
-              src="{{ url_for('static', filename='brand/logos/RevForge-White-logo.svg') }}"
-              alt="RevForge"
+              src="{{ url_for('static', filename='brand/logos/grittie-wordmark-reversed.svg') }}"
+              alt="Grittie"
               class="h-8">
           </a>
           <p class="mt-6 text-lg text-white/70 max-w-md leading-relaxed">
@@ -804,7 +815,7 @@
               <li><a href="/industries/electricians" class="hover:text-white transition">Electricians</a></li>
               <li><a href="/industries/roofing" class="hover:text-white transition">Roofing</a></li>
               <li><a href="/free-tools" class="hover:text-white transition">Free Tools</a></li>
-              <li><a href="/vs-agency" class="hover:text-white transition">RevForge vs Agency</a></li>
+              <li><a href="/vs-agency" class="hover:text-white transition">Grittie vs Agency</a></li>
             </ul>
           </div>
 
@@ -830,7 +841,7 @@
 
       <!-- Bottom section -->
       <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-sm text-white/50">&copy; {{ current_year }} RevForge. All rights reserved.</p>
+        <p class="text-sm text-white/50">&copy; {{ current_year }} Grittie. All rights reserved.</p>
 
         <!-- Social links -->
         <div class="flex items-center gap-4">
@@ -850,19 +861,13 @@
 
   <!-- Inline SVG fallbacks -->
   <script type="text/template" id="fs-logo-fallback">
-    <span class="flex items-center gap-2 font-bold text-xl text-primary-700">
-      <svg class="h-8 w-8" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 28c7-5.4 10.5-9.4 10.5-14.1C26.5 9 24 6.5 20.9 6.5c-2.1 0-3.8 1.1-4.9 2.8-1.1-1.7-2.8-2.8-4.9-2.8C8 6.5 5.5 9 5.5 13.9 5.5 18.6 9 22.6 16 28Z" fill="currentColor"/>
-      </svg>
-      RevForge
+    <span class="flex items-center gap-2 font-bold text-xl" style="font-family:'Archivo Black',sans-serif;color:#1C1C1A;">
+      Grittie
     </span>
   </script>
   <script type="text/template" id="fs-logo-fallback-white">
-    <span class="flex items-center gap-2 font-bold text-xl text-white">
-      <svg class="h-8 w-8" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 28c7-5.4 10.5-9.4 10.5-14.1C26.5 9 24 6.5 20.9 6.5c-2.1 0-3.8 1.1-4.9 2.8-1.1-1.7-2.8-2.8-4.9-2.8C8 6.5 5.5 9 5.5 13.9 5.5 18.6 9 22.6 16 28Z" fill="currentColor"/>
-      </svg>
-      RevForge
+    <span class="flex items-center gap-2 font-bold text-xl text-white" style="font-family:'Archivo Black',sans-serif;">
+      Grittie
     </span>
   </script>
 

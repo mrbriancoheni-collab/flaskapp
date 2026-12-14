@@ -91,9 +91,9 @@ class Config:
     EMAIL_PROVIDER = os.environ.get("EMAIL_PROVIDER", "brevo")  # Use Brevo as default provider
     BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
     BREVO_FROM_EMAIL = os.environ.get("BREVO_FROM_EMAIL", "noreply@getrevforge.io")
-    BREVO_FROM_NAME = os.environ.get("BREVO_FROM_NAME", "RevForge")
+    BREVO_FROM_NAME = os.environ.get("BREVO_FROM_NAME", "Grittie")
     # Physical mailing address shown in CAN-SPAM footer — required by law and Brevo
-    BREVO_COMPANY_ADDRESS = os.environ.get("BREVO_COMPANY_ADDRESS", "RevForge Inc., 1234 Main St, Suite 100, Austin, TX 78701")
+    BREVO_COMPANY_ADDRESS = os.environ.get("BREVO_COMPANY_ADDRESS", "Grittie Inc., 1234 Main St, Suite 100, Austin, TX 78701")
 
     # Lead automation enabled by default
     LEAD_AUTOMATION_ENABLED = os.environ.get("LEAD_AUTOMATION_ENABLED", "True").lower() == "true"

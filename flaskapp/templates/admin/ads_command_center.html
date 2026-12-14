@@ -1,0 +1,387 @@
+{% extends "base_admin.html" %}
+{% block title %}Ads Command Center – Chat Pop{% endblock %}
+
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cp-violet: #5B2BFF;
+    --cp-violet-dark: #3F18C9;
+    --cp-lime: #D4FF3A;
+    --cp-ink: #111111;
+    --cp-paper: #F7F5FF;
+    --cp-white: #FFFFFF;
+    --cp-shadow: 4px 4px 0 #111111;
+    --cp-shadow-sm: 3px 3px 0 #111111;
+    --cp-shadow-btn: 5px 5px 0 #111111;
+  }
+  .cc-wrap { font-family: 'Inter', system-ui, sans-serif; }
+  .cc-headline { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; }
+  .cc-eyebrow { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500;
+    font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.65); }
+
+  /* Page header */
+  .cc-page-header {
+    background: var(--cp-violet);
+    border-radius: 0 0 16px 16px;
+    padding: 1.25rem 1.5rem 1rem;
+    margin: -1.5rem -1.5rem 1.5rem;
+    box-shadow: var(--cp-shadow);
+  }
+
+  /* Vitals strip */
+  .cc-vitals-strip {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--cp-violet-dark);
+    margin: 0 -1.5rem 1.5rem;
+    padding: .625rem 1.5rem;
+    box-shadow: 0 4px 0 #111;
+  }
+  .cc-vital-tile {
+    background: var(--cp-white);
+    border-radius: 10px;
+    border: 2px solid var(--cp-ink);
+    box-shadow: var(--cp-shadow-sm);
+    padding: .4rem .6rem;
+    cursor: pointer;
+    transition: transform .08s, box-shadow .08s;
+    text-decoration: none;
+    display: flex; flex-direction: column;
+  }
+  .cc-vital-tile:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #111; }
+  .cc-vital-tile.active { background: var(--cp-lime); border-color: var(--cp-ink); }
+  .cc-vital-tile.sev-red { background: #fff0f0; }
+  .cc-vital-tile.sev-amber { background: #fffbeb; }
+  .cc-vital-tile-label { font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; color: #555; }
+  .cc-vital-tile-value { font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: .9rem; color: var(--cp-ink); line-height: 1.1; }
+  .cc-vital-tile.active .cc-vital-tile-label,
+  .cc-vital-tile.active .cc-vital-tile-value { color: var(--cp-ink); }
+
+  /* Primary (lime) button */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--cp-lime); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .8rem;
+    padding: .55rem 1.1rem; border-radius: 999px;
+    border: 2px solid var(--cp-ink);
+    box-shadow: var(--cp-shadow-btn);
+    transition: transform .08s, box-shadow .08s;
+    white-space: nowrap; min-height: 44px;
+    text-decoration: none;
+  }
+  .btn-primary:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 #111; }
+  .btn-primary:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #111; }
+
+  /* Ghost (secondary) button */
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: .35rem;
+    background: rgba(255,255,255,.18); color: #fff;
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .75rem;
+    padding: .4rem .85rem; border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,.45);
+    min-height: 36px;
+    text-decoration: none;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.28); }
+
+  /* Ink (outline) small button */
+  .btn-ink-sm {
+    display: inline-flex; align-items: center; gap: .25rem;
+    background: var(--cp-white); color: var(--cp-ink);
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .72rem;
+    padding: .3rem .7rem; border-radius: 999px;
+    border: 1.5px solid var(--cp-ink);
+    box-shadow: 2px 2px 0 #111;
+    text-decoration: none;
+  }
+  .btn-ink-sm:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 #111; }
+
+  /* Account grid card */
+  .cc-card {
+    background: var(--cp-white);
+    border-radius: 14px;
+    border: 2px solid var(--cp-ink);
+    box-shadow: var(--cp-shadow);
+    overflow: hidden;
+  }
+  .cc-table thead th {
+    background: var(--cp-paper);
+    font-family: 'Space Grotesk', sans-serif; font-weight: 500;
+    font-size: .65rem; letter-spacing: .07em; text-transform: uppercase;
+    color: #555; padding: .6rem .75rem; border-bottom: 2px solid var(--cp-ink);
+  }
+  .cc-table tbody tr { transition: background .1s; }
+  .cc-table tbody tr:hover { background: #f0edff; }
+  .cc-table tbody td { padding: .6rem .75rem; border-bottom: 1px solid #e5e0ff;
+    font-size: .82rem; color: var(--cp-ink); vertical-align: middle; }
+  .cc-table tbody tr:last-child td { border-bottom: none; }
+  .cc-table tbody tr.row-red { background: #fff2f2; }
+  .cc-table tbody tr.row-amber { background: #fffbeb; }
+
+  /* Flag pills */
+  .pill-red { background: #ffe4e4; color: #991b1b; border: 1px solid #fca5a5;
+    font-size: .65rem; padding: .15rem .45rem; border-radius: 999px; font-weight: 600; }
+  .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    font-size: .65rem; padding: .15rem .45rem; border-radius: 999px; font-weight: 600; }
+
+  /* Status dot */
+  .dot-red { background: #ef4444; }
+  .dot-amber { background: #f59e0b; }
+  .dot-green { background: #22c55e; }
+
+  /* Quick links */
+  .cc-quick-links a { color: var(--cp-violet); font-size: .8rem; text-decoration: none; font-weight: 600; }
+  .cc-quick-links a:hover { text-decoration: underline; }
+  .cc-quick-links .sep { color: #ccc; }
+
+  /* Pending badges in header */
+  .badge-pending {
+    background: rgba(255,255,255,.18); color: #fff;
+    font-size: .72rem; font-weight: 600; padding: .3rem .75rem;
+    border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4);
+    text-decoration: none;
+  }
+  .badge-pending:hover { background: rgba(255,255,255,.28); }
+
+  /* Empty state */
+  .cc-empty {
+    background: var(--cp-paper);
+    border-radius: 14px; border: 2px dashed #c0bfff;
+    padding: 4rem 2rem; text-align: center;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cc-wrap max-w-screen-2xl mx-auto">
+
+  {# ── Page header (violet) ──────────────────────────────────────────────── #}
+  <div class="cc-page-header">
+    <div class="flex items-start justify-between gap-4 flex-wrap">
+      <div>
+        <div class="cc-eyebrow mb-1">ADS MANAGEMENT</div>
+        <h1 class="cc-headline text-white text-2xl leading-tight mb-1">Ads Command Center.</h1>
+        <p class="text-sm text-white/70">
+          {{ total_accounts }} active accounts · synced
+          <span class="font-semibold text-white">{{ last_refresh.strftime('%I:%M %p UTC') }}</span>
+          <a href="{{ url_for('cc_bp.dashboard', refresh=1) }}" class="ml-2 text-white/80 hover:text-white underline underline-offset-2 text-xs">↺ refresh flags</a>
+        </p>
+      </div>
+      <div class="flex gap-2 flex-wrap items-center">
+        {% if pending_count %}
+          <a href="{{ url_for('cc_bp.approvals') }}" class="badge-pending">
+            <i class="fa-solid fa-clock mr-1"></i>{{ pending_count }} pending
+          </a>
+        {% endif %}
+        {% if pending_terms %}
+          <a href="{{ url_for('cc_bp.search_terms') }}" class="badge-pending">
+            <i class="fa-solid fa-magnifying-glass mr-1"></i>{{ pending_terms }} to triage
+          </a>
+        {% endif %}
+        <a href="{{ url_for('cc_bp.account_new') }}" class="btn-primary">
+          <i class="fa-solid fa-plus"></i> Add Account
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {# ── Vitals strip (sticky, dark violet) ──────────────────────────────── #}
+  <div class="cc-vitals-strip">
+    <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+
+      {% macro vital_tile(key, label, value_str, pct, flag_count, severity) %}
+        {% set is_active = filter_vital == key %}
+        {% set sev_cls = 'sev-red' if severity == 'red' else ('sev-amber' if severity == 'amber' else '') %}
+        <a href="{{ url_for('cc_bp.dashboard', flag=key) if not is_active else url_for('cc_bp.dashboard') }}"
+           class="cc-vital-tile {{ sev_cls }} {{ 'active' if is_active }}" style="position:relative;">
+          <span class="cc-vital-tile-label">{{ label }}</span>
+          <span class="cc-vital-tile-value">{{ value_str }}</span>
+          {% if pct is not none %}
+            {% set arrow = '↑' if pct > 0 else '↓' %}
+            {% set pct_color = '#16a34a' if (key in ('lead_volume','conv_rate') and pct > 0) or (key in ('cpc','cpql','cpbj') and pct < 0) else '#dc2626' %}
+            <span style="font-size:.65rem;color:{{ pct_color }};font-weight:600;">{{ arrow }} {{ (pct * 100)|abs|round(0)|int }}%</span>
+          {% endif %}
+          {# Severity dot #}
+          {% set dot_color = '#ef4444' if severity == 'red' else ('#f59e0b' if severity == 'amber' else '#22c55e') %}
+          <span style="position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:{{ dot_color }};border:1.5px solid #111;display:inline-block;"></span>
+          {% if flag_count > 0 %}
+            <span style="position:absolute;top:3px;right:16px;font-size:.6rem;font-weight:700;color:var(--cp-ink);">{{ flag_count }}</span>
+          {% endif %}
+        </a>
+      {% endmacro %}
+
+      {% set v = vitals %}
+
+      {% set lv = v.get('lead_volume', {}) %}
+      {{ vital_tile('lead_volume', 'Lead Volume', lv.get('value', 0)|string,
+          lv.get('pct_change'), lv.get('flag_count', 0), 'amber' if lv.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set cp = v.get('cpc', {}) %}
+      {{ vital_tile('cpc', 'Avg CPC', '$' ~ (cp.get('value_cents', 0) / 100)|round(2)|string,
+          none, cp.get('flag_count', 0), 'amber' if cp.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set cq = v.get('cpql', {}) %}
+      {{ vital_tile('cpql', 'Cost/Lead', '$' ~ (cq.get('value_cents', 0) / 100)|round(0)|int|string,
+          none, cq.get('flag_count', 0), 'amber' if cq.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set cr = v.get('conv_rate', {}) %}
+      {% set cr_val = ((cr.get('value') or 0) * 100)|round(1)|string ~ '%' %}
+      {{ vital_tile('conv_rate', 'Conv Rate', cr_val,
+          none, cr.get('flag_count', 0), 'amber' if cr.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set cbj = v.get('cpbj', {}) %}
+      {{ vital_tile('cpbj', 'Cost/Booked', '$' ~ (cbj.get('value_cents', 0) / 100)|round(0)|int|string,
+          none, cbj.get('flag_count', 0), 'red' if cbj.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set sp = v.get('spend_pace', {}) %}
+      {{ vital_tile('spend_pace', 'Spend Pace', '$' ~ (sp.get('value_cents', 0) / 100)|round(0)|int|string,
+          none, sp.get('flag_count', 0), 'amber' if sp.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set th = v.get('tracking_health', {}) %}
+      {% set th_val = (th.get('broken_count', 0)|string ~ ' broken') if th.get('broken_count', 0) > 0 else 'Healthy' %}
+      {{ vital_tile('tracking_health', 'Tracking', th_val,
+          none, th.get('flag_count', 0), 'red' if th.get('flag_count', 0) > 0 else 'green') }}
+
+      {% set is_ = v.get('intent_share', {}) %}
+      {% set is_val = ((is_.get('value') or 0) * 100)|round(0)|int|string ~ '%' %}
+      {{ vital_tile('intent_share', 'Intent Share', is_val,
+          none, is_.get('flag_count', 0), 'amber' if is_.get('flag_count', 0) > 0 else 'green') }}
+
+      {{ vital_tile('impression_share', 'Imp Share', '—', none, 0, 'green') }}
+
+      {% set mc = v.get('missed_call_rate', {}) %}
+      {{ vital_tile('missed_call_rate', 'Missed Calls', '—',
+          none, mc.get('flag_count', 0), 'red' if mc.get('flag_count', 0) > 0 else 'green') }}
+
+    </div>
+    {% if filter_vital %}
+      <div class="mt-2 text-xs text-white/80 font-semibold">
+        Filtering by <strong class="text-white">{{ filter_vital|replace('_', ' ')|title }}</strong> —
+        <a href="{{ url_for('cc_bp.dashboard') }}" class="text-lime-300 underline">clear filter</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {# ── Account grid ─────────────────────────────────────────────────────── #}
+  {% if rows %}
+    <div class="cc-card">
+      <table class="cc-table min-w-full">
+        <thead>
+          <tr>
+            <th class="w-6 text-center"></th>
+            <th class="text-left">Account</th>
+            <th class="text-right">Leads</th>
+            <th class="text-right">CPC</th>
+            <th class="text-right">Cost/Booked</th>
+            <th class="text-right">Spend</th>
+            <th class="text-left">Flags / Hint</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% set a = row.account %}
+            {% set s = row.snapshot %}
+            {% set row_cls = 'row-red' if row.has_red else ('row-amber' if row.has_amber else '') %}
+            <tr class="{{ row_cls }}">
+
+              <td class="text-center px-3">
+                <span class="inline-block w-2.5 h-2.5 rounded-full border border-black/20
+                  {{ 'dot-red' if row.has_red else ('dot-amber' if row.has_amber else 'dot-green') }}"
+                  title="{{ 'Red flag' if row.has_red else ('Amber flag' if row.has_amber else 'All clear') }}"></span>
+              </td>
+
+              <td>
+                <a href="{{ url_for('cc_bp.account_detail', account_id=a.id) }}"
+                   class="font-semibold text-[var(--cp-violet)] hover:underline">{{ a.name }}</a>
+                <div class="text-xs text-gray-400 font-mono">{{ a.google_customer_id }}</div>
+              </td>
+
+              <td class="text-right font-mono text-sm">
+                {{ s.leads_qualified if s and s.leads_qualified else '—' }}
+              </td>
+
+              <td class="text-right font-mono text-sm">
+                {% if s and s.cpc_cents %}${{ (s.cpc_cents / 100)|round(2) }}{% else %}—{% endif %}
+              </td>
+
+              <td class="text-right font-mono text-sm">
+                {% if s and s.cpbj_cents %}
+                  {% set over = a.allowable_cpbj_cents and s.cpbj_cents > a.allowable_cpbj_cents %}
+                  <span class="{{ 'font-bold text-red-600' if over }}">
+                    ${{ (s.cpbj_cents / 100)|round(0)|int }}
+                  </span>
+                  {% if a.allowable_cpbj_cents %}
+                    <span class="text-gray-400 text-xs">/{{ (a.allowable_cpbj_cents / 100)|round(0)|int }}</span>
+                  {% endif %}
+                {% else %}—{% endif %}
+              </td>
+
+              <td class="text-right font-mono text-sm">
+                {% if s and s.spend_cents %}${{ (s.spend_cents / 100)|round(0)|int }}{% else %}—{% endif %}
+              </td>
+
+              <td class="max-w-xs">
+                <div class="flex flex-wrap gap-1">
+                  {% for f in row.flags %}
+                    <span class="{{ 'pill-red' if f.severity == 'red' else 'pill-amber' }}">
+                      {{ f.vital_key|replace('_', ' ') }}
+                    </span>
+                  {% endfor %}
+                </div>
+                {% if row.flag_hints %}
+                  <div class="text-xs text-gray-500 mt-1">{{ row.flag_hints[0]|truncate(90) }}</div>
+                {% endif %}
+              </td>
+
+              <td class="text-center whitespace-nowrap">
+                <a href="{{ url_for('cc_bp.account_detail', account_id=a.id) }}" class="btn-ink-sm">
+                  View
+                </a>
+                <a href="{{ url_for('cc_bp.search_terms', account_id=a.id) }}" class="btn-ink-sm ml-1">
+                  Terms
+                </a>
+              </td>
+
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% else %}
+    <div class="cc-empty">
+      <i class="fa-solid fa-chart-line text-4xl mb-3 block" style="color:var(--cp-violet);"></i>
+      <p class="cc-headline text-xl mb-1" style="color:var(--cp-ink);">No accounts yet.</p>
+      <p class="text-sm text-gray-500 mb-5">Add your first managed account to get started.</p>
+      <a href="{{ url_for('cc_bp.account_new') }}" class="btn-primary" style="margin:0 auto;width:fit-content;">
+        <i class="fa-solid fa-plus"></i> Add Account
+      </a>
+    </div>
+  {% endif %}
+
+  {# ── Quick links ──────────────────────────────────────────────────────── #}
+  <div class="cc-quick-links mt-5 flex flex-wrap gap-3">
+    <a href="{{ url_for('cc_bp.search_terms') }}">
+      <i class="fa-solid fa-magnifying-glass mr-1"></i>Search Term Triage
+    </a>
+    <span class="sep">|</span>
+    <a href="{{ url_for('cc_bp.approvals') }}">
+      <i class="fa-solid fa-check-double mr-1"></i>Approval Queue
+    </a>
+    <span class="sep">|</span>
+    <a href="{{ url_for('cc_bp.booked_jobs') }}">
+      <i class="fa-solid fa-file-import mr-1"></i>Import Booked Jobs
+    </a>
+    <span class="sep">|</span>
+    <a href="{{ url_for('admin_bp.google_ads_settings') }}">
+      <i class="fa-solid fa-cog mr-1"></i>AI Settings
+    </a>
+  </div>
+
+</div>
+{% endblock %}

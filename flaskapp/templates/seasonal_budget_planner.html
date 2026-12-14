@@ -1,7 +1,7 @@
 {% extends "base_public.html" %}
-{% block title %}Google Ads Seasonal Budget Planner for Trade Contractors — Free Tool | RevForge{% endblock %}
+{% block title %}Google Ads Seasonal Budget Planner for Trade Contractors — Free Tool | Grittie{% endblock %}
 {% block meta_description %}Plan your 12-month Google Ads budget for HVAC, plumbing, roofing, landscaping, and other trade businesses. Get a month-by-month allocation chart based on your trade's seasonal demand patterns — with CSV download.{% endblock %}
-{% block og_title %}Google Ads Seasonal Budget Planner for Trade Contractors — RevForge{% endblock %}
+{% block og_title %}Google Ads Seasonal Budget Planner for Trade Contractors — Grittie{% endblock %}
 {% block og_description %}Stop spending the same amount every month. Get a data-driven 12-month ad budget calendar based on your trade type and climate — free, no login required.{% endblock %}
 
 {% block head_extra %}
@@ -16,7 +16,7 @@
   "description": "Plan your 12-month Google Ads budget around seasonal demand for HVAC, plumbing, roofing, landscaping, and other trades. Outputs a month-by-month budget allocation with a downloadable CSV.",
   "url": "https://getrevforge.io/free-tools/seasonal-budget-planner",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "provider": {"@type": "Organization", "name": "RevForge", "url": "https://getrevforge.io"}
+  "provider": {"@type": "Organization", "name": "Grittie", "url": "https://getrevforge.io"}
 }
 </script>
 {% endblock %}
@@ -163,11 +163,11 @@
   <div class="container-lg">
     <div class="rounded-2xl p-8 sm:p-10 text-white" style="background:linear-gradient(135deg,#1A5C35,#166534);">
       <div class="max-w-xl">
-        <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">RevForge adjusts your budget automatically</h2>
-        <p class="text-green-100 mb-6">You shouldn't have to manually change your ad budget every month. RevForge's AI uses your trade's seasonal demand calendar — plus your real booking data — to adjust spend automatically, so you're always in market at the right intensity.</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Grittie adjusts your budget automatically</h2>
+        <p class="text-green-100 mb-6">You shouldn't have to manually change your ad budget every month. Grittie's AI uses your trade's seasonal demand calendar — plus your real booking data — to adjust spend automatically, so you're always in market at the right intensity.</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <a href="/pricing" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition" style="background:#D97706;color:white;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#D97706'">
-            <i class="fa-solid fa-rocket"></i> See RevForge Plans
+            <i class="fa-solid fa-rocket"></i> See Grittie Plans
           </a>
           <a href="/signup" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-white/10 text-white border border-white/30 hover:bg-white/20 transition">
             <i class="fa-solid fa-play"></i> Start Free
@@ -221,7 +221,7 @@
       <i class="fa-solid fa-circle-info" style="color:#1A5C35;"></i> How This Planner Works
     </h3>
     <div class="text-sm text-gray-500 space-y-2 leading-relaxed">
-      <p>Monthly multipliers represent relative demand for each trade by climate region, based on Google Trends seasonal patterns and aggregate RevForge account data. A multiplier of 1.5 means demand is 50% higher than the annual average that month; 0.7 means 30% below average.</p>
+      <p>Monthly multipliers represent relative demand for each trade by climate region, based on Google Trends seasonal patterns and aggregate Grittie account data. A multiplier of 1.5 means demand is 50% higher than the annual average that month; 0.7 means 30% below average.</p>
       <p>Budget allocation: each month's share = its multiplier ÷ sum of all 12 multipliers × annual budget. This ensures exact totals. For trades without specific multiplier data (Pest Control, Garage Door, Pool Service, Solar, Other), plumbing multipliers are used as a conservative baseline — these trades tend to be more demand-flat year-round.</p>
       <p>Climate regions: <strong>Southern/Warm</strong> (FL, TX, AZ, CA, GA, NV) — peak HVAC in summer; <strong>Northern/Cold</strong> (MN, WI, MI, NY, OH) — peak in heating season; <strong>Mixed/Moderate</strong> (CO, NC, VA, OR, IL) — balanced demand curves. If your market spans both, use Mixed as a starting point.</p>
     </div>
@@ -397,9 +397,9 @@
       '</tr>';
     }).join('');
 
-    if (window.RevForgeTracker) {
+    if (window.GrittieTracker) {
       const peakBudget = Math.round(Math.max.apply(null, currentBudgets));
-      RevForgeTracker.logToolUse('seasonal-budget-planner', {trade: currentTrade, climate: currentClimate, annual: currentAnnual}, {peak_budget: peakBudget}, currentTrade, '');
+      GrittieTracker.logToolUse('seasonal-budget-planner', {trade: currentTrade, climate: currentClimate, annual: currentAnnual}, {peak_budget: peakBudget}, currentTrade, '');
       if (!sessionStorage.getItem('rf_cap_seasonal')) {
         sessionStorage.setItem('rf_cap_seasonal', '1');
         setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('seasonal-budget-planner', fmtInt(currentAnnual) + ' annual budget, ' + currentTrade + ' ' + currentClimate + ' climate', currentTrade); }, 1800);

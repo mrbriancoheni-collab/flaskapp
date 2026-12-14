@@ -169,7 +169,7 @@ def _send_alert_email(alert: Alert) -> bool:
                     {severity_emoji} Google Ads Alert
                 </h1>
                 <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 14px;">
-                    RevForge Monitoring
+                    Grittie Monitoring
                 </p>
             </div>
 

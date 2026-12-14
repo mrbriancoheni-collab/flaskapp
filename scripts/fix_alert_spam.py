@@ -122,7 +122,7 @@ def mark_pending_as_sent():
 
 def main():
     """Main execution."""
-    print_header("RevForge Alert Spam Fix")
+    print_header("Grittie Alert Spam Fix")
     print("This script will:")
     print("  1. Remove duplicate active alerts")
     print("  2. Resolve stale alerts (>72 hours old)")

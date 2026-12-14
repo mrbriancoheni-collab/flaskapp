@@ -19,7 +19,7 @@
     } catch (e) {}
   }
 
-  var RevForgeTracker = {
+  var GrittieTracker = {
     logToolUse: function (toolName, inputs, outputs, detectedTrade, serviceArea) {
       send({
         event_type: "tool_use",
@@ -56,5 +56,5 @@
     },
   };
 
-  window.RevForgeTracker = RevForgeTracker;
+  window.GrittieTracker = GrittieTracker;
 })();

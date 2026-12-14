@@ -1,5 +1,5 @@
 {% extends "base_public.html" %}
-{% block title %}Ad Copy Strength Analyzer for Trade Contractors | RevForge{% endblock %}
+{% block title %}Ad Copy Strength Analyzer for Trade Contractors | Grittie{% endblock %}
 {% block meta_description %}Free Google Ads copy analyzer for HVAC, plumbing, electrical, and roofing contractors. Paste your RSA headlines and descriptions to get a score, grade, and specific improvement suggestions.{% endblock %}
 
 {% block head_extra %}
@@ -13,7 +13,7 @@
   "operatingSystem": "Any",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "description": "Paste your Google Ads RSA headlines and descriptions to get scored on headline count, character use, CTA presence, keyword diversity, and trust signals. Includes trade-specific suggestions.",
-  "provider": { "@type": "Organization", "name": "RevForge", "url": "https://getrevforge.io" }
+  "provider": { "@type": "Organization", "name": "Grittie", "url": "https://getrevforge.io" }
 }
 </script>
 <style>
@@ -275,14 +275,14 @@
     <div class="cta-section">
       <div class="inline-flex items-center gap-2 text-sm font-semibold px-3 py-1 rounded-full mb-4"
            style="background: rgba(255,255,255,0.15); color: #fff;">
-        <i class="fa-solid fa-bolt"></i> RevForge AI
+        <i class="fa-solid fa-bolt"></i> Grittie AI
       </div>
-      <h2 class="text-2xl lg:text-3xl font-extrabold mb-3">RevForge's AI writes and A/B tests your ad copy automatically.</h2>
+      <h2 class="text-2xl lg:text-3xl font-extrabold mb-3">Grittie's AI writes and A/B tests your ad copy automatically.</h2>
       <p class="text-green-100 mb-6 max-w-xl mx-auto">
         No copywriting needed. Our AI generates trade-specific headlines, continuously tests combinations, and promotes winners — so your ads always run with proven copy.
       </p>
       <a href="/signup" class="rf-btn-amber text-base px-8 py-3">
-        See RevForge in Action <i class="fa-solid fa-arrow-right"></i>
+        See Grittie in Action <i class="fa-solid fa-arrow-right"></i>
       </a>
     </div>
   </div>
@@ -453,8 +453,8 @@
     renderMissing(headlines, descs, trade);
     renderSuggestions(trade, headlines);
 
-    if (window.RevForgeTracker) {
-      RevForgeTracker.logToolUse('ad-copy-analyzer', {trade: trade, headlines: headlines.length, descs: descs.length}, {score: total}, trade, '');
+    if (window.GrittieTracker) {
+      GrittieTracker.logToolUse('ad-copy-analyzer', {trade: trade, headlines: headlines.length, descs: descs.length}, {score: total}, trade, '');
       if (!sessionStorage.getItem('rf_cap_adcopy')) {
         sessionStorage.setItem('rf_cap_adcopy', '1');
         setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('ad-copy-analyzer', 'Ad copy score: ' + total + '/100 for ' + trade, trade); }, 1800);

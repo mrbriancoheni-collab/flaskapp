@@ -73,7 +73,7 @@
   const totalSpend = spends.reduce((a,b) => a+b, 0);
   document.getElementById('totalSpend').textContent = '$' + totalSpend.toFixed(0);
 
-  // "Started RevForge" annotation index
+  // "Started Grittie" annotation index
   let startIdx = null;
   if (acctCreated) {
     const startDate = acctCreated.slice(0, 10);
@@ -118,7 +118,7 @@
               borderDash: [4,3],
               label: {
                 display: true,
-                content: 'Started RevForge',
+                content: 'Started Grittie',
                 position: 'start',
                 color: '#D97706',
                 font: { size: 11 },

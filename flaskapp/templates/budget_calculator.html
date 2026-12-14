@@ -1,7 +1,7 @@
 {% extends "base_public.html" %}
-{% block title %}Google Ads Budget Calculator for Trade Contractors — Free Tool | RevForge{% endblock %}
+{% block title %}Google Ads Budget Calculator for Trade Contractors — Free Tool | Grittie{% endblock %}
 {% block meta_description %}Calculate your ideal Google Ads budget for HVAC, plumbing, electrical, roofing, and other trade businesses. Enter your trade, market size, and lead goals — get a recommended monthly budget, expected CPL, and projected ROI instantly.{% endblock %}
-{% block og_title %}Google Ads Budget Calculator for Trade Contractors — RevForge{% endblock %}
+{% block og_title %}Google Ads Budget Calculator for Trade Contractors — Grittie{% endblock %}
 {% block og_description %}Find your ideal Google Ads budget in 60 seconds. Industry CPL benchmarks for HVAC, plumbing, electrical, roofing, and more — no login required.{% endblock %}
 
 {% block head_extra %}
@@ -15,7 +15,7 @@
   "description": "Calculate the right Google Ads monthly budget for your trade business. Enter your trade type, market size, and lead goals to get a data-driven budget recommendation with expected CPL and ROI.",
   "url": "https://getrevforge.io/free-tools/budget-calculator",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "provider": {"@type": "Organization", "name": "RevForge", "url": "https://getrevforge.io"}
+  "provider": {"@type": "Organization", "name": "Grittie", "url": "https://getrevforge.io"}
 }
 </script>
 <script type="application/ld+json">
@@ -227,7 +227,7 @@
         <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
           <p class="text-xs text-gray-500 flex items-start gap-2">
             <i class="fa-solid fa-circle-info mt-0.5" style="color:#1A5C35;"></i>
-            <span>CPL benchmarks based on aggregate data from RevForge-managed accounts across US trade contractors. Actual results vary by ad quality, landing page, seasonality, and local competition.</span>
+            <span>CPL benchmarks based on aggregate data from Grittie-managed accounts across US trade contractors. Actual results vary by ad quality, landing page, seasonality, and local competition.</span>
           </p>
         </div>
       </div>
@@ -239,11 +239,11 @@
 <section class="py-12">
   <div class="container-lg">
     <div class="rounded-2xl p-8 sm:p-10 text-white text-center" style="background:linear-gradient(135deg,#1A5C35,#166534);">
-      <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Want RevForge to hit these numbers for you?</h2>
+      <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Want Grittie to hit these numbers for you?</h2>
       <p class="text-green-100 mb-6 max-w-xl mx-auto">Our AI manages your Google Ads budget automatically — cutting wasted spend, adjusting bids in real time, and maximizing your cost per booked job.</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <a href="/pricing" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition" style="background:#D97706;color:white;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#D97706'">
-          <i class="fa-solid fa-rocket"></i> See RevForge Plans
+          <i class="fa-solid fa-rocket"></i> See Grittie Plans
         </a>
         <a href="/ads-grader" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-white/10 text-white border border-white/30 hover:bg-white/20 transition">
           <i class="fa-solid fa-magnifying-glass-chart"></i> Grade My Current Ads
@@ -296,7 +296,7 @@
       <i class="fa-solid fa-circle-info" style="color:#1A5C35;"></i> How This Calculator Works
     </h3>
     <div class="text-sm text-gray-500 space-y-2 leading-relaxed">
-      <p>This calculator uses industry cost-per-lead (CPL) benchmarks derived from aggregate Google Ads performance data across hundreds of RevForge-managed trade contractor accounts in the US. CPL benchmarks are segmented by trade type and metro market size (small &lt;200k, medium 200k–1M, large 1M+).</p>
+      <p>This calculator uses industry cost-per-lead (CPL) benchmarks derived from aggregate Google Ads performance data across hundreds of Grittie-managed trade contractor accounts in the US. CPL benchmarks are segmented by trade type and metro market size (small &lt;200k, medium 200k–1M, large 1M+).</p>
       <p><strong>Budget recommendation</strong> = your desired leads × CPL benchmark (±15% range reflects normal campaign variance). <strong>Booked jobs</strong> = leads × your close rate. <strong>Revenue</strong> = booked jobs × average job value. <strong>ROI</strong> = (revenue − budget) ÷ budget × 100.</p>
       <p>Benchmarks are updated periodically. Actual CPLs depend on ad copy quality, landing page conversion rate, bid strategy, Quality Score, and local competitive density. Use this as a planning baseline, not a guarantee.</p>
     </div>
@@ -350,8 +350,8 @@
     // Nicer ROAS text
     document.getElementById('roas-display').textContent = 'you get ' + fmt(roas) + ' back';
 
-    if (window.RevForgeTracker) {
-      RevForgeTracker.logToolUse('budget-calculator', {trade: trade, market: market, leads: leads}, {budget_low: budgetLow, budget_high: budgetHigh, cpl: cpl}, trade, '');
+    if (window.GrittieTracker) {
+      GrittieTracker.logToolUse('budget-calculator', {trade: trade, market: market, leads: leads}, {budget_low: budgetLow, budget_high: budgetHigh, cpl: cpl}, trade, '');
       if (!sessionStorage.getItem('rf_cap_budget')) {
         sessionStorage.setItem('rf_cap_budget', '1');
         setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('budget-calculator', '$' + budgetLow + '–$' + budgetHigh + ' budget, $' + cpl + ' CPL', trade); }, 1800);

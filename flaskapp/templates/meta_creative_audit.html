@@ -1,7 +1,7 @@
 {% extends "base_public.html" %}
-{% block title %}Meta Creative Intelligence — Free Audit Tool | RevForge{% endblock %}
+{% block title %}Meta Creative Intelligence — Free Audit Tool | Grittie{% endblock %}
 {% block meta_description %}Upload your Meta Ads daily CSV export and instantly see your creative churn rate, production vs hit rate, and reliance on old creative. Free for trade contractors.{% endblock %}
-{% block og_title %}Meta Creative Intelligence — Free Audit | RevForge{% endblock %}
+{% block og_title %}Meta Creative Intelligence — Free Audit | Grittie{% endblock %}
 {% block og_description %}3 charts that show you why your Meta Ads are churning before performance tanks. Upload your CSV export — nothing leaves your browser.{% endblock %}
 
 {% block head_extra %}
@@ -185,7 +185,7 @@
   <section class="py-12 bg-gradient-to-r from-green-800 to-green-700 text-white">
     <div class="max-w-3xl mx-auto px-4 text-center">
       <h2 class="text-2xl font-bold mb-3">Get this automatically every week</h2>
-      <p class="text-green-100 mb-6">Connect your Meta account once and RevForge sends you a creative health report every Monday — before you waste another week on churning creative.</p>
+      <p class="text-green-100 mb-6">Connect your Meta account once and Grittie sends you a creative health report every Monday — before you waste another week on churning creative.</p>
       <a href="/pricing" class="inline-block px-8 py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-lg transition">
         See Plans &amp; Pricing
       </a>
@@ -597,8 +597,8 @@ function runAnalysis(csvText) {
       document.getElementById('results').classList.remove('hidden');
       document.getElementById('results').scrollIntoView({ behavior:'smooth', block:'start' });
 
-      if (window.RevForgeTracker) {
-        RevForgeTracker.logToolUse('meta-creative-audit', {ad_count: adList.length, days: uniqDates.length}, {cohorts: allMonths.length}, '', '');
+      if (window.GrittieTracker) {
+        GrittieTracker.logToolUse('meta-creative-audit', {ad_count: adList.length, days: uniqDates.length}, {cohorts: allMonths.length}, '', '');
         if (!sessionStorage.getItem('rf_cap_meta')) {
           sessionStorage.setItem('rf_cap_meta', '1');
           setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('meta-creative-audit', adList.length + ' ads analyzed across ' + uniqDates.length + ' days', ''); }, 1800);

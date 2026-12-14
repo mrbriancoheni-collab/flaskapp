@@ -1,5 +1,5 @@
 {% extends "base_public.html" %}
-{% block title %}Free Google Ads Audit — RevForge{% endblock %}
+{% block title %}Free Google Ads Audit — Grittie{% endblock %}
 {% block meta_description %}Get your complete Google Ads audit in 60 seconds. Enter your website URL to see estimated wasted spend, Quality Score gaps, LSA eligibility, and seasonal opportunities — no login required.{% endblock %}
 
 {% block head_extra %}
@@ -19,7 +19,7 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "RevForge Complete Google Ads Audit",
+  "name": "Grittie Complete Google Ads Audit",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web",
   "description": "Free Google Ads audit for trade contractors. Enter your website URL to get estimated wasted spend, Quality Score opportunity, LSA eligibility, seasonal timing, and campaign structure grade in 60 seconds.",
@@ -158,7 +158,7 @@
         <div class="flex items-center gap-2 text-xs text-gray-500">
           <span>Industry avg QS:</span>
           <span class="font-bold text-gray-700" id="qs-avg">—</span>
-          <span>→ RevForge avg:</span>
+          <span>→ Grittie avg:</span>
           <span class="font-bold text-emerald-700">7.4</span>
         </div>
         <p class="text-xs text-emerald-700 font-medium mt-3">See your actual Quality Score →</p>
@@ -273,7 +273,7 @@
           <i class="fa-solid fa-chevron-down text-gray-400 text-sm transition-transform group-open:rotate-180"></i>
         </summary>
         <p class="mt-3 text-sm text-gray-600 leading-relaxed" id="faq-accuracy">
-          They're based on benchmarks from 2,400+ trade contractor accounts on RevForge.
+          They're based on benchmarks from 2,400+ trade contractor accounts on Grittie.
           Actual numbers vary ±20% depending on your market, budget, and current account setup.
           Connect Google Ads for exact data.
         </p>
@@ -286,18 +286,18 @@
         </summary>
         <p class="mt-3 text-sm text-gray-600 leading-relaxed">
           No. This audit is completely free and requires no login.
-          Connecting Google Ads for exact numbers requires a free RevForge account —
+          Connecting Google Ads for exact numbers requires a free Grittie account —
           no credit card needed for the 14-day trial.
         </p>
       </details>
 
       <details class="bg-gray-50 rounded-xl border border-gray-200 p-5 group">
         <summary class="font-semibold text-gray-900 cursor-pointer list-none flex items-center justify-between">
-          What does RevForge actually do?
+          What does Grittie actually do?
           <i class="fa-solid fa-chevron-down text-gray-400 text-sm transition-transform group-open:rotate-180"></i>
         </summary>
         <p class="mt-3 text-sm text-gray-600 leading-relaxed">
-          RevForge connects to your Google Ads account and runs AI-powered optimization on autopilot —
+          Grittie connects to your Google Ads account and runs AI-powered optimization on autopilot —
           pausing wasted spend, improving Quality Scores, refreshing ad copy, and adjusting bids to
           match when your customers actually call. Most accounts see CPL drop 25–40% in the first 30 days.
         </p>
@@ -552,8 +552,8 @@ function renderResults(data) {
   document.getElementById('results').classList.remove('hidden');
   document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
 
-  if (window.RevForgeTracker) {
-    RevForgeTracker.logToolUse('website-audit', {trade: trade, area: area || ''}, {waste_low: waste.low, waste_high: waste.high}, trade, area || '');
+  if (window.GrittieTracker) {
+    GrittieTracker.logToolUse('website-audit', {trade: trade, area: area || ''}, {waste_low: waste.low, waste_high: waste.high}, trade, area || '');
     if (!sessionStorage.getItem('rf_cap_audit')) {
       sessionStorage.setItem('rf_cap_audit', '1');
       setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('website-audit', waste.low + '–' + waste.high + '% wasted spend for ' + tradeLabel, trade); }, 1800);

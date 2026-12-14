@@ -21,11 +21,11 @@ get_header(); ?>
 <section class="f-hero">
   <div class="container">
     <div class="f-hero__kicker">Platform Features</div>
-    <h1 class="f-hero__h1">Every tool a&nbsp;trade contractor needs<br>to&nbsp;win on&nbsp;Google.</h1>
-    <p class="f-hero__sub">AI automation, smart budgeting, and lead tracking — built for the trades, not for agencies.</p>
+    <h1 class="f-hero__h1">Every tool a&nbsp;trade contractor<br>needs to&nbsp;win on&nbsp;Google.</h1>
+    <p class="f-hero__sub">AI automation, smart budgeting, and lead tracking —<br>built for the trades, not for agencies.</p>
     <div class="f-hero__btns">
       <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn-orange">Start Free Trial &rarr;</a>
-      <a href="<?php echo esc_url( home_url( '/pricing' ) ); ?>" class="btn-ghost-white">See Pricing</a>
+      <a href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>" class="btn-ghost-white">See Pricing</a>
     </div>
   </div>
   <div class="f-hero__scroll-cue" aria-hidden="true">
@@ -41,49 +41,54 @@ get_header(); ?>
         <div class="f-stats__num">1,200+</div>
         <div class="f-stats__label">Active contractors</div>
       </div>
-      <div class="f-stats__divider"></div>
+      <div class="f-stats__divider" aria-hidden="true"></div>
       <div class="f-stats__cell">
         <div class="f-stats__num">$2.1M</div>
-        <div class="f-stats__label">In wasted spend saved</div>
+        <div class="f-stats__label">Wasted spend saved</div>
       </div>
-      <div class="f-stats__divider"></div>
+      <div class="f-stats__divider" aria-hidden="true"></div>
       <div class="f-stats__cell">
         <div class="f-stats__num">84</div>
-        <div class="f-stats__label">Avg. leads/mo per account</div>
+        <div class="f-stats__label">Avg. leads/mo</div>
       </div>
-      <div class="f-stats__divider"></div>
+      <div class="f-stats__divider" aria-hidden="true"></div>
       <div class="f-stats__cell">
         <div class="f-stats__num">14-day</div>
-        <div class="f-stats__label">Free trial, no credit card</div>
+        <div class="f-stats__label">Free trial</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ░░░░░░░░░░░░░  FEATURE 1 — AI AUTOPILOT  ░░░░░░░░░░░░░ -->
+<!-- ░░░░░░░░░░░░░  F1 — AI AUTOPILOT  ░░░░░░░░░░░░░ -->
 <section class="f-row">
   <div class="container">
     <div class="f-row__inner">
+
       <div class="f-row__copy">
+        <div class="f-row__step">01</div>
         <div class="f-row__kicker">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           AI Autopilot
         </div>
         <h2>Google Ads that run while you run your business.</h2>
-        <p>Grittie monitors your campaigns 24/7 — adjusting bids, pausing underperformers, surfacing wasted spend before it compounds into real money lost.</p>
+        <p>Grittie monitors your campaigns 24/7 — adjusting bids, pausing underperformers, surfacing wasted spend before it compounds.</p>
         <ul class="f-row__bullets">
           <li>Automatic bid adjustments by time, device, and location</li>
           <li>Anomaly detection flags unusual spend within hours</li>
           <li>Weekly action queue with one-click approvals</li>
-          <li>Approval-gated execution — you stay in control</li>
+          <li>You stay in control — nothing executes without your sign-off</li>
         </ul>
       </div>
+
       <div class="f-row__visual">
         <div class="f-mock f-mock--queue">
           <div class="f-mock__chrome">
-            <span class="f-mock__dot f-mock__dot--r"></span>
-            <span class="f-mock__dot f-mock__dot--y"></span>
-            <span class="f-mock__dot f-mock__dot--g"></span>
+            <div class="f-mock__dots-wrap">
+              <span class="f-mock__dot f-mock__dot--r"></span>
+              <span class="f-mock__dot f-mock__dot--y"></span>
+              <span class="f-mock__dot f-mock__dot--g"></span>
+            </div>
             <span class="f-mock__chrome-label">AI Action Queue &middot; This Week</span>
           </div>
           <div class="f-mock__body">
@@ -97,7 +102,10 @@ get_header(); ?>
               </div>
               <div class="f-queue-item__right">
                 <div class="f-queue-item__impact">$340/mo</div>
-                <div class="f-queue-actions"><button class="f-btn-approve">✓</button><button class="f-btn-skip">✕</button></div>
+                <div class="f-queue-actions">
+                  <button class="f-btn-approve" aria-label="Approve">✓</button>
+                  <button class="f-btn-skip" aria-label="Skip">✕</button>
+                </div>
               </div>
             </div>
             <div class="f-queue-item">
@@ -105,12 +113,15 @@ get_header(); ?>
                 <div class="f-queue-badge f-queue-badge--pause">PAUSE</div>
                 <div>
                   <div class="f-queue-item__title">Pause ad group — "furnace repair cheap"</div>
-                  <div class="f-queue-item__meta">CTR 0.4% &middot; Conv. rate 0.2% &middot; Drain</div>
+                  <div class="f-queue-item__meta">CTR 0.4% &middot; Conv. 0.2% &middot; Budget drain</div>
                 </div>
               </div>
               <div class="f-queue-item__right">
                 <div class="f-queue-item__impact">+8% CTR</div>
-                <div class="f-queue-actions"><button class="f-btn-approve">✓</button><button class="f-btn-skip">✕</button></div>
+                <div class="f-queue-actions">
+                  <button class="f-btn-approve" aria-label="Approve">✓</button>
+                  <button class="f-btn-skip" aria-label="Skip">✕</button>
+                </div>
               </div>
             </div>
             <div class="f-queue-item f-queue-item--done">
@@ -128,15 +139,18 @@ get_header(); ?>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </section>
 
-<!-- ░░░░░░░░░░░░░  FEATURE 2 — RSA GENERATOR (flip + charcoal bg)  ░░░░░░░░░░░░░ -->
+<!-- ░░░░░░░░░░░░░  F2 — RSA GENERATOR  ░░░░░░░░░░░░░ -->
 <section class="f-row f-row--flip f-row--charcoal">
   <div class="container">
     <div class="f-row__inner">
+
       <div class="f-row__copy f-row__copy--light">
+        <div class="f-row__step f-row__step--light">02</div>
         <div class="f-row__kicker f-row__kicker--light">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           Ad Copy Generator
@@ -150,12 +164,15 @@ get_header(); ?>
           <li>One-click import directly into Google Ads</li>
         </ul>
       </div>
+
       <div class="f-row__visual">
         <div class="f-mock f-mock--rsa f-mock--concrete">
           <div class="f-mock__chrome f-mock__chrome--light">
-            <span class="f-mock__dot f-mock__dot--r"></span>
-            <span class="f-mock__dot f-mock__dot--y"></span>
-            <span class="f-mock__dot f-mock__dot--g"></span>
+            <div class="f-mock__dots-wrap">
+              <span class="f-mock__dot f-mock__dot--r"></span>
+              <span class="f-mock__dot f-mock__dot--y"></span>
+              <span class="f-mock__dot f-mock__dot--g"></span>
+            </div>
             <span class="f-mock__chrome-label f-mock__chrome-label--dark">RSA Generator &middot; HVAC &middot; Phoenix AZ</span>
           </div>
           <div class="f-mock__body">
@@ -188,21 +205,24 @@ get_header(); ?>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </section>
 
-<!-- ░░░░░░░░░░░░░  FEATURE 3 — NEGATIVE KEYWORDS  ░░░░░░░░░░░░░ -->
+<!-- ░░░░░░░░░░░░░  F3 — NEGATIVE KEYWORDS  ░░░░░░░░░░░░░ -->
 <section class="f-row">
   <div class="container">
     <div class="f-row__inner">
+
       <div class="f-row__copy">
+        <div class="f-row__step">03</div>
         <div class="f-row__kicker">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           Negative Keyword Engine
         </div>
         <h2>Stop paying $80 for someone searching "HVAC school."</h2>
-        <p>Irrelevant clicks are the hidden budget killer. Grittie mines your search term reports daily, identifies wasteful queries, and adds negatives before they drain your budget.</p>
+        <p>Irrelevant clicks are the hidden budget killer. Grittie mines your search term reports daily and adds negatives before they drain your budget.</p>
         <ul class="f-row__bullets">
           <li>Trade-specific negative libraries for 12 contractor types</li>
           <li>Auto-detects DIY queries, job seekers, geographic mismatches</li>
@@ -210,12 +230,15 @@ get_header(); ?>
           <li>Competitor exclusion protection built in</li>
         </ul>
       </div>
+
       <div class="f-row__visual">
         <div class="f-mock f-mock--kw">
           <div class="f-mock__chrome">
-            <span class="f-mock__dot f-mock__dot--r"></span>
-            <span class="f-mock__dot f-mock__dot--y"></span>
-            <span class="f-mock__dot f-mock__dot--g"></span>
+            <div class="f-mock__dots-wrap">
+              <span class="f-mock__dot f-mock__dot--r"></span>
+              <span class="f-mock__dot f-mock__dot--y"></span>
+              <span class="f-mock__dot f-mock__dot--g"></span>
+            </div>
             <span class="f-mock__chrome-label">Negative Keywords &mdash; HVAC &middot; 143 active</span>
           </div>
           <div class="f-mock__body">
@@ -240,21 +263,24 @@ get_header(); ?>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </section>
 
-<!-- ░░░░░░░░░░░░░  FEATURE 4 — BUDGET (flip + charcoal bg)  ░░░░░░░░░░░░░ -->
+<!-- ░░░░░░░░░░░░░  F4 — BUDGET  ░░░░░░░░░░░░░ -->
 <section class="f-row f-row--flip f-row--charcoal">
   <div class="container">
     <div class="f-row__inner">
+
       <div class="f-row__copy f-row__copy--light">
+        <div class="f-row__step f-row__step--light">04</div>
         <div class="f-row__kicker f-row__kicker--light">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
           Budget Optimizer
         </div>
         <h2>Spend where it works. Pull back where it doesn't.</h2>
-        <p>Grittie analyzes every campaign daily and surfaces budget shifts from underperformers to your best converters — calibrated to your trade's seasonal demand curves.</p>
+        <p>Grittie analyzes every campaign daily and surfaces budget shifts from underperformers to your best converters — calibrated to your trade's seasonal demand.</p>
         <ul class="f-row__bullets f-row__bullets--light">
           <li>Seasonal recommendations by trade type</li>
           <li>Campaign ROI scoring — see every dollar's impact</li>
@@ -262,12 +288,15 @@ get_header(); ?>
           <li>Pacing alerts before you overspend mid-month</li>
         </ul>
       </div>
+
       <div class="f-row__visual">
         <div class="f-mock f-mock--budget f-mock--concrete">
           <div class="f-mock__chrome f-mock__chrome--light">
-            <span class="f-mock__dot f-mock__dot--r"></span>
-            <span class="f-mock__dot f-mock__dot--y"></span>
-            <span class="f-mock__dot f-mock__dot--g"></span>
+            <div class="f-mock__dots-wrap">
+              <span class="f-mock__dot f-mock__dot--r"></span>
+              <span class="f-mock__dot f-mock__dot--y"></span>
+              <span class="f-mock__dot f-mock__dot--g"></span>
+            </div>
             <span class="f-mock__chrome-label f-mock__chrome-label--dark">Budget Performance &middot; Nov 2024</span>
           </div>
           <div class="f-mock__body">
@@ -298,20 +327,23 @@ get_header(); ?>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </section>
 
-<!-- ░░░░░░░░░░░░░  FEATURE 5 — LEAD TRACKING  ░░░░░░░░░░░░░ -->
+<!-- ░░░░░░░░░░░░░  F5 — LEAD TRACKING  ░░░░░░░░░░░░░ -->
 <section class="f-row">
   <div class="container">
     <div class="f-row__inner">
+
       <div class="f-row__copy">
+        <div class="f-row__step">05</div>
         <div class="f-row__kicker">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15.92v1z"/></svg>
           Lead Tracking
         </div>
-        <h2>Know which keywords book jobs. Not just which get clicks.</h2>
+        <h2>Know which keywords book jobs — not just which get clicks.</h2>
         <p>Close the loop between ad spend and booked revenue. See exactly which keyword triggered each call and form submission — updated daily.</p>
         <ul class="f-row__bullets">
           <li>Call tracking links each inbound call to the ad that drove it</li>
@@ -320,12 +352,15 @@ get_header(); ?>
           <li>Month-over-month trend comparisons</li>
         </ul>
       </div>
+
       <div class="f-row__visual">
         <div class="f-mock f-mock--leads">
           <div class="f-mock__chrome">
-            <span class="f-mock__dot f-mock__dot--r"></span>
-            <span class="f-mock__dot f-mock__dot--y"></span>
-            <span class="f-mock__dot f-mock__dot--g"></span>
+            <div class="f-mock__dots-wrap">
+              <span class="f-mock__dot f-mock__dot--r"></span>
+              <span class="f-mock__dot f-mock__dot--y"></span>
+              <span class="f-mock__dot f-mock__dot--g"></span>
+            </div>
             <span class="f-mock__chrome-label">Lead Dashboard &middot; November 2024</span>
           </div>
           <div class="f-mock__body">
@@ -366,6 +401,7 @@ get_header(); ?>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </section>

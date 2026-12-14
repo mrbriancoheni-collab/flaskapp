@@ -1010,11 +1010,11 @@ details > p {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .06em;
-  color: var(--dark);
+  color: var(--charcoal);
   font-family: var(--font-display);
   margin-bottom: 14px;
   padding-bottom: 10px;
-  border-bottom: 2px solid var(--paper);
+  border-bottom: 2px solid var(--concrete);
 }
 .widget ul { list-style: none; }
 .widget ul li {
@@ -1024,7 +1024,7 @@ details > p {
   color: var(--gray-600);
 }
 .widget ul li a { color: var(--gray-600); text-decoration: none; }
-.widget ul li a:hover { color: var(--violet); }
+.widget ul li a:hover { color: var(--orange); }
 .search-form { display: flex; gap: 8px; }
 .search-field {
   flex: 1;
@@ -1033,7 +1033,7 @@ details > p {
   border-radius: 6px;
   font-size: 14px;
 }
-.search-field:focus { outline: 2px solid var(--violet); border-color: transparent; }
+.search-field:focus { outline: 2px solid var(--orange); border-color: transparent; }
 
 /* === RESPONSIVE === */
 @media (max-width: 768px) {
@@ -1078,8 +1078,8 @@ details > p {
   left: 16px;
   z-index: 9999;
   padding: 10px 20px;
-  background: var(--violet);
-  color: #fff;
+  background: var(--orange);
+  color: var(--charcoal);
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: 0 0 6px 6px;
@@ -1088,7 +1088,7 @@ details > p {
 }
 .skip-to-content:focus {
   top: 0;
-  outline: 3px solid var(--lime);
+  outline: 3px solid var(--violet);
   outline-offset: 2px;
 }
 
@@ -1107,7 +1107,7 @@ details > p {
   color: var(--muted, #6b7280);
 }
 .breadcrumbs__link {
-  color: var(--violet);
+  color: var(--orange);
   text-decoration: none;
 }
 .breadcrumbs__link:hover { text-decoration: underline; }
@@ -1140,7 +1140,7 @@ details > p {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--violet);
+  color: var(--orange);
 }
 .post-nav__title {
   font-size: 0.9375rem;
@@ -1149,7 +1149,7 @@ details > p {
   transition: color 0.15s;
 }
 .post-nav__prev:hover .post-nav__title,
-.post-nav__next:hover .post-nav__title { color: var(--violet); }
+.post-nav__next:hover .post-nav__title { color: var(--orange); }
 
 /* ── Pagination ─────────────────────────────────────────────────────────── */
 .pagination {
@@ -1176,9 +1176,9 @@ details > p {
 }
 .pagination .page-numbers.current,
 .pagination .page-numbers:hover {
-  background: var(--violet);
-  color: #fff;
-  border-color: var(--violet);
+  background: var(--orange);
+  color: var(--charcoal);
+  border-color: var(--orange);
 }
 .pagination .page-numbers.dots {
   background: transparent;

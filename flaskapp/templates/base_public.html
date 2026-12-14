@@ -107,10 +107,10 @@
     gtag('config', 'G-HZBKX56R65');
   </script>
 
-  <!-- Fonts: Space Grotesk (headings) + Inter (body) -->
+  <!-- Grittie Fonts: Archivo Black (headings) + Inter (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
   <!-- AOS Animation Library -->
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
@@ -125,42 +125,42 @@
       theme: {
         fontFamily: {
           sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+          display: ['Archivo Black', 'sans-serif'],
         },
         extend: {
           colors: {
             primary: {
-              50: '#f0eeff',
-              100: '#e0deff',
-              200: '#c4b8ff',
-              300: '#a08aff',
-              400: '#7f5bff',
-              500: '#5B2BFF',
-              600: '#5B2BFF',
-              700: '#3F18C9',
-              800: '#2b0fab',
-              900: '#1a0880',
-              950: '#0d0450',
+              50: '#fff4f0',
+              100: '#ffe9e0',
+              200: '#ffd4c0',
+              300: '#ffb090',
+              400: '#ff8050',
+              500: '#FF5A1F',
+              600: '#FF5A1F',
+              700: '#1C1C1A',
+              800: '#141412',
+              900: '#0a0a09',
+              950: '#050504',
             },
             dark: {
-              900: '#0d0730',
-              800: '#120845',
-              700: '#1a0a50',
+              900: '#1C1C1A',
+              800: '#2a2a27',
+              700: '#3a3a36',
             }
           },
           boxShadow: {
             'soft': '0 4px 24px -2px rgba(0, 0, 0, 0.08)',
-            'glow': '0 0 40px rgba(91, 43, 255, 0.15)',
-            'glow-lg': '0 0 60px rgba(91, 43, 255, 0.25)',
+            'glow': '0 0 40px rgba(255, 90, 31, 0.15)',
+            'glow-lg': '0 0 60px rgba(255, 90, 31, 0.25)',
             'card': '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08)',
             'card-hover': '0 4px 12px rgba(0,0,0,0.05), 0 20px 40px rgba(0,0,0,0.12)',
-            'hard': '4px 4px 0 #111111',
-            'hard-md': '5px 5px 0 #111111',
+            'hard': '5px 5px 0 #5B2BFF',
+            'hard-md': '7px 7px 0 #5B2BFF',
           },
           backgroundImage: {
             'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-            'hero-gradient': 'linear-gradient(135deg, #f0eeff 0%, #ffffff 50%, #e8e0ff 100%)',
-            'dark-gradient': 'linear-gradient(180deg, #0d0730 0%, #1a0a50 100%)',
+            'hero-gradient': 'linear-gradient(135deg, #EFECE6 0%, #ffffff 50%, #f5f2ec 100%)',
+            'dark-gradient': 'linear-gradient(180deg, #1C1C1A 0%, #2a2a27 100%)',
           },
           animation: {
             'float': 'float 6s ease-in-out infinite',
@@ -215,34 +215,36 @@
     }
 
     .btn-primary {
-      background: #D4FF3A;
-      color: #111111;
-      border: 2px solid #111111;
+      background: #FF5A1F;
+      color: #1C1C1A;
+      border: 2px solid #1C1C1A;
       border-radius: 999px;
-      box-shadow: 5px 5px 0 #111111;
+      box-shadow: 5px 5px 0 #5B2BFF;
       transition: transform .1s, box-shadow .1s;
+      font-family: 'Archivo Black', sans-serif;
+      letter-spacing: -0.01em;
     }
 
     .btn-primary:hover {
       transform: translate(-2px,-2px);
-      box-shadow: 7px 7px 0 #111111;
+      box-shadow: 7px 7px 0 #5B2BFF;
     }
 
     .btn-primary:active {
       transform: translate(2px,2px);
-      box-shadow: 2px 2px 0 #111111;
+      box-shadow: 2px 2px 0 #5B2BFF;
     }
 
     .btn-secondary {
       background: white;
-      color: #5B2BFF;
-      border: 2px solid #5B2BFF;
+      color: #1C1C1A;
+      border: 2px solid #1C1C1A;
       box-shadow: none;
     }
 
     .btn-secondary:hover {
-      background: #f0eeff;
-      border-color: #3F18C9;
+      background: #EFECE6;
+      border-color: #1C1C1A;
       transform: translate(-1px,-1px);
     }
 
@@ -260,13 +262,13 @@
 
     .btn-outline {
       background: transparent;
-      color: #5B2BFF;
-      border: 2px solid #5B2BFF;
+      color: #FF5A1F;
+      border: 2px solid #FF5A1F;
     }
 
     .btn-outline:hover {
-      background: #f0eeff;
-      border-color: #3F18C9;
+      background: #fff4f0;
+      border-color: #e04000;
     }
 
     .btn-lg { padding: 1rem 2rem; font-size: 1rem; }
@@ -281,9 +283,9 @@
       border-radius: 100px;
       font-size: 0.8125rem;
       font-weight: 600;
-      background: #F7F5FF;
-      color: #5B2BFF;
-      border: 1px solid #c4b8ff;
+      background: #EFECE6;
+      color: #1C1C1A;
+      border: 1px solid #5A5852;
     }
 
     .chip {
@@ -294,8 +296,8 @@
       border-radius: 100px;
       font-size: 0.75rem;
       font-weight: 600;
-      background: #F7F5FF;
-      color: #5B2BFF;
+      background: #EFECE6;
+      color: #1C1C1A;
     }
 
     /* Section spacing */
@@ -330,9 +332,9 @@
       -webkit-backdrop-filter: blur(20px);
     }
 
-    /* Gradient text — solid violet per Chat Pop brand (no gradients) */
+    /* Gradient text — solid orange per Grittie brand (no gradients) */
     .gradient-text {
-      color: #5B2BFF;
+      color: #FF5A1F;
       -webkit-text-fill-color: initial;
       background: none;
     }
@@ -364,14 +366,14 @@
     /* Hero patterns */
     .hero-pattern {
       background-image:
-        radial-gradient(circle at 20% 50%, rgba(91, 43, 255, 0.08) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(91, 43, 255, 0.06) 0%, transparent 40%),
-        radial-gradient(circle at 40% 80%, rgba(63, 24, 201, 0.05) 0%, transparent 40%);
+        radial-gradient(circle at 20% 50%, rgba(255, 90, 31, 0.07) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 90, 31, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(28, 28, 26, 0.04) 0%, transparent 40%);
     }
 
     /* Footer gradient */
     .footer-gradient {
-      background: linear-gradient(180deg, #0d0730 0%, #120845 50%, #1a0a50 100%);
+      background: linear-gradient(180deg, #1C1C1A 0%, #2a2a27 100%);
     }
 
     .footer-glow {
@@ -398,14 +400,14 @@
       font-size: 3rem;
       font-weight: 800;
       line-height: 1;
-      color: #5B2BFF;
-      font-family: 'Space Grotesk', system-ui, sans-serif;
+      color: #FF5A1F;
+      font-family: 'Archivo Black', sans-serif;
     }
 
     /* Testimonial card */
     .testimonial-card {
-      background: #F7F5FF;
-      border: 1px solid #c4b8ff;
+      background: #EFECE6;
+      border: 1px solid #5A5852;
     }
 
     /* Logo marquee */
@@ -453,10 +455,10 @@
   <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-gray-100/50">
     <nav class="container-lg flex items-center justify-between h-16 lg:h-20">
       <!-- Logo -->
-      <a href="{{ url_for(ep('home')) }}" class="flex items-center gap-2 font-bold text-xl" aria-label="RevForge home">
+      <a href="{{ url_for(ep('home')) }}" class="flex items-center gap-2 font-bold text-xl" aria-label="Grittie home">
         <img
-          src="{{ url_for('static', filename='brand/logos/revforge-wordmark.svg') }}"
-          alt="RevForge"
+          src="{{ url_for('static', filename='brand/logos/grittie-wordmark.svg') }}"
+          alt="Grittie"
           class="h-7 lg:h-8">
       </a>
 
@@ -766,8 +768,8 @@
         <div>
           <a href="{{ url_for(ep('home')) }}" class="inline-block">
             <img
-              src="{{ url_for('static', filename='brand/logos/RevForge-White-logo.svg') }}"
-              alt="RevForge"
+              src="{{ url_for('static', filename='brand/logos/grittie-wordmark-reversed.svg') }}"
+              alt="Grittie"
               class="h-8">
           </a>
           <p class="mt-6 text-lg text-white/70 max-w-md leading-relaxed">
@@ -813,7 +815,7 @@
               <li><a href="/industries/electricians" class="hover:text-white transition">Electricians</a></li>
               <li><a href="/industries/roofing" class="hover:text-white transition">Roofing</a></li>
               <li><a href="/free-tools" class="hover:text-white transition">Free Tools</a></li>
-              <li><a href="/vs-agency" class="hover:text-white transition">RevForge vs Agency</a></li>
+              <li><a href="/vs-agency" class="hover:text-white transition">Grittie vs Agency</a></li>
             </ul>
           </div>
 
@@ -839,7 +841,7 @@
 
       <!-- Bottom section -->
       <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-sm text-white/50">&copy; {{ current_year }} RevForge. All rights reserved.</p>
+        <p class="text-sm text-white/50">&copy; {{ current_year }} Grittie. All rights reserved.</p>
 
         <!-- Social links -->
         <div class="flex items-center gap-4">
@@ -859,19 +861,13 @@
 
   <!-- Inline SVG fallbacks -->
   <script type="text/template" id="fs-logo-fallback">
-    <span class="flex items-center gap-2 font-bold text-xl text-primary-700">
-      <svg class="h-8 w-8" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 28c7-5.4 10.5-9.4 10.5-14.1C26.5 9 24 6.5 20.9 6.5c-2.1 0-3.8 1.1-4.9 2.8-1.1-1.7-2.8-2.8-4.9-2.8C8 6.5 5.5 9 5.5 13.9 5.5 18.6 9 22.6 16 28Z" fill="currentColor"/>
-      </svg>
-      RevForge
+    <span class="flex items-center gap-2 font-bold text-xl" style="font-family:'Archivo Black',sans-serif;color:#1C1C1A;">
+      Grittie
     </span>
   </script>
   <script type="text/template" id="fs-logo-fallback-white">
-    <span class="flex items-center gap-2 font-bold text-xl text-white">
-      <svg class="h-8 w-8" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 28c7-5.4 10.5-9.4 10.5-14.1C26.5 9 24 6.5 20.9 6.5c-2.1 0-3.8 1.1-4.9 2.8-1.1-1.7-2.8-2.8-4.9-2.8C8 6.5 5.5 9 5.5 13.9 5.5 18.6 9 22.6 16 28Z" fill="currentColor"/>
-      </svg>
-      RevForge
+    <span class="flex items-center gap-2 font-bold text-xl text-white" style="font-family:'Archivo Black',sans-serif;">
+      Grittie
     </span>
   </script>
 

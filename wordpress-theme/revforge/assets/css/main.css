@@ -858,8 +858,8 @@ a { color: var(--orange); }
 .feature-section:nth-child(even) .feature-section-inner { direction: rtl; }
 .feature-section:nth-child(even) .feature-section-inner > * { direction: ltr; }
 .feature-section-visual {
-  background: var(--paper);
-  border: 2px solid var(--ink);
+  background: var(--concrete);
+  border: 2px solid var(--charcoal);
   box-shadow: var(--shadow);
   border-radius: var(--radius-lg);
   height: 280px;
@@ -894,7 +894,7 @@ a { color: var(--orange); }
 }
 .benefit-list li::before {
   content: "→";
-  color: var(--violet);
+  color: var(--orange);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -922,7 +922,7 @@ summary::-webkit-details-marker { display: none; }
 summary::after {
   content: "＋";
   font-size: 20px;
-  color: var(--violet);
+  color: var(--orange);
   flex-shrink: 0;
   line-height: 1;
 }
@@ -939,7 +939,7 @@ details > p {
 
 /* === FOOTER === */
 .site-footer {
-  background: var(--ink);
+  background: var(--charcoal);
   color: rgba(255,255,255,.7);
   padding: 64px 0 0;
 }

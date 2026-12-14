@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Set up RevForge lead generation cron jobs.
+Set up Grittie lead generation cron jobs.
 
 Run this on the production server as root:
     cd /home/revforge/flaskapp && python3 scripts/setup_cron_jobs.py
@@ -48,7 +48,7 @@ JOBS = [
     },
 ]
 
-MARKER = "# ── RevForge Lead Generation ──"
+MARKER = "# ── Grittie Lead Generation ──"
 
 
 def get_crontab() -> str:
@@ -87,7 +87,7 @@ def main():
         print("Update VENV_PYTHON in this script to the correct path.")
         sys.exit(1)
 
-    # Strip any existing RevForge block, then append fresh one
+    # Strip any existing Grittie block, then append fresh one
     current = get_crontab()
     lines = current.splitlines()
 

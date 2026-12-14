@@ -1,4 +1,4 @@
-"""Performance timeline: 90-day CPL + spend trend with RevForge start marker."""
+"""Performance timeline: 90-day CPL + spend trend with Grittie start marker."""
 from __future__ import annotations
 
 import logging

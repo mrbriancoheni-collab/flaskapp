@@ -409,7 +409,7 @@ Their intent: {analysis.get('intent')}
 Service they're interested in: {lead.company_name if lead else 'home services'}
 """
 
-        system_prompt = f"""You are a helpful sales assistant for RevForge, a home services marketing platform.
+        system_prompt = f"""You are a helpful sales assistant for Grittie, a home services marketing platform.
 You are responding to prospect email replies professionally and helpfully.
 
 Guidelines:
@@ -420,7 +420,7 @@ Guidelines:
 - If they're not interested, thank them politely
 - Never be pushy or aggressive
 - Use their name when appropriate
-- Sign as "The RevForge Team"
+- Sign as "The Grittie Team"
 
 Context:
 {context}

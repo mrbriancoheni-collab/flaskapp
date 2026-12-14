@@ -1,6 +1,6 @@
 <?php
 /**
- * RevForge theme functions
+ * Grittie theme functions
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -75,7 +75,7 @@ function revforge_enqueue_assets() {
         true
     );
     // Pass app URL to JS (used by dynamic CTAs)
-    wp_localize_script( 'revforge-main', 'RevForge', [
+    wp_localize_script( 'revforge-main', 'Grittie', [
         'appUrl' => esc_url( revforge_app_url() ),
         'ajaxUrl' => esc_url( admin_url( 'admin-ajax.php' ) ),
         'nonce'  => wp_create_nonce( 'revforge_ajax' ),

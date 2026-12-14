@@ -8,7 +8,7 @@ add_filter( 'revforge_faq_schema_items', function() {
     return [
         [
             'question' => 'Do I need a Google Ads account to get started?',
-            'answer'   => 'Yes — RevForge connects to your existing Google Ads account via secure OAuth. If you don\'t have one yet, you can create a free Google Ads account at ads.google.com and connect it during onboarding.',
+            'answer'   => 'Yes — Grittie connects to your existing Google Ads account via secure OAuth. If you don\'t have one yet, you can create a free Google Ads account at ads.google.com and connect it during onboarding.',
         ],
         [
             'question' => 'What happens after my 14-day free trial?',
@@ -20,11 +20,11 @@ add_filter( 'revforge_faq_schema_items', function() {
         ],
         [
             'question' => 'How does the Billboard Ads module work?',
-            'answer'   => 'The Billboard Ads module lets you plan, build, and manage digital out-of-home campaigns entirely within RevForge. Browse screens by city, estimate reach and impressions, generate AI billboard copy, upload your creative, and track campaign performance.',
+            'answer'   => 'The Billboard Ads module lets you plan, build, and manage digital out-of-home campaigns entirely within Grittie. Browse screens by city, estimate reach and impressions, generate AI billboard copy, upload your creative, and track campaign performance.',
         ],
         [
-            'question' => 'Does RevForge actually make changes to my Google Ads campaigns?',
-            'answer'   => 'Only with your permission. By default, RevForge surfaces recommendations in an Action Queue for you to approve with one click. If you enable Autopilot, high-confidence changes can execute automatically — but you set the thresholds and can turn it off at any time.',
+            'question' => 'Does Grittie actually make changes to my Google Ads campaigns?',
+            'answer'   => 'Only with your permission. By default, Grittie surfaces recommendations in an Action Queue for you to approve with one click. If you enable Autopilot, high-confidence changes can execute automatically — but you set the thresholds and can turn it off at any time.',
         ],
     ];
 } );
@@ -140,7 +140,7 @@ get_header(); ?>
                 <details class="faq-item">
                     <summary class="faq-question">Do I need a Google Ads account to get started?</summary>
                     <div class="faq-answer">
-                        <p>Yes — RevForge connects to your existing Google Ads account via secure OAuth. If you don't have one yet, you can create a free Google Ads account at ads.google.com and connect it during onboarding. RevForge guides you through the whole setup.</p>
+                        <p>Yes — Grittie connects to your existing Google Ads account via secure OAuth. If you don't have one yet, you can create a free Google Ads account at ads.google.com and connect it during onboarding. Grittie guides you through the whole setup.</p>
                     </div>
                 </details>
 
@@ -161,14 +161,14 @@ get_header(); ?>
                 <details class="faq-item">
                     <summary class="faq-question">How does the Billboard Ads module work?</summary>
                     <div class="faq-answer">
-                        <p>The Billboard Ads module lets you plan, build, and manage digital out-of-home campaigns entirely within RevForge. Browse screens by city, estimate reach and impressions, generate AI billboard copy, upload your creative, and track campaign performance — all without a media buyer or agency.</p>
+                        <p>The Billboard Ads module lets you plan, build, and manage digital out-of-home campaigns entirely within Grittie. Browse screens by city, estimate reach and impressions, generate AI billboard copy, upload your creative, and track campaign performance — all without a media buyer or agency.</p>
                     </div>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does RevForge actually make changes to my Google Ads campaigns?</summary>
+                    <summary class="faq-question">Does Grittie actually make changes to my Google Ads campaigns?</summary>
                     <div class="faq-answer">
-                        <p>Only with your permission. By default, RevForge surfaces recommendations in an Action Queue for you to approve with one click. If you enable Autopilot for specific action types, high-confidence changes (like adding negative keywords) can execute automatically — but you set the thresholds and can turn it off at any time.</p>
+                        <p>Only with your permission. By default, Grittie surfaces recommendations in an Action Queue for you to approve with one click. If you enable Autopilot for specific action types, high-confidence changes (like adding negative keywords) can execute automatically — but you set the thresholds and can turn it off at any time.</p>
                     </div>
                 </details>
 

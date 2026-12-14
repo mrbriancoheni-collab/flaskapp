@@ -1,11 +1,11 @@
 {% extends 'base_app.html' %}
-{% block title %}Autopilot Settings – RevForge{% endblock %}
+{% block title %}Autopilot Settings – Grittie{% endblock %}
 {% block content %}
 <div class="w-full max-w-2xl">
 
   <div class="mb-6">
     <h1 class="text-2xl font-semibold text-gray-900">Autopilot Settings</h1>
-    <p class="text-sm text-gray-500 mt-1">Control what RevForge applies to your campaigns automatically.</p>
+    <p class="text-sm text-gray-500 mt-1">Control what Grittie applies to your campaigns automatically.</p>
   </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -24,7 +24,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-semibold text-gray-900">Enable Autopilot</h2>
-          <p class="text-sm text-gray-500 mt-0.5">Let RevForge apply low-risk improvements automatically.</p>
+          <p class="text-sm text-gray-500 mt-0.5">Let Grittie apply low-risk improvements automatically.</p>
         </div>
         <label class="relative inline-flex items-center cursor-pointer">
           <input type="checkbox" name="autopilot_enabled" id="autopilot_toggle"
@@ -41,7 +41,7 @@
     <!-- Automation risk levels -->
     <div class="bg-white border rounded-xl p-6 mb-4">
       <h2 class="text-base font-semibold text-gray-900 mb-1">Auto-Execute Risk Level</h2>
-      <p class="text-sm text-gray-500 mb-4">Higher levels allow RevForge to act without asking you first.</p>
+      <p class="text-sm text-gray-500 mb-4">Higher levels allow Grittie to act without asking you first.</p>
       <div class="space-y-3">
         <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:border-green-400 transition has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
           <input type="checkbox" name="auto_execute_low" id="auto_low"
@@ -65,7 +65,7 @@
     <!-- Optimization goal -->
     <div class="bg-white border rounded-xl p-6 mb-4">
       <h2 class="text-base font-semibold text-gray-900 mb-1">Optimization Goal</h2>
-      <p class="text-sm text-gray-500 mb-4">What should RevForge prioritize when making decisions?</p>
+      <p class="text-sm text-gray-500 mb-4">What should Grittie prioritize when making decisions?</p>
       <div class="grid grid-cols-2 gap-3">
         {% for val, label, desc in [
           ('lower_cpl', 'Lower CPL', 'Reduce cost per lead'),
@@ -86,7 +86,7 @@
     <!-- Budget change limit -->
     <div class="bg-white border rounded-xl p-6 mb-6">
       <h2 class="text-base font-semibold text-gray-900 mb-1">Max Budget Change</h2>
-      <p class="text-sm text-gray-500 mb-4">Limit how much RevForge can adjust daily budgets per campaign automatically (0–$500/day).</p>
+      <p class="text-sm text-gray-500 mb-4">Limit how much Grittie can adjust daily budgets per campaign automatically (0–$500/day).</p>
       <div class="flex items-center gap-3">
         <span class="text-sm text-gray-700">$</span>
         <input type="range" name="budget_change_limit" id="budget_slider"

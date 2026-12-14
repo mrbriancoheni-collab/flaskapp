@@ -122,7 +122,7 @@ function revforge_schema_jsonld() {
         '@context'      => 'https://schema.org',
         '@type'         => 'Organization',
         '@id'           => home_url( '/#organization' ),
-        'name'          => 'RevForge',
+        'name'          => 'Grittie',
         'url'           => home_url( '/' ),
         'logo'          => [
             '@type' => 'ImageObject',
@@ -170,7 +170,7 @@ function revforge_schema_jsonld() {
             'publisher'       => [
                 '@type' => 'Organization',
                 '@id'   => home_url( '/#organization' ),
-                'name'  => 'RevForge',
+                'name'  => 'Grittie',
                 'logo'  => [ '@type' => 'ImageObject', 'url' => $logo_url ],
             ],
             'mainEntityOfPage' => [ '@type' => 'WebPage', '@id' => get_permalink() ],
@@ -216,7 +216,7 @@ function revforge_schema_jsonld() {
         $schemas[] = [
             '@context' => 'https://schema.org',
             '@type'    => 'HowTo',
-            'name'     => 'How to set up RevForge for your Google Ads',
+            'name'     => 'How to set up Grittie for your Google Ads',
             'step'     => $steps,
         ];
     }
@@ -226,7 +226,7 @@ function revforge_schema_jsonld() {
         $schemas[] = [
             '@context'            => 'https://schema.org',
             '@type'               => 'SoftwareApplication',
-            'name'                => 'RevForge',
+            'name'                => 'Grittie',
             'applicationCategory' => 'BusinessApplication',
             'operatingSystem'     => 'Web',
             'offers'              => [

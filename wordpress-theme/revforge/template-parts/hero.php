@@ -9,7 +9,7 @@
                 </span>
             </div>
             <h1 class="hero__headline">Stop Wasting Ad Budget.<br>Start Winning Local Leads.</h1>
-            <p class="hero__sub">RevForge automates your Google Ads for HVAC, plumbing, roofing and other trade businesses &mdash; so you show up first and pay less per lead.</p>
+            <p class="hero__sub">Grittie automates your Google Ads for HVAC, plumbing, roofing and other trade businesses &mdash; so you show up first and pay less per lead.</p>
             <div class="hero__actions">
                 <a href="/app/register" class="btn btn-white btn-lg">
                     Start Free &mdash; No Credit Card
@@ -19,7 +19,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
             </div>
-            <p class="hero__trust">Join 1,200+ trade contractors already growing with RevForge</p>
+            <p class="hero__trust">Join 1,200+ trade contractors already growing with Grittie</p>
         </div>
 
         <div class="hero__visual" aria-hidden="true">
@@ -28,7 +28,7 @@
                     <div class="dashboard-mock__dots">
                         <span></span><span></span><span></span>
                     </div>
-                    <span class="dashboard-mock__title">RevForge — Campaign Overview</span>
+                    <span class="dashboard-mock__title">Grittie — Campaign Overview</span>
                 </div>
                 <div class="dashboard-mock__body">
                     <div class="mock-stats-row">

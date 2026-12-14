@@ -41,7 +41,7 @@ get_header(); ?>
             else : ?>
                 <div class="sidebar-cta">
                     <h3>Grow your trade business</h3>
-                    <p>RevForge automates your Google Ads so you can focus on the job.</p>
+                    <p>Grittie automates your Google Ads so you can focus on the job.</p>
                     <a href="<?php echo revforge_app_url(); ?>register" class="btn btn-primary btn-block">Try Free for 14 Days</a>
                 </div>
             <?php endif; ?>

@@ -1,4 +1,4 @@
-// RevForge Service Worker
+// Grittie Service Worker
 // Version 1.0
 
 const CACHE_NAME = 'revforge-v1';

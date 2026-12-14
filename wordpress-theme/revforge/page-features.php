@@ -8,15 +8,15 @@ add_filter( 'revforge_howto_schema_steps', function() {
     return [
         [
             'name' => 'Connect your Google Ads account',
-            'text' => 'Sign up for RevForge and connect your Google Ads account via secure OAuth. RevForge imports your campaigns, ad groups, and keywords automatically.',
+            'text' => 'Sign up for Grittie and connect your Google Ads account via secure OAuth. Grittie imports your campaigns, ad groups, and keywords automatically.',
         ],
         [
             'name' => 'Review AI recommendations in the Action Queue',
-            'text' => 'RevForge\'s AI analyzes your account and surfaces bid adjustments, negative keywords, and budget optimizations. Approve actions with one click.',
+            'text' => 'Grittie\'s AI analyzes your account and surfaces bid adjustments, negative keywords, and budget optimizations. Approve actions with one click.',
         ],
         [
             'name' => 'Generate high-quality ad copy with the RSA Generator',
-            'text' => 'Enter your trade, city, and selling points. RevForge generates Google-compliant headlines and descriptions in seconds, with quality scoring tips.',
+            'text' => 'Enter your trade, city, and selling points. Grittie generates Google-compliant headlines and descriptions in seconds, with quality scoring tips.',
         ],
         [
             'name' => 'Optionally plan billboard campaigns',
@@ -37,7 +37,7 @@ get_header(); ?>
         <div class="container page-hero__inner">
             <div class="page-hero__badge">Platform Features</div>
             <h1 class="page-hero__title">Everything you need to dominate local Google Ads</h1>
-            <p class="page-hero__sub">RevForge combines AI automation, smart budgeting, and OOH planning into one platform built exclusively for trade contractors.</p>
+            <p class="page-hero__sub">Grittie combines AI automation, smart budgeting, and OOH planning into one platform built exclusively for trade contractors.</p>
             <div class="page-hero__actions">
                 <a href="<?php echo revforge_app_url(); ?>register" class="btn btn-white">Start Free Trial</a>
                 <a href="<?php echo esc_url( home_url( '/pricing' ) ); ?>" class="btn btn-outline-white">See Pricing</a>
@@ -54,7 +54,7 @@ get_header(); ?>
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                     </div>
                     <h2 class="feature-row__title">Google Ads AI Autopilot</h2>
-                    <p class="feature-row__desc">RevForge's AI monitors your campaigns around the clock — adjusting bids, pausing underperformers, and surfacing opportunities before your budget evaporates on bad clicks.</p>
+                    <p class="feature-row__desc">Grittie's AI monitors your campaigns around the clock — adjusting bids, pausing underperformers, and surfacing opportunities before your budget evaporates on bad clicks.</p>
                     <ul class="feature-row__benefits">
                         <li>Automatic bid adjustments based on time-of-day and device performance</li>
                         <li>Anomaly detection flags unusual spend spikes within hours, not days</li>
@@ -79,7 +79,7 @@ get_header(); ?>
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     </div>
                     <h2 class="feature-row__title">RSA Copy Generator</h2>
-                    <p class="feature-row__desc">Stop staring at a blank ad form. Enter your trade, city, and a few selling points — RevForge's AI generates 15 Google-compliant headlines and 4 descriptions in seconds.</p>
+                    <p class="feature-row__desc">Stop staring at a blank ad form. Enter your trade, city, and a few selling points — Grittie's AI generates 15 Google-compliant headlines and 4 descriptions in seconds.</p>
                     <ul class="feature-row__benefits">
                         <li>Trade-specific language that resonates with homeowners searching now</li>
                         <li>Automatically enforces Google's 30-char headline / 90-char description limits</li>
@@ -136,7 +136,7 @@ get_header(); ?>
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
                     </div>
                     <h2 class="feature-row__title">Smart Budget Optimizer</h2>
-                    <p class="feature-row__desc">Stop guessing how much to spend and where. RevForge analyzes your campaign data and automatically reallocates budget from underperforming campaigns to your best-performing ones.</p>
+                    <p class="feature-row__desc">Stop guessing how much to spend and where. Grittie analyzes your campaign data and automatically reallocates budget from underperforming campaigns to your best-performing ones.</p>
                     <ul class="feature-row__benefits">
                         <li>Seasonal budget recommendations based on your trade's demand curves</li>
                         <li>Campaign-level ROI scoring shows exactly where your money is going</li>
@@ -164,7 +164,7 @@ get_header(); ?>
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
                     </div>
                     <h2 class="feature-row__title">Negative Keyword Engine</h2>
-                    <p class="feature-row__desc">Every irrelevant click costs you money. RevForge automatically mines your search term reports, identifies wasteful queries, and adds them as negatives — saving hundreds every month.</p>
+                    <p class="feature-row__desc">Every irrelevant click costs you money. Grittie automatically mines your search term reports, identifies wasteful queries, and adds them as negatives — saving hundreds every month.</p>
                     <ul class="feature-row__benefits">
                         <li>Trade-specific negative keyword libraries for 12 contractor types</li>
                         <li>Automatic detection of DIY, competitor, and geographic mismatches</li>

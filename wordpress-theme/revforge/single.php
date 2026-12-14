@@ -84,9 +84,9 @@ get_header(); ?>
                 </div>
                 <div class="inline-cta__text">
                     <strong>Ready to put your Google Ads on autopilot?</strong>
-                    <span>RevForge handles the optimization — you handle the jobs.</span>
+                    <span>Grittie handles the optimization — you handle the jobs.</span>
                 </div>
-                <a href="<?php echo revforge_app_url(); ?>register" class="btn btn-primary">Try RevForge Free</a>
+                <a href="<?php echo revforge_app_url(); ?>register" class="btn btn-primary">Try Grittie Free</a>
             </div>
         </div>
     </div>

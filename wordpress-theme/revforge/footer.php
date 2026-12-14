@@ -5,11 +5,11 @@
         <div class="container footer-grid">
 
             <div class="footer-brand">
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="footer-logo" aria-label="RevForge Home">
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="footer-logo" aria-label="Grittie Home">
                     <svg width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M12.5 2L4 13h7l-1.5 7L18 9h-7l1.5-7z" fill="#34a85a" stroke="#34a85a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span>RevForge</span>
+                    <span>Grittie</span>
                 </a>
                 <p class="footer-tagline">Google Ads automation built for trade contractors. Win more local leads, spend less doing it.</p>
                 <div class="footer-social">
@@ -57,7 +57,7 @@
 
     <div class="footer-bottom">
         <div class="container footer-bottom-inner">
-            <p class="footer-copy">&copy; <?php echo date( 'Y' ); ?> RevForge. All rights reserved.</p>
+            <p class="footer-copy">&copy; <?php echo date( 'Y' ); ?> Grittie. All rights reserved.</p>
             <a href="<?php echo revforge_app_url(); ?>" class="footer-app-link">App Login &rarr;</a>
         </div>
     </div>

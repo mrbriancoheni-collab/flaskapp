@@ -45,15 +45,15 @@ def test_mailgun_connection(recipient_email):
     print(f"URL: {url}")
 
     data = {
-        "from": f"RevForge Test <postmaster@{domain}>",
+        "from": f"Grittie Test <postmaster@{domain}>",
         "to": recipient_email,
-        "subject": f"Test Email from RevForge - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        "subject": f"Test Email from Grittie - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         "text": f"This is a test email.\n\nRecipient: {recipient_email}\nTime: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         "html": f"""
         <html>
         <body style="font-family: Arial, sans-serif; padding: 20px;">
             <h2 style="color: #7c3aed;">✅ Test Email Successful!</h2>
-            <p>This is a test email from RevForge.</p>
+            <p>This is a test email from Grittie.</p>
             <p><strong>Recipient:</strong> {recipient_email}<br>
             <strong>Domain:</strong> {domain}<br>
             <strong>Time:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>

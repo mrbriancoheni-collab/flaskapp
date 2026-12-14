@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 import requests
 
 TIMEOUT = 10
-UA = "RevForge-AEO/1.0"
+UA = "Grittie-AEO/1.0"
 
 
 def _fetch(url: str) -> Optional[str]:

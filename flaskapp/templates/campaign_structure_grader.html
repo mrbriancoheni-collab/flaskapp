@@ -1,5 +1,5 @@
 {% extends "base_public.html" %}
-{% block title %}Google Ads Campaign Structure Grader for Trade Contractors | RevForge{% endblock %}
+{% block title %}Google Ads Campaign Structure Grader for Trade Contractors | Grittie{% endblock %}
 {% block meta_description %}Free Google Ads campaign structure grader for HVAC, plumbing, electrical, and roofing contractors. Get an instant score, red flags, and a recommended campaign hierarchy for your trade.{% endblock %}
 
 {% block head_extra %}
@@ -13,7 +13,7 @@
   "operatingSystem": "Any",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "description": "Free tool that grades your Google Ads campaign structure and gives trade-specific recommendations for HVAC, plumbing, electrical, roofing, and other trade contractors.",
-  "provider": { "@type": "Organization", "name": "RevForge", "url": "https://getrevforge.io" }
+  "provider": { "@type": "Organization", "name": "Grittie", "url": "https://getrevforge.io" }
 }
 </script>
 <style>
@@ -374,14 +374,14 @@
     <div class="cta-section">
       <div class="inline-flex items-center gap-2 text-sm font-semibold px-3 py-1 rounded-full mb-4"
            style="background: rgba(255,255,255,0.15); color: #fff;">
-        <i class="fa-solid fa-bolt"></i> RevForge AI
+        <i class="fa-solid fa-bolt"></i> Grittie AI
       </div>
-      <h2 class="text-2xl lg:text-3xl font-extrabold mb-3">RevForge builds and maintains the ideal campaign structure for your trade automatically.</h2>
+      <h2 class="text-2xl lg:text-3xl font-extrabold mb-3">Grittie builds and maintains the ideal campaign structure for your trade automatically.</h2>
       <p class="text-green-100 mb-6 max-w-xl mx-auto">
-        No PPC expertise required. RevForge builds a properly structured account from day one — branded campaigns, service-level ad groups, trade-specific negatives, and RSAs — then continuously optimizes it.
+        No PPC expertise required. Grittie builds a properly structured account from day one — branded campaigns, service-level ad groups, trade-specific negatives, and RSAs — then continuously optimizes it.
       </p>
       <a href="/signup" class="rf-btn-amber text-base px-8 py-3">
-        See RevForge in Action <i class="fa-solid fa-arrow-right"></i>
+        See Grittie in Action <i class="fa-solid fa-arrow-right"></i>
       </a>
     </div>
   </div>
@@ -690,8 +690,8 @@
     const descs = {A:'Your account structure is well-optimized. Focus on continuous testing.',B:'Good foundation. A few structural improvements could meaningfully lower your CPL.',C:'Functional but leaving money on the table. Fix the action items below.',D:'Significant structural issues are likely driving up your cost per lead.',F:'Your account structure is causing wasted spend. A rebuild will have immediate impact.'};
     document.getElementById('gradeDesc').textContent = descs[g.grade] || '';
 
-    if (window.RevForgeTracker) {
-      RevForgeTracker.logToolUse('campaign-structure-grader', {trade: trade, campaigns: numCampaigns, adGroups: numAdGroups, keywords: numKeywords}, {grade: g.grade, score: total}, trade, '');
+    if (window.GrittieTracker) {
+      GrittieTracker.logToolUse('campaign-structure-grader', {trade: trade, campaigns: numCampaigns, adGroups: numAdGroups, keywords: numKeywords}, {grade: g.grade, score: total}, trade, '');
       if (!sessionStorage.getItem('rf_cap_structure')) {
         sessionStorage.setItem('rf_cap_structure', '1');
         setTimeout(function() { if (window.rfShowEmailModal) rfShowEmailModal('campaign-structure-grader', 'Grade ' + g.grade + ' (' + total + '/100) for ' + trade, trade); }, 1800);

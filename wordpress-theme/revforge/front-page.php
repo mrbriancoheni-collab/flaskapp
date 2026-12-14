@@ -7,7 +7,7 @@ get_header(); ?>
 <main id="main">
     <?php get_template_part( 'template-parts/hero' ); ?>
 
-    <?php get_template_part( 'template-parts/features-grid' ); ?>
+    <?php get_template_part( 'template-parts/product-agents' ); ?>
 
     <section class="trusted-strip">
         <div class="container">

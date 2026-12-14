@@ -2,9 +2,9 @@
     <div class="container hero-inner">
 
         <div class="hero-content">
-            <div class="hero-eyebrow">Built for trade contractors</div>
-            <h1>Stop Wasting Ad Budget.<br>Start Winning Local Leads.</h1>
-            <p class="hero-sub">Grittie puts your advertising on autopilot — AI that runs your campaigns, tracks your leads, and grows your local business while you stay on the job.</p>
+            <div class="hero-eyebrow">AI marketing platform</div>
+            <h1>AI agents that run your marketing.<br>You run your business.</h1>
+            <p class="hero-sub">Google Ads, Facebook, and your website — each powered by a dedicated AI agent that works 24/7 to grow your local trade business.</p>
             <div class="hero-actions">
                 <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn btn-primary btn-lg">
                     Start Free &mdash; No Credit Card

@@ -23,12 +23,12 @@
             </div>
 
             <div class="footer-col">
-                <h4 class="footer-col-title">Product</h4>
+                <h4 class="footer-col-title">Agents</h4>
                 <ul class="footer-links">
-                    <li><a href="<?php echo esc_url( home_url( '/features' ) ); ?>">Features</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/google-ads' ) ); ?>">Google Ads Agent</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/facebook-ads' ) ); ?>">Facebook Ads Agent</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/website' ) ); ?>">Website Agent</a></li>
                     <li><a href="<?php echo esc_url( home_url( '/pricing' ) ); ?>">Pricing</a></li>
-                    <li><a href="<?php echo revforge_app_url(); ?>register">Free Trial</a></li>
-                    <li><a href="<?php echo revforge_app_url(); ?>">App Login</a></li>
                 </ul>
             </div>
 

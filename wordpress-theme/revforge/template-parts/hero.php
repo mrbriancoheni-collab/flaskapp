@@ -2,9 +2,9 @@
     <div class="container hero-inner">
 
         <div class="hero-content">
-            <div class="hero-eyebrow">AI marketing platform</div>
+            <div class="hero-eyebrow">Trade Services Marketing Command Center</div>
             <h1>AI agents that run your marketing. You run your&nbsp;business.</h1>
-            <p class="hero-sub">Google Ads, Facebook, and your website — each powered by a dedicated AI agent that works 24/7 to grow your local trade business.</p>
+            <p class="hero-sub">One command center for every channel — Google Ads, Facebook, local search, your website. Expert AI management built specifically for trade contractors.</p>
             <div class="hero-actions">
                 <a href="<?php echo esc_url( revforge_app_url() . 'register' ); ?>" class="btn btn-primary btn-lg">
                     Start Free &mdash; No Credit Card

@@ -53,6 +53,7 @@
                 echo '<li><a href="' . esc_url( home_url( '/linkedin-ads' ) ) . '">LinkedIn Agent</a></li>';
                 echo '<li><a href="' . esc_url( home_url( '/creative-studio' ) ) . '">AI Creative Studio</a></li>';
                 echo '</ul></li>';
+                echo '<li><a href="' . esc_url( home_url( '/features' ) ) . '">Full Platform</a></li>';
                 echo '<li><a href="' . esc_url( home_url( '/pricing' ) ) . '">Pricing</a></li>';
                 echo '<li><a href="' . esc_url( home_url( '/blog' ) ) . '">Blog</a></li>';
                 echo '<li><a href="' . esc_url( home_url( '/about' ) ) . '">About</a></li>';
@@ -85,6 +86,7 @@
             <li><a href="<?php echo esc_url( home_url( '/reputation' ) ); ?>">Reputation Agent</a></li>
             <li><a href="<?php echo esc_url( home_url( '/linkedin-ads' ) ); ?>">LinkedIn Agent</a></li>
             <li><a href="<?php echo esc_url( home_url( '/creative-studio' ) ); ?>">AI Creative Studio</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/features' ) ); ?>">Full Platform</a></li>
             <li><a href="<?php echo esc_url( home_url( '/pricing' ) ); ?>">Pricing</a></li>
             <li><a href="<?php echo esc_url( home_url( '/blog' ) ); ?>">Blog</a></li>
             <li><a href="<?php echo esc_url( home_url( '/about' ) ); ?>">About</a></li>

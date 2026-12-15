@@ -65,13 +65,13 @@ function revforge_enqueue_assets() {
         'revforge-main',
         get_template_directory_uri() . '/assets/css/main.css',
         [ 'revforge-fonts' ],
-        '1.5.0'
+        '1.6.0'
     );
     wp_enqueue_script(
         'revforge-main',
         get_template_directory_uri() . '/assets/js/main.js',
         [],
-        '1.1.0',
+        '1.2.0',
         true
     );
     // Pass app URL to JS (used by dynamic CTAs)

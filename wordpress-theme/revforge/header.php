@@ -43,10 +43,20 @@
             'container_id'   => 'primary-nav',
             'fallback_cb'    => function() {
                 echo '<nav class="primary-nav-wrap" id="primary-nav"><ul class="primary-nav">';
-                echo '<li><a href="' . esc_url( home_url( '/' ) ) . '">Home</a></li>';
-                echo '<li><a href="' . esc_url( home_url( '/features' ) ) . '">Features</a></li>';
+                echo '<li class="menu-item-has-children"><a href="#">Products</a><ul class="sub-menu">';
+                echo '<li><a href="' . esc_url( home_url( '/google-ads' ) ) . '">Google Ads Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/facebook-ads' ) ) . '">Facebook &amp; Instagram Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/website' ) ) . '">Website Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/local-services-ads' ) ) . '">Local Services Ads Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/google-business-profile' ) ) . '">Google Business Profile Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/reputation' ) ) . '">Reputation Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/linkedin-ads' ) ) . '">LinkedIn Agent</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/creative-studio' ) ) . '">AI Creative Studio</a></li>';
+                echo '</ul></li>';
+                echo '<li><a href="' . esc_url( home_url( '/features' ) ) . '">Full Platform</a></li>';
                 echo '<li><a href="' . esc_url( home_url( '/pricing' ) ) . '">Pricing</a></li>';
                 echo '<li><a href="' . esc_url( home_url( '/blog' ) ) . '">Blog</a></li>';
+                echo '<li><a href="' . esc_url( home_url( '/about' ) ) . '">About</a></li>';
                 echo '</ul></nav>';
             },
         ] );
@@ -68,9 +78,18 @@
     <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
         <ul class="mobile-nav-list">
             <li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/features' ) ); ?>">Features</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/google-ads' ) ); ?>">Google Ads Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/facebook-ads' ) ); ?>">Facebook &amp; Instagram Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/website' ) ); ?>">Website Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/local-services-ads' ) ); ?>">Local Services Ads Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/google-business-profile' ) ); ?>">Google Business Profile Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/reputation' ) ); ?>">Reputation Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/linkedin-ads' ) ); ?>">LinkedIn Agent</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/creative-studio' ) ); ?>">AI Creative Studio</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/features' ) ); ?>">Full Platform</a></li>
             <li><a href="<?php echo esc_url( home_url( '/pricing' ) ); ?>">Pricing</a></li>
             <li><a href="<?php echo esc_url( home_url( '/blog' ) ); ?>">Blog</a></li>
+            <li><a href="<?php echo esc_url( home_url( '/about' ) ); ?>">About</a></li>
         </ul>
         <div class="mobile-nav-cta">
             <a href="<?php echo revforge_app_url(); ?>login" class="btn btn-outline btn-block">Log in</a>

@@ -11,7 +11,7 @@
                     </svg>
                     <span>Grittie</span>
                 </a>
-                <p class="footer-tagline">Google Ads automation built for trade contractors. Win more local leads, spend less doing it.</p>
+                <p class="footer-tagline">Trade services marketing command center. Expert AI management of every channel — built for contractors.</p>
                 <div class="footer-social">
                     <a href="#" aria-label="Twitter/X" class="social-link">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -23,12 +23,12 @@
             </div>
 
             <div class="footer-col">
-                <h4 class="footer-col-title">Product</h4>
+                <h4 class="footer-col-title">Agents</h4>
                 <ul class="footer-links">
-                    <li><a href="<?php echo esc_url( home_url( '/features' ) ); ?>">Features</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/google-ads' ) ); ?>">Google Ads Agent</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/facebook-ads' ) ); ?>">Facebook Ads Agent</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/website' ) ); ?>">Website Agent</a></li>
                     <li><a href="<?php echo esc_url( home_url( '/pricing' ) ); ?>">Pricing</a></li>
-                    <li><a href="<?php echo revforge_app_url(); ?>register">Free Trial</a></li>
-                    <li><a href="<?php echo revforge_app_url(); ?>">App Login</a></li>
                 </ul>
             </div>
 

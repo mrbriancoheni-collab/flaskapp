@@ -50,14 +50,11 @@ def index_php_redirect():
 
 @main_bp.route("/", methods=["GET"], endpoint="home")
 def home():
-    try:
-        return render_template("home.html")
-    except Exception:
-        return (
-            "<!doctype html><html><head><title>Grittie</title></head>"
-            "<body><h1>Grittie</h1><p>Server is running.</p>"
-            "<p><a href='/_deploy_check'>/_deploy_check</a></p></body></html>"
-        ), 200
+    from flask_login import current_user
+    from flask import redirect, url_for
+    if current_user.is_authenticated:
+        return redirect(url_for("account.dashboard"))
+    return redirect(url_for("auth.login"))
 
 
 @main_bp.route("/test", methods=["GET"], endpoint="test")

@@ -150,7 +150,7 @@ def analyze_website(url: str) -> tuple[Optional[dict], Optional[str]]:
                 }
             ],
         )
-        raw = message.content[0].text.strip()
+        raw = next(b.text for b in message.content if hasattr(b, "text")).strip()
     except Exception as e:
         logger.warning("Claude API call failed: %s", e)
         return None, f"Analysis failed: {e}"

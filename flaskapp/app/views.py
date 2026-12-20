@@ -53,8 +53,8 @@ def home():
     from flask_login import current_user
     from flask import redirect, url_for
     if current_user.is_authenticated:
-        return redirect(url_for("account.dashboard"))
-    return redirect(url_for("auth.login"))
+        return redirect(url_for("account_bp.dashboard"))
+    return redirect(url_for("auth_bp.login"))
 
 
 @main_bp.route("/test", methods=["GET"], endpoint="test")

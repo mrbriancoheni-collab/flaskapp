@@ -23,38 +23,38 @@ class Config:
     STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY") or os.environ.get("STRIPE_PUBLIC_KEY", "")
     STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 
-    # ── Tier: Growth ($99/mo · $79/mo annual) ───────────────────────────────
-    STRIPE_GROWTH_MONTHLY_PRICE_ID = os.environ.get("STRIPE_GROWTH_MONTHLY_PRICE_ID", "")
-    STRIPE_GROWTH_YEARLY_PRICE_ID  = os.environ.get("STRIPE_GROWTH_YEARLY_PRICE_ID", "")
-    STRIPE_GROWTH_MONTHLY_LINK     = os.environ.get("STRIPE_GROWTH_MONTHLY_LINK", "")
-    STRIPE_GROWTH_YEARLY_LINK      = os.environ.get("STRIPE_GROWTH_YEARLY_LINK", "")
+    # ── Tier: AI Only ────────────────────────────────────────────────────────
+    STRIPE_AI_ONLY_PRICE_ID = os.environ.get("STRIPE_AI_ONLY_PRICE_ID", "")
+    STRIPE_AI_ONLY_LINK     = os.environ.get("STRIPE_AI_ONLY_LINK", "")
 
-    # ── Tier: Pro ($249/mo · $199/mo annual) ────────────────────────────────
-    STRIPE_PRO_MONTHLY_PRICE_ID = os.environ.get("STRIPE_PRO_MONTHLY_PRICE_ID", "")
-    STRIPE_PRO_YEARLY_PRICE_ID  = os.environ.get("STRIPE_PRO_YEARLY_PRICE_ID", "")
-    STRIPE_PRO_MONTHLY_LINK     = os.environ.get("STRIPE_PRO_MONTHLY_LINK", "")
-    STRIPE_PRO_YEARLY_LINK      = os.environ.get("STRIPE_PRO_YEARLY_LINK", "")
-
-    # ── Tier: Managed ($997/mo) ──────────────────────────────────────────────
-    STRIPE_MANAGED_MONTHLY_PRICE_ID = os.environ.get("STRIPE_MANAGED_MONTHLY_PRICE_ID", "")
-    STRIPE_MANAGED_MONTHLY_LINK     = os.environ.get("STRIPE_MANAGED_MONTHLY_LINK", "")
+    # ── Tier: AI + Human ────────────────────────────────────────────────────
+    STRIPE_AI_HUMAN_PRICE_ID = os.environ.get("STRIPE_AI_HUMAN_PRICE_ID", "")
+    STRIPE_AI_HUMAN_LINK     = os.environ.get("STRIPE_AI_HUMAN_LINK", "")
 
     # ── Lifetime Deal (one-time payments — limited time offers) ─────────────
     STRIPE_LIFETIME_499_PRICE_ID = os.environ.get("STRIPE_LIFETIME_499_PRICE_ID", "")
     STRIPE_LIFETIME_999_PRICE_ID = os.environ.get("STRIPE_LIFETIME_999_PRICE_ID", "")
 
-    # ── Legacy price IDs (existing customers — do not remove) ───────────────
-    # Old single-tier setup: monthly=$250, annual=$2,400/yr
+    # ── Internal aliases used by checkout routes ─────────────────────────────
+    # 'monthly' plan → AI Only; 'yearly' plan → AI + Human
     STRIPE_MONTHLY_PRICE_ID = (
-        os.environ.get("STRIPE_MONTHLY_PRICE_ID")
+        os.environ.get("STRIPE_AI_ONLY_PRICE_ID")
+        or os.environ.get("STRIPE_MONTHLY_PRICE_ID")
         or os.environ.get("STRIPE_PRICE_BASIC", "")
     )
     STRIPE_YEARLY_PRICE_ID = (
-        os.environ.get("STRIPE_YEARLY_PRICE_ID")
+        os.environ.get("STRIPE_AI_HUMAN_PRICE_ID")
+        or os.environ.get("STRIPE_YEARLY_PRICE_ID")
         or os.environ.get("STRIPE_PRICE_PRO", "")
     )
-    STRIPE_MONTHLY_LINK = os.environ.get("STRIPE_MONTHLY_LINK", "")
-    STRIPE_YEARLY_LINK  = os.environ.get("STRIPE_YEARLY_LINK", "")
+    STRIPE_MONTHLY_LINK = (
+        os.environ.get("STRIPE_AI_ONLY_LINK")
+        or os.environ.get("STRIPE_MONTHLY_LINK", "")
+    )
+    STRIPE_YEARLY_LINK = (
+        os.environ.get("STRIPE_AI_HUMAN_LINK")
+        or os.environ.get("STRIPE_YEARLY_LINK", "")
+    )
 
     # Google Ads API configuration (for existing integrations)
     GOOGLE_ADS_DEVELOPER_TOKEN = os.getenv("GOOGLE_ADS_DEVELOPER_TOKEN") or None

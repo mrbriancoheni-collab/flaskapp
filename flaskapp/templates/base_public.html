@@ -6,22 +6,22 @@
   <title>{% block title %}Grittie — AI Marketing for the Trades{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}Grittie is AI marketing for the trades. AI-powered ads, local SEO, reputation, and lead follow-up — all in one place. HVAC, plumbing, electrical, roofing, and more.{% endblock %}">
   <meta name="robots" content="{% block meta_robots %}index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1{% endblock %}">
-  <link rel="canonical" href="{% block canonical %}https://getrevforge.io{{ request.path }}{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}https://grittie.io{{ request.path }}{% endblock %}">
 
   <!-- Open Graph -->
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="Grittie">
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
-  <meta property="og:image" content="{% block og_image %}https://getrevforge.io/static/img/og-default.png{% endblock %}">
-  <meta property="og:url" content="https://getrevforge.io{{ request.path }}">
+  <meta property="og:image" content="{% block og_image %}https://grittie.io/static/img/og-default.png{% endblock %}">
+  <meta property="og:url" content="https://grittie.io{{ request.path }}">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@grittie">
   <meta name="twitter:title" content="{% block twitter_title %}{{ self.title() }}{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}{{ self.meta_description() }}{% endblock %}">
-  <meta name="twitter:image" content="{% block twitter_image %}https://getrevforge.io/static/img/og-default.png{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}https://grittie.io/static/img/og-default.png{% endblock %}">
 
   <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}">
   <meta name="facebook-domain-verification" content="pu3qyk43a95ad4bgi13g8wd0xn81ot" />
@@ -33,10 +33,10 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Grittie",
-    "url": "https://getrevforge.io",
+    "url": "https://grittie.io",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://getrevforge.io/static/brand/logos/grittie-wordmark.svg",
+      "url": "https://grittie.io/static/brand/logos/grittie-wordmark.svg",
       "width": 200,
       "height": 40
     },
@@ -50,7 +50,7 @@
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "customer support",
-      "url": "https://getrevforge.io/contact",
+      "url": "https://grittie.io/contact",
       "availableLanguage": "English"
     },
     "areaServed": {
@@ -84,13 +84,13 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Grittie",
-    "url": "https://getrevforge.io",
+    "url": "https://grittie.io",
     "description": "AI marketing for the trades",
     "potentialAction": {
       "@type": "SearchAction",
       "target": {
         "@type": "EntryPoint",
-        "urlTemplate": "https://getrevforge.io/blog/?q={search_term_string}"
+        "urlTemplate": "https://grittie.io/blog/?q={search_term_string}"
       },
       "query-input": "required name=search_term_string"
     }

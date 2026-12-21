@@ -223,9 +223,10 @@ def seed_default_budgets() -> None:
         from app.models_ai_usage import AIBudgetConfig
 
         defaults = [
-            dict(plan="free",     monthly_input_tokens=50_000,    monthly_output_tokens=20_000,   monthly_cost_limit_usd=0.10, enforce=False, preferred_model="claude-haiku-5-5",  max_tokens_per_call=500),
-            dict(plan="ai_only",  monthly_input_tokens=1_000_000, monthly_output_tokens=250_000,  monthly_cost_limit_usd=3.00, enforce=False, preferred_model="claude-haiku-5-5",  max_tokens_per_call=1500),
-            dict(plan="ai_human", monthly_input_tokens=3_000_000, monthly_output_tokens=750_000,  monthly_cost_limit_usd=8.00, enforce=False, preferred_model="claude-sonnet-4-6", max_tokens_per_call=2000),
+            dict(plan="free",        monthly_input_tokens=50_000,    monthly_output_tokens=20_000,   monthly_cost_limit_usd=0.10, enforce=False, preferred_model="claude-haiku-5-5",  max_tokens_per_call=500),
+            dict(plan="ai_only",     monthly_input_tokens=1_000_000, monthly_output_tokens=250_000,  monthly_cost_limit_usd=3.00, enforce=False, preferred_model="claude-haiku-5-5",  max_tokens_per_call=1500),
+            dict(plan="ai_creative", monthly_input_tokens=1_000_000, monthly_output_tokens=250_000,  monthly_cost_limit_usd=4.50, enforce=False, preferred_model="claude-haiku-5-5",  max_tokens_per_call=1500),
+            dict(plan="ai_human",    monthly_input_tokens=3_000_000, monthly_output_tokens=750_000,  monthly_cost_limit_usd=8.00, enforce=False, preferred_model="claude-sonnet-4-6", max_tokens_per_call=2000),
         ]
         for d in defaults:
             if not AIBudgetConfig.query.filter_by(plan=d["plan"]).first():

@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS ai_budget_configs (
 INSERT IGNORE INTO ai_budget_configs
     (plan, monthly_input_tokens, monthly_output_tokens, monthly_cost_limit_usd, preferred_model, max_tokens_per_call, enforce)
 VALUES
-    ('free',     50000,    20000,  0.10, 'claude-haiku-5-5',  500,  0),
-    ('ai_only',  1000000,  250000, 3.00, 'claude-haiku-5-5',  1500, 0),
-    ('ai_human', 3000000,  750000, 8.00, 'claude-sonnet-4-6', 2000, 0);
+    ('free',        50000,   20000,  0.10, 'claude-haiku-5-5',  500,  0),
+    ('ai_only',     1000000, 250000, 3.00, 'claude-haiku-5-5',  1500, 0),
+    ('ai_creative', 1000000, 250000, 4.50, 'claude-haiku-5-5',  1500, 0),
+    ('ai_human',    3000000, 750000, 8.00, 'claude-sonnet-4-6', 2000, 0);

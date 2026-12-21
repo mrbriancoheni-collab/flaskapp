@@ -622,13 +622,13 @@
             <a href="/login" class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary-700 transition">Sign in</a>
           {% endif %}
           {% if has_endpoint('auth_bp.register') %}
-            <a href="{{ url_for('auth_bp.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+            <a href="{{ url_for('auth_bp.register') }}" class="btn btn-primary btn-sm">Start for $7/mo</a>
           {% elif has_endpoint('signup') %}
-            <a href="{{ url_for(ep('signup')) }}" class="btn btn-primary btn-sm">Get Started</a>
+            <a href="{{ url_for(ep('signup')) }}" class="btn btn-primary btn-sm">Start for $7/mo</a>
           {% elif has_endpoint('register') %}
-            <a href="{{ url_for(ep('register')) }}" class="btn btn-primary btn-sm">Get Started</a>
+            <a href="{{ url_for(ep('register')) }}" class="btn btn-primary btn-sm">Start for $7/mo</a>
           {% else %}
-            <a href="/signup" class="btn btn-primary btn-sm">Get Started</a>
+            <a href="/signup" class="btn btn-primary btn-sm">Start for $7/mo</a>
           {% endif %}
         {% endif %}
       </div>
@@ -870,6 +870,38 @@
       Grittie
     </span>
   </script>
+
+  <!-- $7/mo sticky CTA bar -->
+  {% if not current_user or not current_user.is_authenticated %}
+  <div id="cta-bar" class="fixed bottom-0 inset-x-0 z-40 bg-gray-900 text-white shadow-lg" style="display:none" role="complementary" aria-label="Try Grittie">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <span class="font-bold text-orange-400 shrink-0">AI Only — $7/mo</span>
+        <span class="text-gray-500 shrink-0 hidden sm:inline">·</span>
+        <span class="text-gray-400 truncate hidden sm:inline">Your Google Ads, managed by AI. No agency needed.</span>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="{{ url_for('auth_bp.register') if has_endpoint('auth_bp.register') else '/register' }}"
+           class="text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white px-4 py-1.5 rounded-md transition-colors whitespace-nowrap">
+          Start Now &rarr;
+        </a>
+        <button onclick="dismissCtaBar()" aria-label="Dismiss" class="text-gray-500 hover:text-gray-300 text-xl leading-none p-1">&times;</button>
+      </div>
+    </div>
+  </div>
+  <script nonce="{{ g.csp_nonce }}">
+  (function(){
+    try { if (sessionStorage.getItem('cta_bar_dismissed')) return; } catch(e){}
+    var bar = document.getElementById('cta-bar');
+    if (bar) setTimeout(function(){ bar.style.display = ''; }, 4000);
+  })();
+  function dismissCtaBar() {
+    var bar = document.getElementById('cta-bar');
+    if (bar) bar.style.display = 'none';
+    try { sessionStorage.setItem('cta_bar_dismissed', '1'); } catch(e){}
+  }
+  </script>
+  {% endif %}
 
   <!-- Google Ads Conversion Tag -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17616998273"></script>

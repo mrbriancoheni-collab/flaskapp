@@ -1,0 +1,55 @@
+{% extends "base_admin.html" %}
+{% block title %}AI Usage – {{ account.name if account else 'Account' }}{% endblock %}
+{% block content %}
+
+<div class="flex items-center gap-3 mb-6">
+  <a href="{{ url_for('ai_usage_bp.dashboard') }}" class="text-blue-600 hover:underline text-sm">&larr; AI Usage</a>
+  <h1 class="text-2xl font-bold">
+    {{ account.name if account else 'Account #' + request.view_args.account_id|string }}
+    {% if account and account.plan %}
+      <span class="ml-2 text-sm font-normal text-gray-500 border rounded px-2 py-0.5">{{ account.plan }}</span>
+    {% endif %}
+  </h1>
+</div>
+
+{% for m in months %}
+  <div class="bg-white border rounded-xl p-5 mb-5">
+    <div class="font-semibold text-sm text-gray-600 mb-3">{{ m.year }}-{{ '%02d'|format(m.month) }}</div>
+    {% if m.rows %}
+      <table class="w-full text-sm">
+        <thead class="text-xs text-gray-500 border-b">
+          <tr>
+            <th class="text-left pb-1">Feature</th>
+            <th class="text-left pb-1">Model</th>
+            <th class="text-right pb-1">Calls</th>
+            <th class="text-right pb-1">Input tokens</th>
+            <th class="text-right pb-1">Output tokens</th>
+            <th class="text-right pb-1">Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set ns = namespace(total_cost=0) %}
+          {% for r in m.rows %}
+            {% set ns.total_cost = ns.total_cost + (r.cost or 0) %}
+            <tr class="border-b border-gray-50 hover:bg-gray-50">
+              <td class="py-1 font-mono text-xs">{{ r.feature }}</td>
+              <td class="text-xs text-gray-500 font-mono">{{ r.model }}</td>
+              <td class="text-right text-gray-600">{{ r.calls }}</td>
+              <td class="text-right text-gray-600">{{ '{:,}'.format(r.inp|int) }}</td>
+              <td class="text-right text-gray-600">{{ '{:,}'.format(r.out|int) }}</td>
+              <td class="text-right font-semibold">${{ '%.3f'|format(r.cost or 0) }}</td>
+            </tr>
+          {% endfor %}
+          <tr class="font-semibold bg-gray-50">
+            <td colspan="5" class="py-2 text-right text-sm">Total</td>
+            <td class="text-right text-orange-600">${{ '%.3f'|format(ns.total_cost) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-sm text-gray-500">No AI usage recorded.</p>
+    {% endif %}
+  </div>
+{% endfor %}
+
+{% endblock %}

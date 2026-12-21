@@ -40,6 +40,7 @@ from app.models_command_center import (  # noqa: F401
     SearchTermRecord, ChangeLogEntry, ApprovalRequest,
     CeilingTrackerEntry, BookedJob,
 )
+from app.models_ai_usage import AIUsageLog, AIBudgetConfig  # noqa: F401
 
 
 # -------------------------

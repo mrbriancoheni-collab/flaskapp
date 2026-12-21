@@ -56,6 +56,7 @@ def _call_anthropic(
     max_tokens: int = 2000,
     temperature: float = 0.3,
     json_mode: bool = False,
+    feature: str = "general",
 ) -> str:
     """Call Anthropic Claude with prompt caching on the system prompt."""
     import anthropic
@@ -84,7 +85,23 @@ def _call_anthropic(
         messages=[{"role": "user", "content": full_user}],
     )
 
-    return response.content[0].text
+    text = response.content[0].text
+
+    # Log token usage (best-effort, never raises)
+    try:
+        from app.services.ai_usage_tracker import log_usage
+        usage = getattr(response, "usage", None)
+        log_usage(
+            feature=feature,
+            model=ANTHROPIC_MODEL,
+            input_tokens=getattr(usage, "input_tokens", 0) if usage else 0,
+            output_tokens=getattr(usage, "output_tokens", 0) if usage else 0,
+            prompt_snippet=user_prompt[:200],
+        )
+    except Exception:
+        pass
+
+    return text
 
 
 def _call_openai(
@@ -94,6 +111,7 @@ def _call_openai(
     max_tokens: int = 2000,
     temperature: float = 0.3,
     json_mode: bool = False,
+    feature: str = "general",
 ) -> str:
     """Call OpenAI (fallback)."""
     from openai import OpenAI
@@ -118,7 +136,23 @@ def _call_openai(
         kwargs["response_format"] = {"type": "json_object"}
 
     response = client.chat.completions.create(**kwargs)
-    return response.choices[0].message.content or ""
+    text = response.choices[0].message.content or ""
+
+    # Log token usage (best-effort, never raises)
+    try:
+        from app.services.ai_usage_tracker import log_usage
+        usage = getattr(response, "usage", None)
+        log_usage(
+            feature=feature,
+            model=model,
+            input_tokens=getattr(usage, "prompt_tokens", 0) if usage else 0,
+            output_tokens=getattr(usage, "completion_tokens", 0) if usage else 0,
+            prompt_snippet=user_prompt[:200],
+        )
+    except Exception:
+        pass
+
+    return text
 
 
 def generate_text(
@@ -127,6 +161,7 @@ def generate_text(
     max_tokens: int = 2000,
     temperature: float = 0.3,
     prefer_provider: Optional[str] = None,
+    feature: str = "general",
 ) -> str:
     """
     Generate a text response.
@@ -134,6 +169,7 @@ def generate_text(
     Provider order: OpenAI (ChatGPT) → Anthropic (Claude) → empty string.
     Never raises — returns "" if both providers fail.
     prefer_provider: 'anthropic' | 'openai' | None (auto-select)
+    feature: label used for token usage attribution (e.g. 'website_analyzer')
     """
     use_openai = (prefer_provider == "openai") or (
         prefer_provider is None and bool(_get_openai_key())
@@ -142,7 +178,8 @@ def generate_text(
     if use_openai:
         try:
             result = _call_openai(system_prompt, user_prompt,
-                                  max_tokens=max_tokens, temperature=temperature)
+                                  max_tokens=max_tokens, temperature=temperature,
+                                  feature=feature)
             log.debug("ai_client: OpenAI responded (%d chars)", len(result))
             return result
         except Exception as exc:
@@ -150,7 +187,8 @@ def generate_text(
 
     if _get_anthropic_key():
         try:
-            result = _call_anthropic(system_prompt, user_prompt, max_tokens, temperature)
+            result = _call_anthropic(system_prompt, user_prompt, max_tokens, temperature,
+                                     feature=feature)
             log.debug("ai_client: Anthropic fallback responded (%d chars)", len(result))
             return result
         except Exception as exc:
@@ -166,12 +204,14 @@ def generate_json(
     max_tokens: int = 2000,
     temperature: float = 0.3,
     prefer_provider: Optional[str] = None,
+    feature: str = "general",
 ) -> Dict[str, Any]:
     """
     Generate a JSON response and parse it.
 
     Provider order: OpenAI (ChatGPT) → Anthropic (Claude) → {}.
     Never raises — returns {} if both providers fail or response is unparseable.
+    feature: label used for token usage attribution
     """
     use_openai = (prefer_provider == "openai") or (
         prefer_provider is None and bool(_get_openai_key())
@@ -182,7 +222,7 @@ def generate_json(
         try:
             raw = _call_openai(system_prompt, user_prompt,
                                max_tokens=max_tokens, temperature=temperature,
-                               json_mode=True)
+                               json_mode=True, feature=feature)
             log.debug("ai_client: OpenAI responded for JSON request")
         except Exception as exc:
             log.warning("OpenAI failed for JSON, trying Anthropic fallback: %s", exc)
@@ -191,7 +231,7 @@ def generate_json(
     if not raw and _get_anthropic_key():
         try:
             raw = _call_anthropic(system_prompt, user_prompt, max_tokens, temperature,
-                                  json_mode=True)
+                                  json_mode=True, feature=feature)
             log.debug("ai_client: Anthropic fallback responded for JSON request")
         except Exception as exc:
             log.error("Anthropic fallback also failed for JSON: %s", exc)

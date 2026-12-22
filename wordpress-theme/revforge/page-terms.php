@@ -5,16 +5,27 @@
  */
 get_header(); ?>
 
+<style>
+.legal-content h2 { font-family: 'Inter', sans-serif; font-size: 1.25rem; font-weight: 700; color: #1C1C1A; margin: 2rem 0 .5rem; }
+.legal-content h3 { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; color: #1C1C1A; margin: 1.25rem 0 .4rem; }
+.legal-content p, .legal-content li { font-size: .975rem; line-height: 1.75; color: #3a3a38; }
+.legal-content ul { padding-left: 1.5rem; margin: .5rem 0 1rem; }
+.legal-content a { color: #FF5A1F; }
+.breadcrumbs__list { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem .5rem; padding: 0; margin: 0 0 1rem; }
+.breadcrumbs__item { display: flex; align-items: center; font-size: .875rem; }
+.breadcrumbs__sep { margin-left: .5rem; opacity: .5; }
+</style>
+
 <main class="site-main" id="main">
-  <div class="page-hero page-hero--simple">
+  <div class="page-hero page-hero--simple" style="background:#1C1C1A;padding:2.5rem 0 2rem;">
     <div class="container">
       <?php revforge_breadcrumbs(); ?>
-      <h1 class="page-hero__title">Terms of Service</h1>
-      <p class="page-hero__sub">Last Updated: December 22, 2026</p>
+      <h1 class="page-hero__title" style="color:#fff;margin-bottom:.5rem;">Terms of Service</h1>
+      <p class="page-hero__sub" style="color:rgba(255,255,255,.6);margin:0;">Last Updated: December 22, 2026</p>
     </div>
   </div>
 
-  <div class="container page-content legal-content" style="max-width:860px;padding-top:3rem;padding-bottom:4rem;">
+  <div class="container page-content legal-content" style="max-width:800px;padding-top:3rem;padding-bottom:4rem;">
 
     <p>By accessing or using any service provided by Grittie ("Grittie," "we," "our," "us"), including our web application at <strong>app.grittie.io</strong> and our website at <strong>grittie.io</strong>, you agree to be legally bound by these Terms of Service. If you are using the Service on behalf of a business, you represent that you have authority to bind that entity.</p>
 

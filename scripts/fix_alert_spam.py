@@ -156,7 +156,7 @@ def main():
         print("  2. Critical alerts still create notifications (but throttled)")
         print("  3. Duplicates are automatically prevented")
         print("\nTo customize settings per user:")
-        print("  - Visit: https://getrevforge.io/account/settings")
+        print("  - Visit: https://grittie.io/account/settings")
         print("  - Adjust alert preferences and digest time")
 
 if __name__ == '__main__':

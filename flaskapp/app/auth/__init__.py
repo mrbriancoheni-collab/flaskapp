@@ -187,7 +187,7 @@ def _send_welcome_email(name: str, email: str) -> None:
     """Send a welcome email to a newly registered user. Failures are logged, not raised."""
     try:
         from flask import render_template as _rt
-        base_url = current_app.config.get('BASE_URL', 'https://getrevforge.io').rstrip('/')
+        base_url = current_app.config.get('BASE_URL', 'https://grittie.io').rstrip('/')
         html = _rt(
             'emails/welcome.html',
             name=name.split()[0] if name else 'there',

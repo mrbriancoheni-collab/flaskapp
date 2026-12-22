@@ -77,17 +77,17 @@ Then comment out (add `#` at start) or delete the monitoring line.
 
 ### UptimeRobot
 1. Go to: https://uptimerobot.com/dashboard
-2. Find monitor for "getrevforge.io"
+2. Find monitor for "grittie.io"
 3. Click **"..."** > **"Delete"** or **"Pause"**
 
 ### Pingdom
 1. Go to: https://my.pingdom.com
-2. Find check for "getrevforge.io"
+2. Find check for "grittie.io"
 3. Click **"Pause"** or **"Delete"**
 
 ### StatusCake
 1. Go to: https://app.statuscake.com
-2. Find test for "getrevforge.io"
+2. Find test for "grittie.io"
 3. Pause or delete it
 
 ---
@@ -114,11 +114,11 @@ Then comment out (add `#` at start) or delete the monitoring line.
 ### Contact Your Hosting Provider
 Send them this exact message:
 
-> **Subject:** URGENT: Disable all monitoring alerts for getrevforge.io
+> **Subject:** URGENT: Disable all monitoring alerts for grittie.io
 >
 > Hello,
 >
-> My domain getrevforge.io is sending "Site Alert" emails every 5 minutes even though the site is working fine.
+> My domain grittie.io is sending "Site Alert" emails every 5 minutes even though the site is working fine.
 >
 > Please immediately disable:
 > - cPanel HTTP monitoring
@@ -127,7 +127,7 @@ Send them this exact message:
 > - Any automated monitoring alerts
 >
 > for account: [YOUR_CPANEL_USERNAME]
-> domain: getrevforge.io
+> domain: grittie.io
 >
 > This is urgent as I'm receiving alerts every 5 minutes.
 >

@@ -681,13 +681,13 @@ Grittie connects directly to your Google Ads account and shows you:
 We have a lifetime deal running right now: $499 one-time for a single location, no monthly fees. Most clients recover that in wasted ad spend within the first 30 days.
 
 See the deal and connect your account here:
-https://getrevforge.io/lifetime/499
+https://grittie.io/lifetime/499
 
 Worth seeing if it pays for itself in your first month?
 
 Brian
 Grittie
-https://getrevforge.io
+https://grittie.io
 
 ---
 Reply "unsubscribe" to opt out.

@@ -1832,7 +1832,7 @@ def test_email():
         if provider == 'mailgun':
             # Use Mailgun API directly
             api_key = os.getenv('MAILGUN_API_KEY')
-            domain = os.getenv('MAILGUN_DOMAIN', 'getrevforge.io')
+            domain = os.getenv('MAILGUN_DOMAIN', 'grittie.io')
 
             if not api_key:
                 return jsonify({

@@ -12,7 +12,7 @@ Usage:
 
 Environment Variables Required:
     BREVO_API_KEY - Your Brevo API key
-    BREVO_FROM_EMAIL - Sender email address (default: noreply@getrevforge.io)
+    BREVO_FROM_EMAIL - Sender email address (default: noreply@grittie.io)
     BREVO_FROM_NAME - Sender name (default: Grittie)
 """
 
@@ -51,7 +51,7 @@ class BrevoEmailTester:
 
     def __init__(self):
         self.api_key = os.getenv('BREVO_API_KEY') or os.getenv('SENDINBLUE_API_KEY')
-        self.from_email = os.getenv('BREVO_FROM_EMAIL', 'noreply@getrevforge.io')
+        self.from_email = os.getenv('BREVO_FROM_EMAIL', 'noreply@grittie.io')
         self.from_name = os.getenv('BREVO_FROM_NAME', 'Grittie')
         self.base_url = "https://api.brevo.com/v3"
 
@@ -257,7 +257,7 @@ def get_default_test_html():
                 <li>✓ The sender email is configured correctly</li>
             </ul>
             <p>
-                <a href="https://getrevforge.io" class="button">Visit Grittie</a>
+                <a href="https://grittie.io" class="button">Visit Grittie</a>
             </p>
             <p><strong>Sent at:</strong> """ + datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC') + """</p>
         </div>

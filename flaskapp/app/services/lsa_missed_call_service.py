@@ -287,7 +287,7 @@ def send_missed_call_notification(
 
     html_body += """
                 <div style="text-align: center; margin-top: 30px;">
-                    <a href="https://getrevforge.io/account/google/ads/ai-change-log" class="cta-button">
+                    <a href="https://grittie.io/account/google/ads/ai-change-log" class="cta-button">
                         View All Call Details →
                     </a>
                 </div>
@@ -334,7 +334,7 @@ def send_missed_call_notification(
 
             """
 
-    text_body += "\nView all details at: https://getrevforge.io/account/google/ads/ai-change-log"
+    text_body += "\nView all details at: https://grittie.io/account/google/ads/ai-change-log"
 
     # Send email
     try:

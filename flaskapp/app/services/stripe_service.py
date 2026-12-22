@@ -615,7 +615,7 @@ Account Created: {user.created_at.strftime('%B %d, %Y at %I:%M %p') if user.crea
 This is an automated notification from Grittie.
         """
 
-        raw = current_app.config.get("ADMIN_NOTIFICATION_EMAILS", "hi@getrevforge.io,mrbriancoheni@gmail.com")
+        raw = current_app.config.get("ADMIN_NOTIFICATION_EMAILS", "hi@grittie.io,mrbriancoheni@gmail.com")
         notification_emails = [e.strip() for e in raw.split(",") if e.strip()]
 
         for email in notification_emails:
@@ -843,7 +843,7 @@ def handle_invoice_payment_failed(event_data: Dict[str, Any]):
                         f"<strong>${amount_dollars:.2f}</strong> "
                         f"(invoice <code>{invoice['id']}</code>).</p>"
                         f"<p>Please update your payment method to keep your account active:</p>"
-                        f'<p><a href="https://getrevforge.io/account/billing" '
+                        f'<p><a href="https://grittie.io/account/billing" '
                         f'style="background:#4f46e5;color:#fff;padding:10px 20px;'
                         f'border-radius:6px;text-decoration:none;font-weight:600;">'
                         f"Update Payment Method</a></p>"

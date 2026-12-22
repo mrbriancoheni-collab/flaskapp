@@ -214,7 +214,7 @@ def create_app():
         app.config["GOOGLE_ADS_REDIRECT_URI"] = redirect_uri.strip()
     else:
         # Default redirect URI for ads-grader
-        app.config["GOOGLE_ADS_REDIRECT_URI"] = "https://getrevforge.io/ads-grader/connect/callback"
+        app.config["GOOGLE_ADS_REDIRECT_URI"] = "https://grittie.io/ads-grader/connect/callback"
 
     def _protect(key):
         if not app.config.get(key):
@@ -1632,7 +1632,7 @@ def create_app():
 <h1>Something went wrong on our end</h1>
 <p class="sub">We hit an unexpected error. Our team has been notified automatically.<br>Your data is safe — this is a temporary hiccup.</p>
 <div class="actions"><a href="/account/dashboard" class="btn btn-primary">Go to Dashboard</a><a href="javascript:history.back()" class="btn btn-ghost">Go Back</a><a href="javascript:location.reload()" class="btn btn-ghost">Try Again</a></div>
-<div class="footer-note">If this keeps happening, <a href="mailto:support@getrevforge.io">contact support</a>.</div>
+<div class="footer-note">If this keeps happening, <a href="mailto:support@grittie.io">contact support</a>.</div>
 </div></body></html>"""
 
     _SHTML_400 = """<!DOCTYPE html>
@@ -1643,7 +1643,7 @@ def create_app():
 <h1>Request timed out or was invalid</h1>
 <p class="sub">The request couldn't be completed — it may have timed out or contained invalid data. Try again or head back to the dashboard.</p>
 <div class="actions"><a href="/account/dashboard" class="btn btn-primary">Go to Dashboard</a><a href="javascript:history.back()" class="btn btn-ghost">Go Back</a></div>
-<div class="footer-note">If this keeps happening, <a href="mailto:support@getrevforge.io">contact support</a>.</div>
+<div class="footer-note">If this keeps happening, <a href="mailto:support@grittie.io">contact support</a>.</div>
 </div></body></html>"""
 
     _SHTML_404 = """<!DOCTYPE html>
@@ -1654,7 +1654,7 @@ def create_app():
 <h1>Page not found</h1>
 <p class="sub">The page you're looking for doesn't exist or may have been moved. Head back to the dashboard to pick up where you left off.</p>
 <div class="actions"><a href="/account/dashboard" class="btn btn-primary">Go to Dashboard</a><a href="javascript:history.back()" class="btn btn-ghost">Go Back</a></div>
-<div class="footer-note">If you followed a link that should work, <a href="mailto:support@getrevforge.io">let us know</a>.</div>
+<div class="footer-note">If you followed a link that should work, <a href="mailto:support@grittie.io">let us know</a>.</div>
 </div></body></html>"""
 
     @app.errorhandler(404)

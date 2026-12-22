@@ -245,7 +245,7 @@ def check_email_status_command(days):
 
     if email_provider == 'brevo':
         brevo_key = os.getenv('BREVO_API_KEY')
-        brevo_email = os.getenv('BREVO_FROM_EMAIL', 'noreply@getrevforge.io')
+        brevo_email = os.getenv('BREVO_FROM_EMAIL', 'noreply@grittie.io')
         brevo_name = os.getenv('BREVO_FROM_NAME', 'Grittie')
         click.echo(f"   API Key: {'✓ Set' if brevo_key else '✗ MISSING'}")
         click.echo(f"   From Email: {brevo_email}")
@@ -378,7 +378,7 @@ def test_email_provider_command(to_email, provider):
 
             # Check env vars
             api_key = os.getenv('BREVO_API_KEY')
-            from_email = os.getenv('BREVO_FROM_EMAIL', 'noreply@getrevforge.io')
+            from_email = os.getenv('BREVO_FROM_EMAIL', 'noreply@grittie.io')
             from_name = os.getenv('BREVO_FROM_NAME', 'Grittie')
 
             click.echo("📋 Configuration:")

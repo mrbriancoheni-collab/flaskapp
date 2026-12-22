@@ -1,97 +1,242 @@
 {% extends "base_public.html" %}
 
 {% block title %}Privacy Policy – Grittie{% endblock %}
+{% block meta_description %}Read Grittie's Privacy Policy. Learn how we collect, use, and protect your data, including campaign data processed by our AI tools.{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 py-10">
-  <h1 class="text-3xl font-bold mb-2">Privacy Policy</h1>
-  <p class="text-sm text-gray-500">Last Updated: September 2025</p>
 
-  <section id="intro" class="mt-6">
-    <p>
-      Grittie (“we,” “our,” “us”) is committed to protecting your privacy. 
-      This Privacy Policy explains how we collect, use, and safeguard your information 
-      when you use our website, applications, and services (“Services”).
+{# ── Page header ── #}
+<div class="bg-gray-900 text-white py-14">
+  <div class="container-md text-center">
+    <h1 class="text-4xl font-extrabold mb-3">Privacy Policy</h1>
+    <p class="text-gray-400">Last Updated: December 22, 2026</p>
+    <p class="mt-3 text-gray-300 text-sm max-w-xl mx-auto">
+      This Privacy Policy explains how Grittie collects, uses, shares, and protects information about you when you use our website and services.
     </p>
-  </section>
+  </div>
+</div>
 
-  <section id="what-we-collect" class="mt-8">
-    <h2 class="text-xl font-semibold">1. Information We Collect</h2>
-    <ul class="list-disc pl-6">
-      <li><strong>Personal Information:</strong> Name, email, phone, billing details, business info.</li>
-      <li><strong>Usage Data:</strong> IP, browser, device, pages visited, time spent, referrer.</li>
-      <li><strong>Cookies & Tracking:</strong> Cookies, pixels, and similar tools.</li>
-      <li><strong>Third-Party Integrations:</strong> (Google, WordPress, Facebook, Yelp, etc.).</li>
-    </ul>
-  </section>
+<div class="container-lg py-16">
+  <div class="lg:flex gap-12">
 
-  <section id="how-we-use" class="mt-8">
-    <h2 class="text-xl font-semibold">2. How We Use Information</h2>
-    <ul class="list-disc pl-6">
-      <li>Provide, maintain, and improve Services.</li>
-      <li>Personalize campaigns and recommendations.</li>
-      <li>Communicate updates, offers, and support.</li>
-      <li>Process payments and prevent fraud.</li>
-      <li>Comply with legal obligations.</li>
-    </ul>
-  </section>
+    {# ── Sticky TOC ── #}
+    <aside class="hidden lg:block w-56 shrink-0">
+      <div class="sticky top-24">
+        <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">Contents</p>
+        <nav class="space-y-1 text-sm">
+          {% for anchor, label in [
+            ('#who-we-are',      'Who We Are'),
+            ('#what-we-collect', 'What We Collect'),
+            ('#how-we-use',      'How We Use It'),
+            ('#ai-processing',   'AI Processing'),
+            ('#sharing',         'Sharing'),
+            ('#cookies',         'Cookies & Tracking'),
+            ('#retention',       'Data Retention'),
+            ('#security',        'Security'),
+            ('#rights',          'Your Rights'),
+            ('#children',        'Children'),
+            ('#transfers',       'International Transfers'),
+            ('#changes',         'Changes'),
+            ('#contact',         'Contact'),
+          ] %}
+          <a href="{{ anchor }}" class="block py-1 px-2 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors">{{ label }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+    </aside>
 
-  <section id="sharing" class="mt-8">
-    <h2 class="text-xl font-semibold">3. Sharing of Information</h2>
-    <p>We do <strong>not sell</strong> your data. We may share limited data with:</p>
-    <ul class="list-disc pl-6">
-      <li><strong>Service Providers:</strong> Hosting, analytics, payments.</li>
-      <li><strong>Integrations:</strong> At your request (e.g., Google Ads, WP posts).</li>
-      <li><strong>Legal:</strong> As required by law.</li>
-      <li><strong>Business Transfers:</strong> In case of merger or acquisition.</li>
-    </ul>
-  </section>
+    {# ── Main content ── #}
+    <article class="flex-1 min-w-0 prose prose-gray max-w-none">
 
-  <section id="rights" class="mt-8">
-    <h2 class="text-xl font-semibold">4. Your Rights</h2>
-    <p>You may have rights under GDPR/CCPA to:</p>
-    <ul class="list-disc pl-6">
-      <li>Access, correct, or delete data.</li>
-      <li>Restrict or object to processing.</li>
-      <li>Opt out of marketing.</li>
-      <li>Request a copy of your data.</li>
-    </ul>
-    <p>
-      Contact: <a href="mailto:hi@getrevforge.io" class="text-[var(--brand)]">hi@getrevforge.io</a>
-    </p>
-  </section>
+      <section id="who-we-are" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">1. Who We Are</h2>
+        <p class="text-gray-700 leading-relaxed">
+          Grittie ("Grittie," "we," "our," "us") operates the web application at <strong>app.grittie.io</strong> and the marketing website at <strong>grittie.io</strong> (collectively, the "Service"). We provide AI-powered Google Ads management tools for small and mid-size businesses, including automated campaign optimization and AI-generated ad creatives.
+        </p>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          We are based at 770 L Street, Sacramento, CA 95814, USA.
+        </p>
+      </section>
 
-  <section id="retention" class="mt-8">
-    <h2 class="text-xl font-semibold">5. Data Retention</h2>
-    <p>We keep data as long as needed for Services or legal compliance. You may request deletion.</p>
-  </section>
+      <section id="what-we-collect" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">2. Information We Collect</h2>
 
-  <section id="security" class="mt-8">
-    <h2 class="text-xl font-semibold">6. Security</h2>
-    <p>We use encryption, access controls, and monitoring. No system is 100% secure, but we work hard to protect your data.</p>
-  </section>
+        <h3 class="font-semibold text-gray-900 mt-4 mb-2">Information you provide directly</h3>
+        <ul class="text-gray-700 space-y-1 list-disc pl-5">
+          <li><strong>Account information:</strong> Name, email address, password, business name, and phone number when you register.</li>
+          <li><strong>Billing information:</strong> Payment card details and billing address, processed securely via Stripe. We do not store raw card numbers.</li>
+          <li><strong>Business information:</strong> Industry, location, monthly ad spend, and other details you provide to configure the Service.</li>
+          <li><strong>Communications:</strong> Messages you send to our support team, survey responses, and feedback.</li>
+        </ul>
 
-  <section id="children" class="mt-8">
-    <h2 class="text-xl font-semibold">7. Children’s Privacy</h2>
-    <p>Not directed to children under 13 (or 16 in the EU). We do not knowingly collect data from minors.</p>
-  </section>
+        <h3 class="font-semibold text-gray-900 mt-5 mb-2">Information collected automatically</h3>
+        <ul class="text-gray-700 space-y-1 list-disc pl-5">
+          <li><strong>Usage data:</strong> Pages viewed, features used, clicks, session duration, and in-app actions.</li>
+          <li><strong>Device and browser data:</strong> IP address, browser type and version, operating system, screen resolution, and referring URL.</li>
+          <li><strong>Log data:</strong> Server logs including access timestamps, errors, and API request details.</li>
+        </ul>
 
-  <section id="transfers" class="mt-8">
-    <h2 class="text-xl font-semibold">8. International Transfers</h2>
-    <p>Data may be processed in the U.S. or other countries with different protection laws.</p>
-  </section>
+        <h3 class="font-semibold text-gray-900 mt-5 mb-2">Information from third-party integrations</h3>
+        <ul class="text-gray-700 space-y-1 list-disc pl-5">
+          <li><strong>Google Ads data:</strong> Campaign structure, keywords, bids, impressions, clicks, conversions, spend, and Quality Scores for accounts you connect.</li>
+          <li><strong>Google Analytics and Search Console:</strong> Website traffic, search queries, and page performance data for properties you connect.</li>
+          <li><strong>Google Business Profile:</strong> Business listing data and review information for profiles you connect.</li>
+          <li><strong>Meta (Facebook/Instagram):</strong> Ad account data and performance metrics for accounts you connect.</li>
+          <li><strong>CRM integrations:</strong> Lead and customer data from connected CRM systems (e.g., ServiceTitan, Housecall Pro), limited to what is necessary to operate the integration.</li>
+        </ul>
+        <p class="text-sm text-gray-500 mt-3">We access third-party account data only to the extent necessary to provide the specific features you have enabled. You can revoke access at any time from your account settings or from the third-party platform directly.</p>
+      </section>
 
-  <section id="changes" class="mt-8">
-    <h2 class="text-xl font-semibold">9. Changes to This Policy</h2>
-    <p>We may update this Policy. We’ll notify you of major changes via email or here.</p>
-  </section>
+      <section id="how-we-use" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">3. How We Use Your Information</h2>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li><strong>Provide and operate the Service:</strong> Process your account, deliver features, run automated optimizations on enabled accounts, and generate AI-powered reports and creatives.</li>
+          <li><strong>Personalize your experience:</strong> Tailor recommendations, dashboards, and alerts to your campaign data and business type.</li>
+          <li><strong>Process payments:</strong> Charge your subscription, handle billing changes, and issue refunds.</li>
+          <li><strong>Communicate with you:</strong> Send transactional emails (account alerts, weekly reports, billing receipts), service announcements, and — with your consent — marketing communications. You may opt out of marketing emails at any time.</li>
+          <li><strong>Improve the Service:</strong> Analyze aggregate usage patterns to develop new features, fix bugs, and improve performance. We do not use individual campaign data to train AI models shared across users.</li>
+          <li><strong>Prevent fraud and ensure security:</strong> Monitor for suspicious activity, enforce our Terms, and protect the integrity of the Service.</li>
+          <li><strong>Comply with legal obligations:</strong> Respond to lawful requests from courts or government authorities and satisfy applicable legal requirements.</li>
+        </ul>
+      </section>
 
-  <section id="contact" class="mt-8">
-    <h2 class="text-xl font-semibold">10. Contact Us</h2>
-    <p>
-      Email: <a href="mailto:hi@getrevforge.io" class="text-[var(--brand)]">hi@getrevforge.io</a><br/>
-      Address: Grittie, 770 L Street, Sacramento, CA 95814
-    </p>
-  </section>
+      <section id="ai-processing" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">4. AI Processing of Campaign Data</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">
+          Our AI tools process your campaign data to generate optimization recommendations and, on AI Only and AI Creative plans, to take automated actions in your connected advertising accounts. Here is specifically how that works:
+        </p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li><strong>Data processed:</strong> AI analysis covers campaign performance metrics (impressions, clicks, conversions, spend, bids), keyword performance, ad copy performance, search term reports, and scheduling data you have connected.</li>
+          <li><strong>Purpose:</strong> AI processing is used solely to operate the Service for your account — to identify optimization opportunities, adjust bids, manage keywords, and generate creative content specific to your campaigns.</li>
+          <li><strong>No cross-user training:</strong> Your campaign data is not used to train shared AI models or made available to improve optimizations for other Grittie users. Each account's AI analysis is independent.</li>
+          <li><strong>Third-party AI providers:</strong> Some AI features (including ad copy generation and image generation) are powered by third-party AI services, including Anthropic (Claude) and AI image generation APIs. Data sent to these providers is subject to their data processing terms. We send only the minimum data necessary for the specific feature.</li>
+          <li><strong>Human review:</strong> On the AI + Human plan, your assigned Grittie channel expert reviews AI-generated recommendations and campaign performance. Expert access is limited to your account and is governed by our employee confidentiality agreements.</li>
+        </ul>
+      </section>
+
+      <section id="sharing" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">5. Sharing of Information</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">
+          We do <strong>not sell your personal information</strong>. We may share limited information as follows:
+        </p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li><strong>Service providers:</strong> We use trusted third-party providers for hosting (cPanel/cloud infrastructure), payment processing (Stripe), email delivery, analytics (Google Analytics), and AI services. These providers process data only as instructed and under confidentiality obligations.</li>
+          <li><strong>At your direction:</strong> When you connect a third-party integration, you direct us to share access credentials and relevant data with that platform.</li>
+          <li><strong>Legal requirements:</strong> We may disclose information if required by law, subpoena, court order, or to protect the rights, property, or safety of Grittie, our users, or others.</li>
+          <li><strong>Business transfers:</strong> If Grittie is involved in a merger, acquisition, or sale of assets, your information may be transferred as part of that transaction. We will notify you via email or a notice on the Service prior to any such transfer.</li>
+          <li><strong>With your consent:</strong> In any other circumstances, only with your explicit consent.</li>
+        </ul>
+      </section>
+
+      <section id="cookies" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">6. Cookies and Tracking</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">We use the following types of cookies and tracking technologies:</p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li><strong>Essential cookies:</strong> Required for the Service to function (session management, authentication, security tokens). These cannot be disabled.</li>
+          <li><strong>Analytics cookies:</strong> Google Analytics 4 to understand how visitors use our website. Analytics data is aggregated and does not identify individual users. You can opt out via Google's opt-out tools.</li>
+          <li><strong>Preference cookies:</strong> Remember your settings and choices within the Service.</li>
+        </ul>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          You can control cookies through your browser settings. Disabling non-essential cookies will not impair core Service functionality but may affect analytics and preference features.
+        </p>
+      </section>
+
+      <section id="retention" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">7. Data Retention</h2>
+        <p class="text-gray-700 leading-relaxed">
+          We retain your account and campaign data for as long as your account is active. If you cancel your account, we retain your data for 90 days to allow for reactivation, after which it is deleted from production systems. Anonymized aggregate data may be retained indefinitely for product analytics. Billing records are retained for 7 years as required by law. You may request earlier deletion by contacting us at <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a>.
+        </p>
+      </section>
+
+      <section id="security" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">8. Security</h2>
+        <p class="text-gray-700 leading-relaxed">
+          We implement technical and organizational safeguards to protect your information, including HTTPS encryption for data in transit, encryption of sensitive credentials at rest, access controls limiting employee access to customer data to those with a legitimate need, and regular security monitoring.
+        </p>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          No internet transmission or storage system is 100% secure. If you believe your account has been compromised, contact us immediately at <a href="mailto:cs@grittie.io" class="text-primary-600 hover:underline">cs@grittie.io</a>.
+        </p>
+      </section>
+
+      <section id="rights" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">9. Your Rights</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">
+          Depending on your location, you may have the following rights regarding your personal information:
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-4 mb-4">
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
+            <p class="font-semibold mb-1">Access</p>
+            <p>Request a copy of the personal information we hold about you.</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
+            <p class="font-semibold mb-1">Correction</p>
+            <p>Request correction of inaccurate or incomplete information.</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
+            <p class="font-semibold mb-1">Deletion</p>
+            <p>Request deletion of your personal information, subject to legal retention requirements.</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
+            <p class="font-semibold mb-1">Portability</p>
+            <p>Request your data in a machine-readable format.</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
+            <p class="font-semibold mb-1">Opt-out</p>
+            <p>Opt out of marketing emails at any time using the unsubscribe link in any email.</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
+            <p class="font-semibold mb-1">Restrict processing</p>
+            <p>Request that we limit how we use your data in certain circumstances.</p>
+          </div>
+        </div>
+
+        <p class="text-gray-700">
+          <strong>California residents (CCPA):</strong> You have the right to know what personal information we collect and to opt out of its sale (we do not sell personal information). To exercise your rights, contact us at <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a>.
+        </p>
+        <p class="text-gray-700 mt-3">
+          <strong>EU/EEA residents (GDPR):</strong> Our legal basis for processing is typically contract performance (to provide the Service you subscribed to), legitimate interests (improving the Service, security), or consent (marketing communications). You have the right to lodge a complaint with your local data protection authority.
+        </p>
+        <p class="text-gray-700 mt-3">
+          To exercise any of these rights, email <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a> with your request. We will respond within 30 days.
+        </p>
+      </section>
+
+      <section id="children" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">10. Children's Privacy</h2>
+        <p class="text-gray-700 leading-relaxed">
+          The Service is not directed to children under 13 years of age (or under 16 in the EU/EEA). We do not knowingly collect personal information from children. If you believe we have inadvertently collected such information, please contact us and we will delete it promptly.
+        </p>
+      </section>
+
+      <section id="transfers" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">11. International Data Transfers</h2>
+        <p class="text-gray-700 leading-relaxed">
+          Grittie is based in the United States. If you use the Service from outside the U.S., your information may be transferred to and processed in the U.S., which may have different data protection laws than your country. Where required by law (such as GDPR), we use appropriate safeguards such as Standard Contractual Clauses for transfers from the EU/EEA.
+        </p>
+      </section>
+
+      <section id="changes" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">12. Changes to This Policy</h2>
+        <p class="text-gray-700 leading-relaxed">
+          We may update this Privacy Policy from time to time. If we make material changes, we will notify you by email or by posting a prominent notice on the Service at least 14 days before the changes take effect. The "Last Updated" date at the top of this page reflects the most recent revision. Your continued use of the Service after the effective date constitutes your acceptance of the updated Policy.
+        </p>
+      </section>
+
+      <section id="contact" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">13. Contact Us</h2>
+        <p class="text-gray-700 leading-relaxed mb-4">
+          If you have questions about this Privacy Policy, want to exercise your rights, or have concerns about how we handle your data, please contact us:
+        </p>
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 text-sm text-gray-700">
+          <p class="mb-1"><strong>Grittie</strong></p>
+          <p>770 L Street, Sacramento, CA 95814</p>
+          <p class="mt-2">Privacy inquiries: <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a></p>
+          <p>Customer support: <a href="mailto:cs@grittie.io" class="text-primary-600 hover:underline">cs@grittie.io</a></p>
+        </div>
+      </section>
+
+    </article>
+  </div>
 </div>
 {% endblock %}

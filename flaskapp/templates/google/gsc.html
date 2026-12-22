@@ -124,13 +124,20 @@
   <!-- AI Insights (text) -->
   {% if insights %}
   <div class="rounded-lg border bg-white p-4">
-    <div class="flex items-center gap-2 mb-2">
-      <i class="fa-solid fa-wand-magic-sparkles"></i>
-      <div class="font-medium">AI Insights</div>
-      <span class="ml-2 text-xs text-gray-400">(beta)</span>
+    <div class="flex items-center gap-2 mb-3">
+      <i class="fa-solid fa-wand-magic-sparkles text-orange-500"></i>
+      <div class="font-semibold text-gray-900">AI Insights</div>
+      <span class="text-xs bg-orange-50 text-orange-600 border border-orange-200 rounded-full px-2 py-0.5">beta</span>
     </div>
-    <div class="text-sm">{{ insights | safe }}</div>
+    <div class="prose prose-sm max-w-none text-gray-700 insights-content">{{ insights | safe }}</div>
   </div>
+  <style>
+    .insights-content h3 { font-size: .875rem; font-weight: 700; color: #111827; margin: 1rem 0 .4rem; }
+    .insights-content ul { padding-left: 1.25rem; margin: .25rem 0 .75rem; list-style: disc; }
+    .insights-content li { margin-bottom: .25rem; font-size: .875rem; line-height: 1.6; }
+    .insights-content strong { font-weight: 600; color: #111827; }
+    .insights-content p { margin-bottom: .5rem; font-size: .875rem; line-height: 1.6; }
+  </style>
   {% endif %}
 
   <!-- Tables -->

@@ -1,110 +1,272 @@
 {% extends "base_public.html" %}
 
 {% block title %}Terms of Service – Grittie{% endblock %}
+{% block meta_description %}Read Grittie's Terms of Service. Covers subscription plans (Free, AI Only, AI Creative, AI + Human), payments, AI automation, integrations, and your rights.{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 py-10">
-  <h1 class="text-3xl font-bold mb-2">Terms of Service</h1>
-  <p class="text-sm text-gray-500">Last Updated: September 2025</p>
 
-  <section id="intro" class="mt-6">
-    <p>
-      Welcome to Grittie! By using our Services, you agree to these Terms. 
-      If you do not agree, please do not use our Services.
+{# ── Page header ── #}
+<div class="bg-gray-900 text-white py-14">
+  <div class="container-md text-center">
+    <h1 class="text-4xl font-extrabold mb-3">Terms of Service</h1>
+    <p class="text-gray-400">Last Updated: December 22, 2026</p>
+    <p class="mt-3 text-gray-300 text-sm max-w-xl mx-auto">
+      These Terms govern your use of Grittie's platform, tools, and services. By creating an account or using any part of the Service, you agree to be bound by these Terms.
     </p>
-  </section>
+  </div>
+</div>
 
-  <section id="eligibility" class="mt-8">
-    <h2 class="text-xl font-semibold">1. Eligibility</h2>
-    <p>You must be at least 18 and authorized to bind your business to these Terms.</p>
-  </section>
+<div class="container-lg py-16">
+  <div class="lg:flex gap-12">
 
-  <section id="use" class="mt-8">
-    <h2 class="text-xl font-semibold">2. Use of Services</h2>
-    <ul class="list-disc pl-6">
-      <li>Comply with applicable laws.</li>
-      <li>No spamming, scraping, or hacking.</li>
-      <li>You’re responsible for activity under your account.</li>
-    </ul>
-  </section>
+    {# ── Sticky TOC ── #}
+    <aside class="hidden lg:block w-56 shrink-0">
+      <div class="sticky top-24">
+        <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">Contents</p>
+        <nav class="space-y-1 text-sm">
+          {% for anchor, label in [
+            ('#acceptance',    'Acceptance'),
+            ('#eligibility',   'Eligibility'),
+            ('#plans',         'Plans & Features'),
+            ('#payments',      'Payments'),
+            ('#lifetime',      'Lifetime Access'),
+            ('#ai-tools',      'AI Tools & Automation'),
+            ('#integrations',  'Integrations'),
+            ('#ip',            'Intellectual Property'),
+            ('#conduct',       'Acceptable Use'),
+            ('#termination',   'Termination'),
+            ('#disclaimers',   'Disclaimers'),
+            ('#liability',     'Liability'),
+            ('#governing-law', 'Governing Law'),
+            ('#changes',       'Changes'),
+            ('#contact',       'Contact'),
+          ] %}
+          <a href="{{ anchor }}" class="block py-1 px-2 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors">{{ label }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+    </aside>
 
-  <section id="accounts" class="mt-8">
-    <h2 class="text-xl font-semibold">3. Accounts</h2>
-    <ul class="list-disc pl-6">
-      <li>Provide accurate info.</li>
-      <li>Keep credentials secure.</li>
-      <li>You’re responsible for account activity.</li>
-    </ul>
-  </section>
+    {# ── Main content ── #}
+    <article class="flex-1 min-w-0 prose prose-gray max-w-none">
 
-  <section id="payments" class="mt-8">
-    <h2 class="text-xl font-semibold">4. Payments & Subscriptions</h2>
-    <ul class="list-disc pl-6">
-      <li>Billed monthly or annually in advance.</li>
-      <li>Non-refundable unless required by law.</li>
-      <li>Cancel anytime, no pro-rated refunds.</li>
-    </ul>
-  </section>
+      <section id="acceptance" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">1. Acceptance of Terms</h2>
+        <p class="text-gray-700 leading-relaxed">
+          By accessing or using any service provided by Grittie ("Grittie," "we," "our," "us"), including our web application at <strong>app.grittie.io</strong>, our website at <strong>grittie.io</strong>, and any associated APIs or tools (collectively, the "Service"), you agree to be legally bound by these Terms of Service ("Terms"). If you are using the Service on behalf of a business or other entity, you represent that you have the authority to bind that entity to these Terms.
+        </p>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          If you do not agree to these Terms, do not access or use the Service.
+        </p>
+      </section>
 
-  <section id="lifetime" class="mt-8">
-    <h2 class="text-xl font-semibold">4a. Lifetime Access Plans</h2>
-    <p class="mb-3">Customers who purchase a Lifetime Access plan receive the following:</p>
-    <ul class="list-disc pl-6 space-y-2">
-      <li><strong>Included features:</strong> All features and tools available in the Grittie platform at the time of purchase, plus all new features and tools launched through <strong>December 31, 2026</strong>, are included at no additional charge.</li>
-      <li><strong>Post-2026 features:</strong> Features, tools, or product lines launched after December 31, 2026 may require a separate subscription or one-time upgrade purchase. Lifetime Access customers are never required to purchase post-2026 additions — your existing access and all included features remain fully functional regardless.</li>
-      <li><strong>Platform continuity:</strong> Lifetime Access entitles you to ongoing use of the platform for as long as Grittie operates the Service. It does not guarantee a specific uptime SLA beyond our standard terms.</li>
-      <li><strong>Refund policy:</strong> Lifetime Access purchases are eligible for a full refund within 30 days of purchase, no questions asked. After 30 days, all sales are final.</li>
-      <li><strong>Account scope:</strong> The Single-Location plan ($499) covers one connected Google Ads account. The Multi-Location plan ($999) covers multiple locations. Plans are non-transferable.</li>
-    </ul>
-  </section>
+      <section id="eligibility" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">2. Eligibility</h2>
+        <p class="text-gray-700 leading-relaxed">
+          You must be at least 18 years old and legally capable of entering into a binding contract to use the Service. You must not be prohibited from receiving the Service under applicable law. By using the Service, you represent and warrant that you meet these requirements.
+        </p>
+      </section>
 
-  <section id="integrations" class="mt-8">
-    <h2 class="text-xl font-semibold">5. Integrations & Third-Party Services</h2>
-    <ul class="list-disc pl-6">
-      <li>Integrates with Google, Facebook, Yelp, WordPress, etc.</li>
-      <li>We are not responsible for third-party services once data leaves our systems.</li>
-      <li>You grant us permission to use API tokens solely to provide Services.</li>
-    </ul>
-  </section>
+      <section id="plans" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">3. Subscription Plans and Included Features</h2>
+        <p class="text-gray-700 leading-relaxed mb-4">
+          Grittie offers the following subscription tiers. Features are subject to change with notice; material reductions in a paid plan's features will not take effect until your next billing cycle.
+        </p>
 
-  <section id="ip" class="mt-8">
-    <h2 class="text-xl font-semibold">6. Intellectual Property</h2>
-    <p>We own the Service IP; you own your content and grant us a limited license to operate Services.</p>
-  </section>
+        <div class="space-y-5">
 
-  <section id="termination" class="mt-8">
-    <h2 class="text-xl font-semibold">7. Termination</h2>
-    <p>We may suspend or terminate accounts for violations of these Terms.</p>
-  </section>
+          <div class="border border-gray-200 rounded-xl p-5">
+            <h3 class="font-bold text-gray-900 mb-1">Free Plan — $0/month</h3>
+            <p class="text-sm text-gray-600 mb-2">Read-only access. No credit card required. Available indefinitely.</p>
+            <ul class="text-sm text-gray-700 space-y-1 list-disc pl-5">
+              <li>Connect your Google Ads account in read-only mode</li>
+              <li>Campaign health score and automated audit findings</li>
+              <li>Performance dashboard with 30-day data history</li>
+              <li>GCLID conversion capture script</li>
+              <li>1 user seat</li>
+            </ul>
+            <p class="text-xs text-gray-500 mt-3">The Free plan does not include any automated campaign changes, AI optimizations, or creative generation. All changes to your Google Ads account are initiated solely by you.</p>
+          </div>
 
-  <section id="disclaimers" class="mt-8">
-    <h2 class="text-xl font-semibold">8. Disclaimers</h2>
-    <p>Services are provided “as is” without warranties. We don’t guarantee leads or results.</p>
-  </section>
+          <div class="border border-orange-200 bg-orange-50 rounded-xl p-5">
+            <h3 class="font-bold text-gray-900 mb-1">AI Only — $7/month</h3>
+            <p class="text-sm text-gray-600 mb-2">Full AI automation, managed entirely by you through the platform. No Grittie team involvement.</p>
+            <ul class="text-sm text-gray-700 space-y-1 list-disc pl-5">
+              <li>Everything in Free</li>
+              <li>AI bid optimization — daily automatic bid adjustments based on performance signals</li>
+              <li>Keyword waste detection and automatic negative keyword management</li>
+              <li>Dayparting — automated ad scheduling based on historical conversion windows</li>
+              <li>RSA ad copy suggestions and auto-promotion of top-performing variants</li>
+              <li>Weekly plain-language performance report delivered by email</li>
+              <li>2 user seats and unlimited data history</li>
+            </ul>
+            <p class="text-xs text-gray-500 mt-3">On the AI Only plan, all AI actions are performed automatically by our system based on your campaign data. You retain full control and can pause or override any action type at any time from your account settings. Grittie personnel do not review, intervene in, or manage your campaigns.</p>
+          </div>
 
-  <section id="liability" class="mt-8">
-    <h2 class="text-xl font-semibold">9. Limitation of Liability</h2>
-    <p>
-      To the extent permitted by law, our liability is limited to fees paid in the prior 12 months.
-    </p>
-  </section>
+          <div class="border border-indigo-200 bg-indigo-50 rounded-xl p-5">
+            <h3 class="font-bold text-gray-900 mb-1">AI Creative — $17/month</h3>
+            <p class="text-sm text-gray-600 mb-2">All AI Only features plus AI-generated ad images and social creatives.</p>
+            <ul class="text-sm text-gray-700 space-y-1 list-disc pl-5">
+              <li>Everything in AI Only</li>
+              <li>AI-generated ad images for Facebook, Instagram, and Google Display campaigns</li>
+              <li>AI-generated social post images and captions</li>
+              <li>Up to 3 creative variations per active campaign per month</li>
+              <li>Monthly creative refresh cycle</li>
+              <li>Pixar story arc copy generation for ads</li>
+              <li>Up to 100 AI-generated images per month included</li>
+            </ul>
+            <p class="text-xs text-gray-500 mt-3">AI-generated images are produced using third-party AI image generation services. Generated images are provided for your review before any campaign use. You retain full rights to images generated for your account. Grittie does not guarantee any specific creative output style, resolution, or platform acceptance. AI Creative does not include Grittie personnel involvement in your campaigns.</p>
+          </div>
 
-  <section id="law" class="mt-8">
-    <h2 class="text-xl font-semibold">10. Governing Law</h2>
-    <p>These Terms are governed by California law.</p>
-  </section>
+          <div class="border border-gray-800 bg-gray-50 rounded-xl p-5">
+            <h3 class="font-bold text-gray-900 mb-1">AI + Human — Custom pricing</h3>
+            <p class="text-sm text-gray-600 mb-2">AI tools paired with a dedicated Grittie channel expert who evaluates and improves your campaigns.</p>
+            <ul class="text-sm text-gray-700 space-y-1 list-disc pl-5">
+              <li>Everything in AI Creative</li>
+              <li>Dedicated Grittie channel expert assigned to your account</li>
+              <li>Expert evaluation and improvement of campaign structure, targeting, and creative</li>
+              <li>Monthly strategy review call</li>
+              <li>Campaign restructuring as needed</li>
+              <li>Priority support with same-day response</li>
+              <li>Unlimited user seats</li>
+            </ul>
+            <p class="text-xs text-gray-500 mt-3">On the AI + Human plan, your assigned channel expert may make recommendations and implement approved changes on your behalf. The scope of expert involvement is defined in your onboarding agreement. Expert availability is subject to business hours. Grittie does not guarantee specific ad performance outcomes or lead volumes.</p>
+          </div>
 
-  <section id="changes" class="mt-8">
-    <h2 class="text-xl font-semibold">11. Changes</h2>
-    <p>We may update these Terms. Major updates will be announced via email or here.</p>
-  </section>
+        </div>
 
-  <section id="contact" class="mt-8">
-    <h2 class="text-xl font-semibold">12. Contact</h2>
-    <p>
-      Email: <a href="mailto:hi@getrevforge.io" class="text-[var(--brand)]">hi@getrevforge.io</a><br/>
-      Address: Grittie, 770 L Street, Sacramento, CA 95814
-    </p>
-  </section>
+        <p class="text-sm text-gray-600 mt-5">
+          Each subscription covers one business location (one connected Google Ads account). Volume discounts for three or more locations are available — contact <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a>.
+        </p>
+      </section>
+
+      <section id="payments" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">4. Payments and Subscriptions</h2>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li>Paid plans are billed in advance, monthly or annually, via Stripe. All prices are in USD.</li>
+          <li>Your subscription renews automatically at the end of each billing period unless you cancel.</li>
+          <li>You may cancel at any time from your billing settings. Cancellation takes effect at the end of your current paid period — you retain access until then.</li>
+          <li>We offer a <strong>30-day money-back guarantee</strong> on your first payment. Contact <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a> within 30 days of your first charge for a full refund, no questions asked.</li>
+          <li>After 30 days, subscription payments are non-refundable except as required by applicable law.</li>
+          <li>If a payment fails, we will retry the charge. If payment remains unresolved, your account may be downgraded to the Free plan.</li>
+          <li>We reserve the right to change pricing with 30 days' notice to active subscribers. Price changes take effect at the start of your next billing cycle.</li>
+        </ul>
+      </section>
+
+      <section id="lifetime" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">5. Lifetime Access Plans</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">Customers who purchase a Lifetime Access plan receive the following:</p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li><strong>Included features:</strong> All features and tools available in the Grittie platform at the time of purchase, plus all new features and tools launched through <strong>December 31, 2026</strong>, are included at no additional charge.</li>
+          <li><strong>Post-2026 features:</strong> Features, tools, or product lines launched after December 31, 2026 may require a separate subscription or one-time upgrade purchase. Lifetime Access customers are never required to purchase post-2026 additions — your existing access and all included features remain fully functional regardless.</li>
+          <li><strong>Platform continuity:</strong> Lifetime Access entitles you to ongoing use of the platform for as long as Grittie operates the Service. It does not guarantee a specific uptime SLA beyond our standard terms.</li>
+          <li><strong>Refund policy:</strong> Lifetime Access purchases are eligible for a full refund within 30 days of purchase, no questions asked. After 30 days, all sales are final.</li>
+          <li><strong>Account scope:</strong> The Single-Location plan ($499) covers one connected Google Ads account. The Multi-Location plan ($999) covers multiple locations. Plans are non-transferable and may not be resold.</li>
+        </ul>
+      </section>
+
+      <section id="ai-tools" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">6. AI Tools and Automated Actions</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">
+          Grittie uses artificial intelligence to analyze campaign data and, on paid plans, to take automated actions within your connected advertising accounts. By enabling automation, you authorize Grittie to take the specific action categories you have enabled on your behalf.
+        </p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li><strong>Your control:</strong> You can enable or disable any automated action category at any time from your account settings. Disabling an action type stops future automated changes in that category immediately.</li>
+          <li><strong>Audit log:</strong> Every automated action taken by Grittie's AI is logged in your account with a timestamp, action type, and before/after values.</li>
+          <li><strong>No guaranteed results:</strong> Grittie's AI tools are designed to improve campaign efficiency, but we do not guarantee specific outcomes, including specific reductions in cost per lead, increases in lead volume, or improvements to Quality Score. Advertising performance depends on many factors outside our control, including your budget, competition, seasonality, and landing page quality.</li>
+          <li><strong>AI-generated content:</strong> On the AI Creative plan, AI-generated images and copy are provided as suggestions for your review. You are responsible for ensuring all content you publish complies with platform policies (Google Ads, Meta, etc.) and applicable law. Grittie is not responsible for any content rejected or penalized by advertising platforms.</li>
+          <li><strong>Token usage limits:</strong> AI features are subject to monthly usage limits based on your plan. Limits are displayed in your account dashboard. We reserve the right to throttle AI feature usage if it exceeds plan limits, without affecting other account functionality.</li>
+        </ul>
+      </section>
+
+      <section id="integrations" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">7. Integrations and Third-Party Services</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">
+          The Service integrates with third-party platforms including Google Ads, Google Analytics, Meta, and others ("Third-Party Services"). Your use of Third-Party Services is subject to those services' own terms and privacy policies.
+        </p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li>By connecting a Third-Party Service, you grant Grittie permission to access and, where automation is enabled, modify data in that service on your behalf, solely to provide the Service.</li>
+          <li>We are not responsible for the availability, accuracy, or actions of Third-Party Services.</li>
+          <li>You are responsible for ensuring you have the right to connect any third-party account to Grittie (e.g., your client's Google Ads account).</li>
+          <li>Revoking Grittie's access to a Third-Party Service will disable features dependent on that connection. We are not responsible for any performance impacts of access revocation.</li>
+        </ul>
+      </section>
+
+      <section id="ip" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">8. Intellectual Property</h2>
+        <p class="text-gray-700 leading-relaxed">
+          Grittie owns all rights, title, and interest in the Service, including all software, algorithms, designs, and content we create. We grant you a limited, non-exclusive, non-transferable license to use the Service during your subscription for your own business purposes.
+        </p>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          You retain ownership of your content (campaign data, creative assets, business information) and grant Grittie a limited license to process and display that content solely to provide the Service. We do not use your campaign data to train AI models or share it with other users.
+        </p>
+      </section>
+
+      <section id="conduct" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">9. Acceptable Use</h2>
+        <p class="text-gray-700 leading-relaxed mb-3">You agree not to:</p>
+        <ul class="text-gray-700 space-y-2 list-disc pl-5">
+          <li>Use the Service for any unlawful purpose or in violation of applicable advertising platform policies.</li>
+          <li>Attempt to reverse engineer, decompile, or extract our proprietary algorithms or software.</li>
+          <li>Use automated tools to scrape, crawl, or bulk-access the Service beyond its intended use.</li>
+          <li>Share account credentials with individuals outside your organization or resell access to the Service.</li>
+          <li>Use the Service to manage advertising for products, services, or content that violate applicable law.</li>
+          <li>Interfere with or disrupt the integrity or performance of the Service.</li>
+        </ul>
+      </section>
+
+      <section id="termination" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">10. Termination</h2>
+        <p class="text-gray-700 leading-relaxed">
+          You may cancel your account at any time. We may suspend or terminate your account if you violate these Terms, fail to pay amounts owed, or if we determine in good faith that continued access poses a risk to other users or the Service. We will give reasonable notice before termination except in cases of serious violation or fraud.
+        </p>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          Upon termination, your right to use the Service ends. We will retain your data for 90 days after termination, after which it may be deleted. You may export your data at any time before termination.
+        </p>
+      </section>
+
+      <section id="disclaimers" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">11. Disclaimers</h2>
+        <p class="text-gray-700 leading-relaxed">
+          THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR THAT DEFECTS WILL BE CORRECTED. WE DO NOT GUARANTEE ANY ADVERTISING RESULTS, LEADS, REVENUE, OR RETURN ON AD SPEND.
+        </p>
+      </section>
+
+      <section id="liability" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">12. Limitation of Liability</h2>
+        <p class="text-gray-700 leading-relaxed">
+          TO THE MAXIMUM EXTENT PERMITTED BY LAW, GRITTIE'S TOTAL LIABILITY FOR ANY CLAIMS ARISING FROM OR RELATED TO THESE TERMS OR THE SERVICE SHALL NOT EXCEED THE AMOUNT YOU PAID TO GRITTIE IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM. IN NO EVENT SHALL GRITTIE BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS OR DATA LOSS, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+        </p>
+      </section>
+
+      <section id="governing-law" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">13. Governing Law and Disputes</h2>
+        <p class="text-gray-700 leading-relaxed">
+          These Terms are governed by the laws of the State of California, without regard to conflict of law principles. Any disputes arising from these Terms shall be resolved in the state or federal courts located in Sacramento County, California, and you consent to personal jurisdiction there.
+        </p>
+        <p class="text-gray-700 leading-relaxed mt-3">
+          Before initiating any legal action, you agree to contact us at <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a> and provide 30 days to resolve the dispute informally.
+        </p>
+      </section>
+
+      <section id="changes" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">14. Changes to These Terms</h2>
+        <p class="text-gray-700 leading-relaxed">
+          We may update these Terms from time to time. If we make material changes, we will notify you by email at least 14 days before the changes take effect. Your continued use of the Service after the effective date of updated Terms constitutes your acceptance of the changes. If you do not agree to the revised Terms, you may cancel your account before the effective date.
+        </p>
+      </section>
+
+      <section id="contact" class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-3">15. Contact Us</h2>
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 text-sm text-gray-700">
+          <p class="mb-1"><strong>Grittie</strong></p>
+          <p>770 L Street, Sacramento, CA 95814</p>
+          <p class="mt-2">Email: <a href="mailto:hi@grittie.io" class="text-primary-600 hover:underline">hi@grittie.io</a></p>
+          <p>Support: <a href="mailto:cs@grittie.io" class="text-primary-600 hover:underline">cs@grittie.io</a></p>
+        </div>
+      </section>
+
+    </article>
+  </div>
 </div>
 {% endblock %}

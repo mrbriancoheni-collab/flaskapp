@@ -1,0 +1,12 @@
+{# Inline $7/mo CTA — drop into any section with {% include 'includes/cta_trial.html' %} #}
+<div class="my-8 rounded-xl border border-orange-200 bg-orange-50 p-6 flex flex-col sm:flex-row items-center gap-5">
+  <div class="flex-1 text-center sm:text-left">
+    <p class="text-xs font-bold uppercase tracking-widest text-orange-500 mb-1">AI Only — $7/month</p>
+    <p class="text-base font-semibold text-gray-900 leading-snug">Let AI manage your Google Ads while you run your business.</p>
+    <p class="text-sm text-gray-500 mt-1">No agency. No expertise required. Cancel anytime.</p>
+  </div>
+  <a href="{{ url_for('auth_bp.register') if has_endpoint('auth_bp.register') else '/register' }}"
+     class="shrink-0 inline-block bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm px-6 py-3 rounded-lg transition-colors shadow-sm whitespace-nowrap">
+    Start for $7/mo &rarr;
+  </a>
+</div>

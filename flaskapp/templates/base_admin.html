@@ -196,6 +196,11 @@
         <i class="fa-solid fa-brain"></i><span>ML Models</span>
       </a>
       {% endif %}
+      {% if has_endpoint('ai_usage_bp.dashboard') %}
+      <a class="secondary-link {% if request.endpoint and 'ai_usage_bp' in request.endpoint %}active{% endif %}" href="{{ url_for('ai_usage_bp.dashboard') }}">
+        <i class="fa-solid fa-gauge-high"></i><span>AI Usage</span>
+      </a>
+      {% endif %}
       <a class="secondary-link {% if request.endpoint=='admin_bp.logs' %}active{% endif %}" href="{{ url_for('admin_bp.logs') }}">
         <i class="fa-solid fa-clipboard-list"></i><span>Audit Logs</span>
       </a>
@@ -203,7 +208,7 @@
       <!-- Sticky support block -->
       <div class="mt-auto sticky bottom-0 bg-white pt-3">
         <div class="border-t pt-3 text-sm text-gray-700">
-          Need support<br/>cs@getrevforge.io
+          Need support<br/>cs@grittie.io
         </div>
       </div>
     </aside>

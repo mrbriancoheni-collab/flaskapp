@@ -27,9 +27,19 @@ class Config:
     STRIPE_AI_ONLY_PRICE_ID = os.environ.get("STRIPE_AI_ONLY_PRICE_ID", "")
     STRIPE_AI_ONLY_LINK     = os.environ.get("STRIPE_AI_ONLY_LINK", "")
 
+    # ── Tier: AI Creative ────────────────────────────────────────────────────
+    STRIPE_AI_CREATIVE_PRICE_ID        = os.environ.get("STRIPE_AI_CREATIVE_PRICE_ID", "")
+    STRIPE_AI_CREATIVE_LINK            = os.environ.get("STRIPE_AI_CREATIVE_LINK", "")
+    STRIPE_AI_CREATIVE_ANNUAL_PRICE_ID = os.environ.get("STRIPE_AI_CREATIVE_ANNUAL_PRICE_ID", "")
+    STRIPE_AI_CREATIVE_ANNUAL_LINK     = os.environ.get("STRIPE_AI_CREATIVE_ANNUAL_LINK", "")
+
     # ── Tier: AI + Human ────────────────────────────────────────────────────
     STRIPE_AI_HUMAN_PRICE_ID = os.environ.get("STRIPE_AI_HUMAN_PRICE_ID", "")
     STRIPE_AI_HUMAN_LINK     = os.environ.get("STRIPE_AI_HUMAN_LINK", "")
+
+    # ── Annual variants for AI Only ──────────────────────────────────────────
+    STRIPE_AI_ONLY_ANNUAL_PRICE_ID = os.environ.get("STRIPE_AI_ONLY_ANNUAL_PRICE_ID", "")
+    STRIPE_AI_ONLY_ANNUAL_LINK     = os.environ.get("STRIPE_AI_ONLY_ANNUAL_LINK", "")
 
     # ── Lifetime Deal (one-time payments — limited time offers) ─────────────
     STRIPE_LIFETIME_499_PRICE_ID = os.environ.get("STRIPE_LIFETIME_499_PRICE_ID", "")

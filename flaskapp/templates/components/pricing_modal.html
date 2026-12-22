@@ -38,95 +38,97 @@
     <div class="p-6 pt-4">
       <div class="grid md:grid-cols-2 gap-5 mb-6">
 
-        <!-- Growth Card (Most Popular) -->
-        <div class="relative border-4 border-indigo-500 rounded-xl overflow-hidden">
-          <div class="absolute top-0 left-0 bg-indigo-600 text-white px-3 py-1 text-xs font-bold rounded-br-lg">
+        <!-- AI Only Card (Most Popular) -->
+        <div class="relative border-4 border-orange-500 rounded-xl overflow-hidden">
+          <div class="absolute top-0 left-0 bg-orange-500 text-white px-3 py-1 text-xs font-bold rounded-br-lg">
             MOST POPULAR
           </div>
 
-          <div class="bg-indigo-50 p-6 pt-8">
-            <h3 class="text-xl font-bold text-gray-900 mb-1">Growth</h3>
-            <p class="text-xs text-gray-500 mb-3">Full automation, 1 CRM, 2 seats</p>
+          <div class="bg-orange-50 p-6 pt-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-1">AI Only</h3>
+            <p class="text-xs text-gray-500 mb-3">Self-managed AI tools — no agency needed</p>
 
             <div class="flex items-baseline gap-1 mb-1">
-              <span class="text-4xl font-black text-indigo-600 modal-price-monthly">$99</span>
-              <span class="text-4xl font-black text-indigo-600 modal-price-annual hidden">$79</span>
+              <span class="text-4xl font-black text-orange-500 modal-price-monthly">$7</span>
+              <span class="text-4xl font-black text-orange-500 modal-price-annual hidden">$5.83</span>
               <span class="text-gray-600">/mo</span>
             </div>
             <p class="text-xs text-gray-500 mb-4 modal-price-monthly">Billed monthly · cancel anytime</p>
-            <p class="text-xs text-gray-500 mb-4 modal-price-annual hidden">Billed $948/year · 20% off</p>
+            <p class="text-xs text-gray-500 mb-4 modal-price-annual hidden">Billed $70/year · Save $14</p>
 
-            <button onclick="upgradeToPlan('growth', currentModalBilling, this)" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition-all shadow mb-4">
-              Get Growth
-              <span class="modal-price-monthly"> — $99/mo</span>
-              <span class="modal-price-annual hidden"> — $79/mo</span>
+            <button onclick="upgradeToPlan('ai_only', currentModalBilling, this)" class="w-full bg-orange-500 text-white font-bold py-3 rounded-lg hover:bg-orange-600 transition-all shadow mb-4">
+              Start for $7/mo
+              <span class="modal-price-annual hidden"> (annual)</span>
             </button>
 
             <div class="space-y-2 text-sm text-gray-700">
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
-                <span><strong>Full automation</strong> — dayparting, RSA auto-promote, negative keywords</span>
+                <i class="fa-solid fa-check text-orange-500 mt-0.5"></i>
+                <span><strong>AI bid optimization</strong> — auto-adjusts daily</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
-                <span><strong>Offline conversion upload</strong></span>
+                <i class="fa-solid fa-check text-orange-500 mt-0.5"></i>
+                <span><strong>Keyword waste detection</strong> &amp; auto-negatives</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
-                <span><strong>1 CRM integration</strong> (Skimmer, ServiceTitan, or Housecall Pro)</span>
+                <i class="fa-solid fa-check text-orange-500 mt-0.5"></i>
+                <span><strong>Dayparting</strong> — run ads when leads convert</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
-                <span><strong>Review request emails</strong> + call/lead tracking</span>
+                <i class="fa-solid fa-check text-orange-500 mt-0.5"></i>
+                <span><strong>RSA ad copy</strong> suggestions &amp; auto-promote</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
-                <span><strong>2 user seats</strong> + unlimited history</span>
+                <i class="fa-solid fa-check text-orange-500 mt-0.5"></i>
+                <span><strong>Weekly plain-language report</strong> + 2 user seats</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Pro Card -->
-        <div class="border-2 border-purple-400 rounded-xl overflow-hidden">
-          <div class="bg-purple-50 p-6">
-            <h3 class="text-xl font-bold text-gray-900 mb-1">Pro</h3>
-            <p class="text-xs text-gray-500 mb-3">All CRMs, multi-location, 5 seats</p>
+        <!-- AI Creative Card -->
+        <div class="border-2 border-indigo-400 rounded-xl overflow-hidden">
+          <div class="bg-indigo-50 p-6">
+            <div class="flex items-center gap-2 mb-1">
+              <h3 class="text-xl font-bold text-gray-900">AI Creative</h3>
+              <span class="px-2 py-0.5 text-xs font-bold text-indigo-700 bg-indigo-200 rounded-full">NEW</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Adds AI ad images &amp; social creatives</p>
 
             <div class="flex items-baseline gap-1 mb-1">
-              <span class="text-4xl font-black text-purple-700 modal-price-monthly">$249</span>
-              <span class="text-4xl font-black text-purple-700 modal-price-annual hidden">$199</span>
+              <span class="text-4xl font-black text-indigo-700 modal-price-monthly">$17</span>
+              <span class="text-4xl font-black text-indigo-700 modal-price-annual hidden">$14</span>
               <span class="text-gray-600">/mo</span>
             </div>
             <p class="text-xs text-gray-500 mb-4 modal-price-monthly">Billed monthly · cancel anytime</p>
-            <p class="text-xs text-gray-500 mb-4 modal-price-annual hidden">Billed $2,388/year · 20% off</p>
+            <p class="text-xs text-gray-500 mb-4 modal-price-annual hidden">Billed $168/year · Save $36</p>
 
-            <button onclick="upgradeToPlan('pro', currentModalBilling, this)" class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg hover:bg-purple-700 transition-all shadow mb-4">
-              Get Pro
-              <span class="modal-price-monthly"> — $249/mo</span>
-              <span class="modal-price-annual hidden"> — $199/mo</span>
+            <button onclick="upgradeToPlan('ai_creative', currentModalBilling, this)" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition-all shadow mb-4">
+              Get AI Creative
+              <span class="modal-price-monthly"> — $17/mo</span>
+              <span class="modal-price-annual hidden"> — $14/mo</span>
             </button>
 
             <div class="space-y-2 text-sm text-gray-700">
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-purple-500 mt-0.5"></i>
-                <span>All Growth features, plus:</span>
+                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
+                <span>All AI Only features, plus:</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-purple-500 mt-0.5"></i>
-                <span><strong>All CRM integrations</strong></span>
+                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
+                <span><strong>AI ad images</strong> for Facebook, Instagram, Display</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-purple-500 mt-0.5"></i>
-                <span><strong>Multi-location dashboard</strong> (+$49/mo add-on included)</span>
+                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
+                <span><strong>AI social post images</strong> &amp; captions</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-purple-500 mt-0.5"></i>
-                <span><strong>White-label PDF reports</strong></span>
+                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
+                <span><strong>3 creative variations</strong>/campaign/month</span>
               </div>
               <div class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-purple-500 mt-0.5"></i>
-                <span><strong>Competitor intelligence</strong> + 5 user seats</span>
+                <i class="fa-solid fa-check text-indigo-500 mt-0.5"></i>
+                <span><strong>100 AI images/month</strong> + Pixar story copy</span>
               </div>
             </div>
           </div>
@@ -237,24 +239,24 @@ function closePricingModal() {
 
 // ── Stripe config vars ────────────────────────────────────────────────────────
 var modalStripeConfig = {
-  growth: {
+  ai_only: {
     monthly: {
-      priceId: '{{ config.STRIPE_GROWTH_MONTHLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_GROWTH_MONTHLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_ONLY_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_ONLY_LINK    | default("", true) }}'
     },
     annual: {
-      priceId: '{{ config.STRIPE_GROWTH_YEARLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_GROWTH_YEARLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_ONLY_ANNUAL_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_ONLY_ANNUAL_LINK    | default("", true) }}'
     }
   },
-  pro: {
+  ai_creative: {
     monthly: {
-      priceId: '{{ config.STRIPE_PRO_MONTHLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_PRO_MONTHLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_CREATIVE_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_CREATIVE_LINK    | default("", true) }}'
     },
     annual: {
-      priceId: '{{ config.STRIPE_PRO_YEARLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_PRO_YEARLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_CREATIVE_ANNUAL_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_CREATIVE_ANNUAL_LINK    | default("", true) }}'
     }
   }
 };
@@ -272,7 +274,7 @@ function buildModalDirectLink(baseLink) {
 }
 
 // ── Upgrade function ──────────────────────────────────────────────────────────
-// tier: 'growth' | 'pro'
+// tier: 'ai_only' | 'ai_creative'
 // billing: 'monthly' | 'annual'
 // buttonElement: the button DOM element
 async function upgradeToPlan(tier, billing, buttonElement) {

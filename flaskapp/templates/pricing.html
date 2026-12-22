@@ -1,8 +1,8 @@
 {% extends 'base_public.html' %}
-{% block title %}Pricing — Start Free, Automate from $99/mo | Grittie{% endblock %}
-{% block meta_description %}Grittie is the revenue command center for trade businesses. Start free. Full automation from $99/mo. HVAC, plumbing, roofing, electrical — no marketing expertise required.{% endblock %}
-{% block og_title %}Grittie Pricing — Free to Start, Automate from $99/mo{% endblock %}
-{% block og_description %}See exactly where your Google Ads waste money — free, forever. Add full AI automation for $99/mo. No contracts, no credit card required.{% endblock %}
+{% block title %}Pricing — Start Free, AI-Managed Ads from $7/mo | Grittie{% endblock %}
+{% block meta_description %}Grittie AI manages your Google Ads for $7/month. Free plan available, no credit card required. AI Creative tier adds ad image generation for $17/mo.{% endblock %}
+{% block og_title %}Grittie Pricing — Free to Start, AI-Managed Ads from $7/mo{% endblock %}
+{% block og_description %}See exactly where your Google Ads waste money — free, forever. Add full AI automation for $7/mo. AI Creative adds ad images for $17/mo. No contracts.{% endblock %}
 
 {% block head_extra %}
 <script type="application/ld+json">
@@ -33,46 +33,19 @@
     },
     {
       "@type": "Offer",
-      "name": "Growth Monthly",
-      "price": "99",
+      "name": "AI Only",
+      "price": "7",
       "priceCurrency": "USD",
-      "priceSpecification": {"@type":"UnitPriceSpecification","price":"99","priceCurrency":"USD","unitText":"MONTH"},
+      "priceSpecification": {"@type":"UnitPriceSpecification","price":"7","priceCurrency":"USD","unitText":"MONTH"},
       "availability": "https://schema.org/InStock",
       "eligibleRegion": {"@type":"Place","name":"United States"}
     },
     {
       "@type": "Offer",
-      "name": "Growth Annual",
-      "price": "948",
+      "name": "AI Creative",
+      "price": "17",
       "priceCurrency": "USD",
-      "priceSpecification": {"@type":"UnitPriceSpecification","price":"948","priceCurrency":"USD","unitText":"YEAR"},
-      "availability": "https://schema.org/InStock",
-      "eligibleRegion": {"@type":"Place","name":"United States"}
-    },
-    {
-      "@type": "Offer",
-      "name": "Pro Monthly",
-      "price": "249",
-      "priceCurrency": "USD",
-      "priceSpecification": {"@type":"UnitPriceSpecification","price":"249","priceCurrency":"USD","unitText":"MONTH"},
-      "availability": "https://schema.org/InStock",
-      "eligibleRegion": {"@type":"Place","name":"United States"}
-    },
-    {
-      "@type": "Offer",
-      "name": "Pro Annual",
-      "price": "2388",
-      "priceCurrency": "USD",
-      "priceSpecification": {"@type":"UnitPriceSpecification","price":"2388","priceCurrency":"USD","unitText":"YEAR"},
-      "availability": "https://schema.org/InStock",
-      "eligibleRegion": {"@type":"Place","name":"United States"}
-    },
-    {
-      "@type": "Offer",
-      "name": "Managed Plan",
-      "price": "997",
-      "priceCurrency": "USD",
-      "priceSpecification": {"@type":"UnitPriceSpecification","price":"997","priceCurrency":"USD","unitText":"MONTH"},
+      "priceSpecification": {"@type":"UnitPriceSpecification","price":"17","priceCurrency":"USD","unitText":"MONTH"},
       "availability": "https://schema.org/InStock",
       "eligibleRegion": {"@type":"Place","name":"United States"}
     }
@@ -161,7 +134,7 @@
       "name": "How much does Grittie cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Grittie is free to start — the Grader plan is free forever. Full AI automation (Google Ads optimization, SEO, reputation management, lead follow-up) is $99/month. Each subscription covers one business location. No credit card required to start."
+        "text": "Grittie is free to start — the Free plan is free forever. AI-managed Google Ads automation starts at $7/month with the AI Only plan. The AI Creative plan at $17/month adds AI-generated ad images and social creatives. AI + Human pairs AI tools with Grittie channel experts. No credit card required to start."
       }
     }
   ]
@@ -180,10 +153,10 @@
         Simple, transparent pricing
       </span>
       <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900">
-        Start free. Automate everything <span class="gradient-text">for $99/mo.</span>
+        Start free. AI-managed ads <span class="gradient-text">from $7/mo.</span>
       </h1>
       <p class="mt-6 text-xl text-gray-600 leading-relaxed">
-        See exactly where your Google Ads are wasting money — free, forever. Add automation when you're ready.
+        See exactly where your Google Ads are wasting money — free, forever. Add AI automation for $7/mo, or add AI creative generation for $17/mo.
       </p>
 
       {# Trust strip #}
@@ -301,148 +274,149 @@
         <p class="text-center text-xs text-gray-400 mt-2">No credit card required</p>
       </div>
 
-      {# ── Growth (Most Popular) ── #}
+      {# ── AI Only (Most Popular) ── #}
       <div class="relative flex flex-col" data-aos="fade-up" data-aos-delay="100">
         <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
-          <span class="px-4 py-1.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 rounded-full shadow-lg">
+          <span class="px-4 py-1.5 text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-orange-600 rounded-full shadow-lg">
             MOST POPULAR
           </span>
         </div>
-        <div class="card p-8 border-4 border-indigo-500 shadow-glow flex flex-col flex-1">
+        <div class="card p-8 border-4 border-orange-500 shadow-glow flex flex-col flex-1">
           <div class="mb-6">
-            <h3 class="text-xl font-bold text-gray-900 mb-1">Growth</h3>
-            <p class="text-xs text-gray-500">Full automation for growing businesses</p>
+            <h3 class="text-xl font-bold text-gray-900 mb-1">AI Only</h3>
+            <p class="text-xs text-gray-500">Self-managed AI tools — no agency needed</p>
           </div>
 
           <div class="mb-6">
             <div class="flex items-baseline gap-1">
               <span class="text-5xl font-extrabold text-gray-900">
-                <span class="price-monthly">$99</span>
-                <span class="price-annual hidden">$79</span>
+                <span class="price-monthly">$7</span>
+                <span class="price-annual hidden">$5.83</span>
               </span>
               <span class="text-gray-500">/mo</span>
             </div>
             <p class="text-sm text-gray-500 mt-1 price-monthly">Billed monthly</p>
-            <p class="text-sm text-gray-500 mt-1 price-annual hidden">Billed $948/year · 20% off</p>
+            <p class="text-sm text-gray-500 mt-1 price-annual hidden">Billed $70/year · Save $14</p>
           </div>
 
-          <div class="mb-5 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-800 flex items-center gap-1.5 price-monthly">
-            <i class="fa-solid fa-circle-info text-indigo-500"></i>
-            Switch to annual and <strong class="ml-0.5">save $240/year</strong>
+          <div class="mb-5 px-3 py-2 bg-orange-50 border border-orange-200 rounded-lg text-xs text-orange-800 flex items-center gap-1.5 price-monthly">
+            <i class="fa-solid fa-circle-info text-orange-500"></i>
+            Switch to annual and <strong class="ml-0.5">save $14/year</strong>
           </div>
-          <div class="mb-5 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-800 flex items-center gap-1.5 price-annual hidden">
-            <i class="fa-solid fa-circle-check text-indigo-500"></i>
-            You're saving <strong class="ml-0.5">$240/year</strong> with annual billing
+          <div class="mb-5 px-3 py-2 bg-orange-50 border border-orange-200 rounded-lg text-xs text-orange-800 flex items-center gap-1.5 price-annual hidden">
+            <i class="fa-solid fa-circle-check text-orange-500"></i>
+            You're saving <strong class="ml-0.5">$14/year</strong> with annual billing
           </div>
 
           <ul class="space-y-2.5 mb-8 flex-1 text-sm text-gray-700">
             <li class="flex items-start gap-2.5">
-              <div class="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <i class="fa-solid fa-check text-indigo-600 text-xs"></i>
+              <div class="w-4 h-4 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i class="fa-solid fa-check text-orange-600 text-xs"></i>
               </div>
               <span>Everything in Free</span>
             </li>
             {% for feat in [
-              'Full automation (dayparting, RSA auto-promote, negative keywords)',
-              'Offline conversion upload',
-              '1 CRM integration (Skimmer, ServiceTitan, or Housecall Pro)',
-              'Review request emails',
-              'Call &amp; lead tracking',
-              'Weekly email digest',
+              'AI bid optimization (auto-adjusts daily)',
+              'Keyword waste detection &amp; auto-negatives',
+              'Dayparting — run ads when leads convert',
+              'RSA ad copy suggestions &amp; auto-promote',
+              'Weekly plain-language performance report',
               '2 user seats',
               'Unlimited data history',
             ] %}
             <li class="flex items-start gap-2.5">
-              <div class="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <i class="fa-solid fa-check text-indigo-600 text-xs"></i>
+              <div class="w-4 h-4 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i class="fa-solid fa-check text-orange-600 text-xs"></i>
               </div>
               <span>{{ feat }}</span>
             </li>
             {% endfor %}
           </ul>
 
-          <button onclick="startCheckout('growth', currentBilling)" class="btn btn-primary w-full bg-indigo-600 hover:bg-indigo-700 border-0">
-            <span class="price-monthly">Get Growth — $99/mo</span>
-            <span class="price-annual hidden">Get Growth — $79/mo</span>
+          <button onclick="startCheckout('ai_only', currentBilling)" class="btn btn-primary w-full bg-orange-500 hover:bg-orange-600 border-0 text-white">
+            <span class="price-monthly">Start for $7/mo</span>
+            <span class="price-annual hidden">Start for $70/year</span>
           </button>
           <p class="text-center text-xs text-gray-400 mt-2">30-day money-back guarantee</p>
         </div>
       </div>
 
-      {# ── Pro ── #}
-      <div class="card p-8 border-2 border-purple-400 flex flex-col" data-aos="fade-up" data-aos-delay="200">
+      {# ── AI Creative ── #}
+      <div class="card p-8 border-2 border-indigo-400 flex flex-col" data-aos="fade-up" data-aos-delay="200">
         <div class="mb-6">
-          <h3 class="text-xl font-bold text-gray-900 mb-1">Pro</h3>
-          <p class="text-xs text-gray-500">Multi-location &amp; advanced intelligence</p>
+          <div class="flex items-center gap-2 mb-1">
+            <h3 class="text-xl font-bold text-gray-900">AI Creative</h3>
+            <span class="px-2 py-0.5 text-xs font-bold text-indigo-700 bg-indigo-100 rounded-full">NEW</span>
+          </div>
+          <p class="text-xs text-gray-500">Adds AI-generated ad images &amp; social creatives</p>
         </div>
 
         <div class="mb-6">
           <div class="flex items-baseline gap-1">
             <span class="text-5xl font-extrabold text-gray-900">
-              <span class="price-monthly">$249</span>
-              <span class="price-annual hidden">$199</span>
+              <span class="price-monthly">$17</span>
+              <span class="price-annual hidden">$14</span>
             </span>
             <span class="text-gray-500">/mo</span>
           </div>
           <p class="text-sm text-gray-500 mt-1 price-monthly">Billed monthly</p>
-          <p class="text-sm text-gray-500 mt-1 price-annual hidden">Billed $2,388/year · 20% off</p>
+          <p class="text-sm text-gray-500 mt-1 price-annual hidden">Billed $168/year · Save $36</p>
         </div>
 
-        <div class="mb-5 px-3 py-2 bg-purple-50 border border-purple-200 rounded-lg text-xs text-purple-800 flex items-center gap-1.5 price-monthly">
-          <i class="fa-solid fa-circle-info text-purple-500"></i>
-          Switch to annual and <strong class="ml-0.5">save $600/year</strong>
+        <div class="mb-5 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-800 flex items-center gap-1.5 price-monthly">
+          <i class="fa-solid fa-circle-info text-indigo-500"></i>
+          Switch to annual and <strong class="ml-0.5">save $36/year</strong>
         </div>
-        <div class="mb-5 px-3 py-2 bg-purple-50 border border-purple-200 rounded-lg text-xs text-purple-800 flex items-center gap-1.5 price-annual hidden">
-          <i class="fa-solid fa-circle-check text-purple-500"></i>
-          You're saving <strong class="ml-0.5">$600/year</strong> with annual billing
+        <div class="mb-5 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-800 flex items-center gap-1.5 price-annual hidden">
+          <i class="fa-solid fa-circle-check text-indigo-500"></i>
+          You're saving <strong class="ml-0.5">$36/year</strong> with annual billing
         </div>
 
         <ul class="space-y-2.5 mb-8 flex-1 text-sm text-gray-700">
           <li class="flex items-start gap-2.5">
-            <div class="w-4 h-4 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-              <i class="fa-solid fa-check text-purple-600 text-xs"></i>
+            <div class="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-check text-indigo-600 text-xs"></i>
             </div>
-            <span>Everything in Growth</span>
+            <span>Everything in AI Only</span>
           </li>
           {% for feat in [
-            'All CRM integrations',
-            'Multi-location dashboard (+$49/mo add-on included)',
-            'White-label PDF reports',
-            'Competitor intelligence (auction insights + auto-respond)',
-            'Google Analytics + Search Console + Business Profile',
-            '5 user seats',
+            'AI ad image generation (Facebook, Instagram, Display)',
+            'AI social post images &amp; captions',
+            '3 creative variations per campaign per month',
+            'Monthly creative refresh',
+            'Pixar-arc story copy generation for ads',
+            '100 AI-generated images/month included',
           ] %}
           <li class="flex items-start gap-2.5">
-            <div class="w-4 h-4 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-              <i class="fa-solid fa-check text-purple-600 text-xs"></i>
+            <div class="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-check text-indigo-600 text-xs"></i>
             </div>
             <span>{{ feat }}</span>
           </li>
           {% endfor %}
         </ul>
 
-        <button onclick="startCheckout('pro', currentBilling)" class="btn w-full bg-purple-600 text-white hover:bg-purple-700">
-          <span class="price-monthly">Get Pro — $249/mo</span>
-          <span class="price-annual hidden">Get Pro — $199/mo</span>
+        <button onclick="startCheckout('ai_creative', currentBilling)" class="btn w-full bg-indigo-600 text-white hover:bg-indigo-700">
+          <span class="price-monthly">Get AI Creative — $17/mo</span>
+          <span class="price-annual hidden">Get AI Creative — $14/mo</span>
         </button>
         <p class="text-center text-xs text-gray-400 mt-2">30-day money-back guarantee</p>
       </div>
 
-      {# ── Managed ── #}
+      {# ── AI + Human ── #}
       <div class="flex flex-col rounded-2xl overflow-hidden border-2 border-gray-800 shadow-lg" data-aos="fade-up" data-aos-delay="300">
         {# Dark header #}
         <div class="bg-gray-900 p-8 text-white">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-bold">Managed</h3>
+            <h3 class="text-xl font-bold">AI + Human</h3>
             <span class="px-3 py-1 text-xs font-bold text-gray-900 bg-amber-400 rounded-full">Done for you</span>
           </div>
 
           <div class="mb-2">
             <div class="flex items-baseline gap-1">
-              <span class="text-5xl font-extrabold">$997</span>
-              <span class="text-gray-400">/mo</span>
+              <span class="text-3xl font-extrabold">Contact us</span>
             </div>
-            <p class="text-sm text-gray-400 mt-1">We run your marketing for you</p>
+            <p class="text-sm text-gray-400 mt-1">AI tools + Grittie channel experts</p>
           </div>
 
           <div class="mt-4 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-xs text-gray-300 flex items-center gap-1.5">
@@ -458,12 +432,13 @@
               <div class="w-4 h-4 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
                 <i class="fa-solid fa-check text-gray-700 text-xs"></i>
               </div>
-              <span>Everything in Pro</span>
+              <span>Everything in AI Creative</span>
             </li>
             {% for feat in [
-              'Dedicated account manager',
-              'Done-for-you campaign management',
-              'Bi-weekly strategy calls',
+              'Dedicated Grittie channel expert',
+              'Expert evaluates &amp; improves campaigns',
+              'Monthly strategy review call',
+              'Campaign restructuring as needed',
               'Priority support (same-day response)',
               'Unlimited user seats',
             ] %}
@@ -476,7 +451,7 @@
             {% endfor %}
           </ul>
 
-          <a href="https://getrevforge.io/contact" class="btn w-full bg-gray-900 text-white hover:bg-gray-800 shadow-lg text-center">
+          <a href="https://grittie.io/contact" class="btn w-full bg-gray-900 text-white hover:bg-gray-800 shadow-lg text-center">
             Talk to us
           </a>
           <p class="text-center text-xs text-gray-400 mt-2">Monthly only · No annual commitment required</p>
@@ -541,55 +516,55 @@
           <tr class="border-b border-gray-200">
             <th class="text-left py-3 pr-6 text-gray-500 font-medium w-2/5">Feature</th>
             <th class="text-center py-3 px-3 font-semibold text-gray-600">Free</th>
-            <th class="text-center py-3 px-3 font-semibold text-indigo-700 bg-indigo-50 rounded-t-lg">Growth</th>
-            <th class="text-center py-3 px-3 font-semibold text-purple-700">Pro</th>
-            <th class="text-center py-3 px-3 font-semibold text-gray-900">Managed</th>
+            <th class="text-center py-3 px-3 font-semibold text-orange-600 bg-orange-50 rounded-t-lg">AI Only<br><span class="text-xs font-normal text-gray-400">$7/mo</span></th>
+            <th class="text-center py-3 px-3 font-semibold text-indigo-700">AI Creative<br><span class="text-xs font-normal text-gray-400">$17/mo</span></th>
+            <th class="text-center py-3 px-3 font-semibold text-gray-900">AI + Human</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          {# (feature, free, growth, pro, managed) #}
+          {# (feature, free, ai_only, ai_creative, ai_human) #}
           {% set comparison = [
-            ('Campaign health score',                    True,  True,  True,  True),
-            ('Google Ads audit',                         True,  True,  True,  True),
-            ('Performance dashboard',                    True,  True,  True,  True),
-            ('GCLID capture script',                     True,  True,  True,  True),
-            ('Connect Google Ads (read-only)',            True,  True,  True,  True),
-            ('1 user seat',                              True,  False, False, False),
-            ('30-day data history',                      True,  False, False, False),
-            ('Full automation (dayparting, bids, RSA)',  False, True,  True,  True),
-            ('Offline conversion upload',                False, True,  True,  True),
-            ('1 CRM integration',                        False, True,  False, False),
-            ('All CRM integrations',                     False, False, True,  True),
-            ('Review request emails',                    False, True,  True,  True),
-            ('Call & lead tracking',                     False, True,  True,  True),
-            ('Weekly email digest',                      False, True,  True,  True),
-            ('2 user seats',                             False, True,  False, False),
-            ('5 user seats',                             False, False, True,  False),
-            ('Unlimited user seats',                     False, False, False, True),
-            ('Unlimited data history',                   False, True,  True,  True),
-            ('Multi-location dashboard (+$49/mo incl.)', False, False, True,  True),
-            ('White-label PDF reports',                  False, False, True,  True),
-            ('Competitor intelligence',                  False, False, True,  True),
-            ('Google Analytics + Search Console + GBP',  False, False, True,  True),
-            ('Dedicated account manager',                False, False, False, True),
-            ('Done-for-you campaign management',         False, False, False, True),
-            ('Bi-weekly strategy calls',                 False, False, False, True),
-            ('Priority support (same-day)',              False, False, False, True),
+            ('Campaign health score',                        True,  True,  True,  True),
+            ('Google Ads audit',                             True,  True,  True,  True),
+            ('Performance dashboard',                        True,  True,  True,  True),
+            ('GCLID capture script',                         True,  True,  True,  True),
+            ('Connect Google Ads (read-only)',                True,  True,  True,  True),
+            ('1 user seat',                                  True,  False, False, False),
+            ('30-day data history',                          True,  False, False, False),
+            ('AI bid optimization',                          False, True,  True,  True),
+            ('Keyword waste detection & auto-negatives',     False, True,  True,  True),
+            ('Dayparting (run ads when leads convert)',       False, True,  True,  True),
+            ('RSA ad copy suggestions & auto-promote',       False, True,  True,  True),
+            ('Weekly plain-language report',                 False, True,  True,  True),
+            ('2 user seats',                                 False, True,  True,  False),
+            ('Unlimited data history',                       False, True,  True,  True),
+            ('AI ad image generation (FB, IG, Display)',     False, False, True,  True),
+            ('AI social post images & captions',             False, False, True,  True),
+            ('3 creative variations/campaign/month',         False, False, True,  True),
+            ('Monthly creative refresh',                     False, False, True,  True),
+            ('Pixar-arc story copy for ads',                 False, False, True,  True),
+            ('100 AI images/month included',                 False, False, True,  True),
+            ('Dedicated Grittie channel expert',             False, False, False, True),
+            ('Expert campaign evaluation & improvement',     False, False, False, True),
+            ('Monthly strategy review call',                 False, False, False, True),
+            ('Campaign restructuring as needed',             False, False, False, True),
+            ('Priority support (same-day)',                  False, False, False, True),
+            ('Unlimited user seats',                         False, False, False, True),
           ] %}
-          {% for feature, fr, gr, pr, mg in comparison %}
+          {% for feature, fr, ao, ac, ah in comparison %}
           <tr class="hover:bg-white transition">
             <td class="py-3 pr-6 text-gray-700 font-medium">{{ feature }}</td>
             <td class="text-center py-3 px-3">
               {% if fr %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
             </td>
-            <td class="text-center py-3 px-3 bg-indigo-50/40">
-              {% if gr %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+            <td class="text-center py-3 px-3 bg-orange-50/40">
+              {% if ao %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
             </td>
             <td class="text-center py-3 px-3">
-              {% if pr %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+              {% if ac %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
             </td>
             <td class="text-center py-3 px-3">
-              {% if mg %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
+              {% if ah %}<i class="fa-solid fa-check text-green-500"></i>{% else %}<span class="text-gray-300">—</span>{% endif %}
             </td>
           </tr>
           {% endfor %}
@@ -605,28 +580,28 @@
     <div class="max-w-3xl mx-auto">
       <div class="card p-8 lg:p-10" data-aos="fade-up">
         <div class="flex items-center gap-4 mb-6">
-          <div class="w-14 h-14 rounded-2xl bg-purple-100 flex items-center justify-center text-purple-600">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center text-indigo-600">
             <i class="fa-solid fa-building text-2xl"></i>
           </div>
           <div>
             <h2 class="text-2xl font-bold text-gray-900">Multiple Locations?</h2>
-            <p class="text-gray-600">The Pro plan includes a multi-location dashboard as a built-in add-on.</p>
+            <p class="text-gray-600">All paid plans cover one business location. Contact us for volume pricing.</p>
           </div>
         </div>
 
         <div class="grid md:grid-cols-2 gap-6">
           <div>
-            <h3 class="font-semibold text-gray-900 mb-3">Multi-location add-on (Pro only)</h3>
-            <p class="text-sm text-gray-600 mb-4">The <strong>+$49/month multi-location add-on</strong> is included with every Pro plan at no extra charge. It gives you a unified dashboard across all locations — performance, spend, health scores, and alerts in one view.</p>
-            <div class="flex items-center gap-2 px-3 py-2 bg-purple-50 border border-purple-200 rounded-lg">
-              <i class="fa-solid fa-circle-check text-purple-600"></i>
-              <span class="text-sm text-purple-800 font-medium">Included free on Pro — valued at $49/mo</span>
+            <h3 class="font-semibold text-gray-900 mb-3">One plan per location</h3>
+            <p class="text-sm text-gray-600 mb-4">Each subscription covers <strong>one Google Ads account</strong> for one business location. Add more locations at the same plan rate. If you manage 3+ locations, reach out — we offer volume discounts on AI Only and AI Creative plans.</p>
+            <div class="flex items-center gap-2 px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-lg">
+              <i class="fa-solid fa-circle-check text-indigo-600"></i>
+              <span class="text-sm text-indigo-800 font-medium">Volume discounts available for 3+ locations</span>
             </div>
           </div>
           <div>
             <h3 class="font-semibold text-gray-900 mb-3">What's included per location:</h3>
             <ul class="space-y-2.5">
-              {% for item in ['1 Google Ads account', 'Full automation & AI features', 'Health score & dashboard', 'CRM integration (all on Pro)', 'Call & lead tracking'] %}
+              {% for item in ['1 Google Ads account', 'Full AI automation', 'Health score & dashboard', 'Weekly performance report', 'All plan features'] %}
               <li class="flex items-center gap-2.5 text-sm text-gray-700">
                 <i class="fa-solid fa-check text-green-600"></i>
                 <span>{{ item }}</span>
@@ -634,8 +609,8 @@
               {% endfor %}
             </ul>
             <div class="mt-4">
-              <a href="https://getrevforge.io/contact" class="btn btn-outline btn-sm">
-                Need enterprise volume pricing? Contact us
+              <a href="https://grittie.io/contact" class="btn btn-outline btn-sm">
+                Need volume pricing? Contact us
               </a>
             </div>
           </div>
@@ -657,15 +632,23 @@
       {% set faqs = [
         (
           'How much does Grittie cost?',
-          'Grittie is free forever to get started — no credit card required. The Growth plan costs $99/month (or $79/month billed annually at $948/year). The Pro plan costs $249/month (or $199/month billed annually at $2,388/year). The Managed plan, where our team runs your campaigns for you, is $997/month with no annual commitment required.'
+          'Grittie is free forever to get started — no credit card required. The AI Only plan costs $7/month (or $70/year billed annually). The AI Creative plan costs $17/month (or $168/year billed annually) and adds AI-generated ad images and social creatives. The AI + Human plan pairs AI tools with a dedicated Grittie channel expert — contact us for pricing.'
         ),
         (
           'Is there really a free plan? No credit card?',
-          'Yes — the Free plan is permanent, not a trial. Connect your Google Ads account and immediately see your campaign health score, audit findings, and performance dashboard. No credit card, no catch. Upgrade to Growth or Pro when you want to turn on automation.'
+          'Yes — the Free plan is permanent, not a trial. Connect your Google Ads account and immediately see your campaign health score, audit findings, and performance dashboard. No credit card, no catch. Upgrade to AI Only for $7/mo when you want to turn on automation.'
+        ),
+        (
+          'What\'s the difference between AI Only and AI + Human?',
+          'AI Only gives you all of Grittie\'s AI tools — bid optimization, keyword management, ad copy, dayparting — managed entirely by you through the platform, with no Grittie team involvement. AI + Human adds a dedicated Grittie channel expert who evaluates your campaigns, identifies opportunities our AI flags, and makes strategic improvements on your behalf. AI Only is for self-managed advertisers; AI + Human is for businesses that want expert oversight too.'
+        ),
+        (
+          'What\'s included in AI Creative?',
+          'AI Creative adds everything in AI Only plus AI-generated ad images for Facebook, Instagram, and Google Display campaigns. You get up to 100 AI-generated images per month, 3 creative variations per campaign, monthly creative refreshes, and Pixar story arc copy generation to give your ads a compelling narrative. It\'s designed for businesses that want great visuals alongside smart bidding — without hiring a designer.'
         ),
         (
           'What happens if I\'m not happy in the first 30 days?',
-          'We offer a full refund within 30 days of your first paid charge, no questions asked. Just email hi@getrevforge.io and we\'ll process it same day.'
+          'We offer a full refund within 30 days of your first paid charge, no questions asked. Just email hi@grittie.io and we\'ll process it same day.'
         ),
         (
           'Can I switch plans later?',
@@ -677,7 +660,7 @@
         ),
         (
           'Does Grittie touch my ad campaigns or just observe?',
-          'Both modes are available. The Free plan is read-only observation. On Growth and Pro, by default the platform suggests changes and you approve them. With Autonomous Mode enabled (configurable per action type) the AI executes approved action categories automatically — you can see a full audit log of every change.'
+          'Both modes are available. The Free plan is read-only observation. On AI Only and AI Creative, the AI manages bids, keywords, and ad scheduling automatically — you can see a full audit log of every change and configure which actions require approval. AI + Human adds a Grittie expert who reviews performance and can restructure campaigns on your behalf.'
         ),
         (
           'Can I cancel anytime?',
@@ -732,7 +715,7 @@
           <i class="fa-solid fa-arrow-right"></i>
         </a>
       {% endif %}
-      <a href="https://getrevforge.io/contact" class="btn btn-ghost btn-lg text-white/80 hover:text-white">Talk to Sales</a>
+      <a href="https://grittie.io/contact" class="btn btn-ghost btn-lg text-white/80 hover:text-white">Talk to Sales</a>
     </div>
     <p class="mt-6 text-white/60 text-sm">Free forever · No credit card required · Cancel paid plans anytime</p>
   </div>
@@ -796,30 +779,30 @@ function showPricingToast(msg, kind) {
 
 // ── Stripe config vars (rendered by Jinja2) ───────────────────────────────────
 var stripeConfig = {
-  growth: {
+  ai_only: {
     monthly: {
-      priceId: '{{ config.STRIPE_GROWTH_MONTHLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_GROWTH_MONTHLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_ONLY_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_ONLY_LINK    | default("", true) }}'
     },
     annual: {
-      priceId: '{{ config.STRIPE_GROWTH_YEARLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_GROWTH_YEARLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_ONLY_ANNUAL_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_ONLY_ANNUAL_LINK    | default("", true) }}'
     }
   },
-  pro: {
+  ai_creative: {
     monthly: {
-      priceId: '{{ config.STRIPE_PRO_MONTHLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_PRO_MONTHLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_CREATIVE_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_CREATIVE_LINK    | default("", true) }}'
     },
     annual: {
-      priceId: '{{ config.STRIPE_PRO_YEARLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_PRO_YEARLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_CREATIVE_ANNUAL_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_CREATIVE_ANNUAL_LINK    | default("", true) }}'
     }
   },
-  managed: {
+  ai_human: {
     monthly: {
-      priceId: '{{ config.STRIPE_MANAGED_MONTHLY_PRICE_ID | default("", true) }}',
-      link:    '{{ config.STRIPE_MANAGED_MONTHLY_LINK    | default("", true) }}'
+      priceId: '{{ config.STRIPE_AI_HUMAN_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_HUMAN_LINK    | default("", true) }}'
     }
   }
 };
@@ -837,12 +820,12 @@ function buildDirectLink(baseLink) {
 }
 
 // ── Main checkout function ────────────────────────────────────────────────────
-// tier: 'growth' | 'pro' | 'managed'
+// tier: 'ai_only' | 'ai_creative' | 'ai_human'
 // billing: 'monthly' | 'annual'
 async function startCheckout(tier, billing) {
-  // Managed tier redirects to contact/demo page
-  if (tier === 'managed') {
-    window.location.href = 'https://getrevforge.io/contact';
+  // AI + Human tier redirects to contact page
+  if (tier === 'ai_human') {
+    window.location.href = 'https://grittie.io/contact';
     return;
   }
 

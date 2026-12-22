@@ -985,6 +985,14 @@ def create_app():
     except Exception:
         app.logger.exception("Failed to register servicetitan_bp")
 
+    # --- AI Usage & Budget Admin ---
+    try:
+        from app.admin.ai_usage_routes import ai_usage_bp
+        app.register_blueprint(ai_usage_bp)  # url_prefix=/admin/ai-usage
+        app.logger.info("ai_usage_bp registered at /admin/ai-usage")
+    except Exception:
+        app.logger.exception("Failed to register ai_usage_bp")
+
     # --- Ads Command Center (admin multi-account management) ---
     try:
         from app.admin.ads_command_center_routes import cc_bp

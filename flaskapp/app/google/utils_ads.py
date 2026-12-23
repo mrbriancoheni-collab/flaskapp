@@ -477,9 +477,9 @@ def google_ads_search(
     headers = ads_headers(access_token, login_customer_id)
 
     def _make_stream_request():
-        """Make a streaming search request; falls back to search (non-streaming) if searchStream is gone."""
+        """Use googleAds:search (searchStream was removed in newer API versions)."""
         for version in SUPPORTED_ADS_VERSIONS:
-            url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:searchStream"
+            url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:search"
             r = requests.post(url, headers=headers, json={"query": query}, timeout=timeout)
 
             if r.status_code == 401:
@@ -496,22 +496,13 @@ def google_ads_search(
                 raise RequestException(f"Rate limited: {r.status_code}")
 
             if r.status_code == 404:
-                body_text = r.text[:500]
-                current_app.logger.warning(f"Google Ads API {version} returned 404, body: {body_text}")
-                # "Method not found" means searchStream removed in this version — fall back to search
-                if "Method not found" in body_text or "NOT_FOUND" in body_text:
-                    current_app.logger.info(f"searchStream not available in {version}, using search endpoint")
-                    fallback_url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:search"
-                    fr = requests.post(fallback_url, headers=headers, json={"query": query}, timeout=timeout)
-                    if fr.status_code == 200:
-                        _set_working_version(version)
-                        data = fr.json() or {}
-                        return [{"results": data.get("results", [])}]
+                current_app.logger.warning(f"Google Ads API {version} returned 404, body: {r.text[:500]}")
                 continue
 
             r.raise_for_status()
             _set_working_version(version)
-            return r.json() or []
+            data = r.json() or {}
+            return [{"results": data.get("results", [])}]
 
         raise RequestException(f"All Google Ads API versions failed: {SUPPORTED_ADS_VERSIONS}")
 

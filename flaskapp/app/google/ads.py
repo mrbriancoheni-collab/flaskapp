@@ -63,7 +63,7 @@ def optimize():
     # Check if user has paid plan
     if not is_paid_account():
         flash("Google Ads Optimizer is available on paid plans. Upgrade to access optimization tools.", "warning")
-        return redirect(url_for("account_bp.pricing"))
+        return redirect(url_for("main_bp.pricing"))
 
     tab = request.args.get("tab", "cockpit")
     days = int(request.args.get("days", 30))

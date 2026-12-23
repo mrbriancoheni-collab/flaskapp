@@ -10827,7 +10827,7 @@ def gsc_ui():
         }
 
         has_real = clicks > 0 or impressions > 0
-        insights = _md_to_html(get_gsc_insights(gsc)) if has_real else ""
+        insights = get_gsc_insights(gsc) if has_real else ""
 
     return render_template(
         "google/gsc.html",

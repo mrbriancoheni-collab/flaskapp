@@ -107,16 +107,17 @@ def analyze():
             return redirect(url_for("ga4_audit_bp.analyze"))
 
     # GET — list properties
+    api_error = None
     try:
-        from app.ga4_audit.analyzer import list_properties
+        from app.ga4_audit.analyzer import list_properties, last_api_error
         properties = list_properties(access_token)
-    except Exception:
+        api_error = last_api_error.get("message")
+    except Exception as exc:
+        current_app.logger.exception("list_properties call failed")
         properties = []
+        api_error = str(exc)
 
-    if not properties:
-        flash("No GA4 properties found. Make sure your Google account has access to at least one GA4 property.", "warning")
-
-    return render_template("ga4_audit/analyze.html", properties=properties)
+    return render_template("ga4_audit/analyze.html", properties=properties, api_error=api_error)
 
 
 @ga4_audit_bp.route("/report/<report_id>", endpoint="report")

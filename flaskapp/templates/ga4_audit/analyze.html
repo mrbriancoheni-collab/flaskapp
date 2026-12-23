@@ -36,7 +36,10 @@
                {% if loop.first %}checked{% endif %}>
         <div class="flex-1 rounded-xl border border-gray-200 group-hover:border-blue-300 p-4 transition-colors">
           <div class="font-semibold text-gray-900">{{ prop.display_name }}</div>
-          <div class="text-sm text-gray-400">{{ prop.account_name }} · Property ID: {{ prop.property_id }}</div>
+          <div class="text-sm text-gray-400">
+            {{ prop.account_name }} · Property ID: {{ prop.property_id }}
+            {% if prop.property_type %} · {{ prop.property_type | replace('_',' ') | title }}{% endif %}
+          </div>
         </div>
       </label>
       {% endfor %}
@@ -47,12 +50,36 @@
     </button>
   </form>
   {% else %}
-  <div class="text-center rounded-xl border border-gray-200 p-10">
-    <p class="text-gray-500 mb-6">No GA4 properties found on this Google account. Make sure the connected account has access to at least one GA4 property.</p>
-    <a href="{{ url_for('ga4_audit_bp.connect') if has_endpoint('ga4_audit_bp.connect') else '/ga4-audit/connect' }}"
-       class="inline-block bg-blue-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors">
-      Connect a Different Account
-    </a>
+  <div class="rounded-xl border border-gray-200 p-8 space-y-4">
+    {% if api_error %}
+    <div class="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+      <div class="font-semibold mb-1">Error loading properties</div>
+      {{ api_error }}
+    </div>
+    {% if '403' in (api_error or '') or 'Admin API' in (api_error or '') %}
+    <div class="rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
+      <div class="font-semibold mb-1">How to fix this</div>
+      <ol class="list-decimal list-inside space-y-1 text-xs">
+        <li>Go to <strong>Google Cloud Console → APIs &amp; Services → Enabled APIs</strong></li>
+        <li>Search for <strong>Google Analytics Admin API</strong> and enable it</li>
+        <li>Come back here and re-connect your Analytics account</li>
+      </ol>
+    </div>
+    {% elif '401' in (api_error or '') %}
+    <div class="rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
+      Your GA4 access token expired. Re-connecting will get a fresh one.
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="text-gray-500 text-center">No GA4 properties found on this Google account. Make sure the connected account has access to at least one GA4 property.</p>
+    <p class="text-xs text-gray-400 text-center">Note: only GA4 properties appear here — Universal Analytics (older UA) properties are not shown.</p>
+    {% endif %}
+    <div class="text-center pt-2">
+      <a href="{{ url_for('ga4_audit_bp.connect') if has_endpoint('ga4_audit_bp.connect') else '/ga4-audit/connect' }}"
+         class="inline-block bg-blue-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+        Re-connect GA4
+      </a>
+    </div>
   </div>
   {% endif %}
 

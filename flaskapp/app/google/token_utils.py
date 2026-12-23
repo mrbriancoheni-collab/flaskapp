@@ -324,13 +324,20 @@ def ensure_access_token(account_id: int, products: tuple[str, ...]) -> Tuple[str
             return access, row["product"]
         raise RuntimeError("Google token expired and no refresh_token available.")
 
-    # refresh
-    # Try GOOGLE_CLIENT_ID first, fallback to GOOGLE_ADS_CLIENT_ID
-    # (Some deployments use the same OAuth app for both general Google and Ads API)
-    client_id = current_app.config.get("GOOGLE_CLIENT_ID") or current_app.config.get("GOOGLE_ADS_CLIENT_ID")
-    client_secret = current_app.config.get("GOOGLE_CLIENT_SECRET") or current_app.config.get("GOOGLE_ADS_CLIENT_SECRET")
+    # refresh — use the product-specific client, fall back to generic GOOGLE_CLIENT_ID
+    _PRODUCT_CLIENT_MAP = {
+        "ga":  ("GOOGLE_ANALYTICS_CLIENT_ID", "GOOGLE_ANALYTICS_SECRET"),
+        "gsc": ("GOOGLE_SEARCH_CONSOLE_CLIENT_ID", "GOOGLE_SEARCH_CONSOLE_SECRET"),
+        "ads": ("GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET"),
+        "gmb": ("GOOGLE_GMB_CLIENT_ID", "GOOGLE_GMB_CLIENT_SECRET"),
+        "lsa": ("GOOGLE_LSA_CLIENT_ID", "GOOGLE_LSA_SECRET"),
+    }
+    product_used = row.get("product", "")
+    id_key, sec_key = _PRODUCT_CLIENT_MAP.get(product_used, (None, None))
+    client_id = (current_app.config.get(id_key) if id_key else None) or current_app.config.get("GOOGLE_CLIENT_ID") or current_app.config.get("GOOGLE_ADS_CLIENT_ID")
+    client_secret = (current_app.config.get(sec_key) if sec_key else None) or current_app.config.get("GOOGLE_CLIENT_SECRET") or current_app.config.get("GOOGLE_ADS_CLIENT_SECRET")
     if not client_id or not client_secret:
-        raise RuntimeError("Google OAuth client not configured. Set GOOGLE_CLIENT_ID/SECRET or GOOGLE_ADS_CLIENT_ID/SECRET.")
+        raise RuntimeError("Google OAuth client not configured. Set GOOGLE_CLIENT_ID/SECRET or the product-specific env var.")
 
     resp = requests.post(
         GOOGLE_TOKEN_URL,

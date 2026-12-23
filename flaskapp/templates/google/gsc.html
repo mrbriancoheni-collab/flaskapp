@@ -1,73 +1,85 @@
 {# templates/google/gsc.html #}
 {% extends "base_app.html" %}
 {% set SECTION = 'google' %}
-{% block title %}Google Search Console{% endblock %}
+{% block title %}Search Console{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
   <!-- Header -->
-  <div class="flex items-center justify-between">
+  <div class="flex flex-wrap items-start justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-semibold">Organic search performance</h1>
-      <p class="text-gray-600">
-        {% if connected_gsc %}
-          {{ (gsc.site_url or gsc.property) if gsc else 'Site' }} — clicks, impressions, and keyword rankings from Google
+      <h1 class="text-2xl font-bold text-gray-900">Google Search Console</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        {% if connected_gsc and gsc.site_url %}
+          {{ gsc.site_url }}
+        {% elif connected_gsc %}
+          Connected — select a property to load data
         {% else %}
-          <span class="inline-flex items-center rounded-full bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 text-[11px] mr-2">Not Connected</span>
-          Connect Google Search Console to see how your site ranks.
+          Organic search performance — clicks, impressions, and rankings
         {% endif %}
       </p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-shrink-0">
       {% if not connected_gsc %}
-        {# Use absolute URL + next to avoid Google redirect_uri mismatch from nested pages #}
         <a href="{{ url_for('google_bp.connect_search_console', _external=True, next=request.url) }}"
-           class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
-          <i class="fa-brands fa-google"></i> Connect Search Console
+           class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Connect Search Console
         </a>
       {% else %}
-        <form method="post" action="{{ url_for('google_bp.disconnect', product='gsc') }}">
+        {% if 'google_bp.gsc_optimize' in current_app.view_functions %}
+        <button id="gscOptimizeBtn"
+                class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
+          AI Optimize
+        </button>
+        {% endif %}
+        <form method="post" action="{{ url_for('google_bp.disconnect', product='gsc') }}" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="rounded-md border px-3 py-2 hover:bg-gray-50" type="submit">
-            <i class="fa-solid fa-plug-circle-xmark mr-2"></i>Disconnect
+          <button type="submit" class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">
+            Disconnect
           </button>
         </form>
       {% endif %}
     </div>
   </div>
 
-  <!-- Site selector + timeframe -->
-  <div class="rounded-lg border bg-white p-4">
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center gap-2">
-        <label class="text-sm text-gray-600">Property</label>
-        <select id="gscSite" class="min-w-[320px] rounded-md border px-2 py-1 text-sm">
-          <option value="">{{ gsc.site_url if gsc and gsc.site_url else 'Loading…' }}</option>
-        </select>
-        <button id="gscSave" class="btn btn-primary">Save</button>
-        <span id="gscMsg" class="text-sm text-gray-500"></span>
-      </div>
+  {% if not connected_gsc %}
+  <!-- Not connected -->
+  <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-10 text-center">
+    <div class="mx-auto w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center mb-4">
+      <svg class="h-7 w-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+    </div>
+    <h2 class="text-lg font-semibold text-gray-900 mb-2">Connect Google Search Console</h2>
+    <p class="text-sm text-gray-500 max-w-md mx-auto mb-6">See how your site ranks, which keywords drive traffic, and get AI-powered optimization recommendations.</p>
+    <a href="{{ url_for('google_bp.connect_search_console', _external=True, next=request.url) }}"
+       class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm">
+      Connect Search Console
+    </a>
+  </div>
+  {% else %}
 
-      <div class="flex items-center gap-2 ml-auto">
-        <label for="tf" class="text-sm text-gray-600">Timeframe</label>
-        {% set tf = request.args.get('timeframe', '28d') %}
-        <select id="tf" class="rounded-md border px-2 py-1 text-sm">
-          <option value="7d"  {{ 'selected' if tf=='7d'  else '' }}>Last 7 days</option>
-          <option value="14d" {{ 'selected' if tf=='14d' else '' }}>Last 14 days</option>
-          <option value="28d" {{ 'selected' if tf=='28d' else '' }}>Last 28 days</option>
-          <option value="30d" {{ 'selected' if tf=='30d' else '' }}>Last 30 days</option>
-          <option value="90d" {{ 'selected' if tf=='90d' else '' }}>Last 90 days</option>
-        </select>
-
-        {% if 'google_bp.gsc_optimize' in current_app.view_functions %}
-          <button id="gscOptimizeBtn"
-                  class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-                  title="Use AI to suggest SEO improvements">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>Optimize</span>
-          </button>
-        {% endif %}
-      </div>
+  <!-- Property selector + timeframe -->
+  <div class="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
+    <div class="flex items-center gap-2 flex-1 min-w-0">
+      <span class="text-sm text-gray-500 whitespace-nowrap">Property</span>
+      <select id="gscSite" class="flex-1 min-w-0 max-w-sm rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="">{{ gsc.site_url if gsc and gsc.site_url else 'Loading…' }}</option>
+      </select>
+      <button id="gscSave" class="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Save</button>
+      <span id="gscMsg" class="text-xs text-gray-400"></span>
+    </div>
+    <div class="flex items-center gap-2 ml-auto">
+      <span class="text-sm text-gray-500">Period</span>
+      {% set tf = request.args.get('timeframe', '28d') %}
+      <select id="tf" class="rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="7d"  {{ 'selected' if tf=='7d'  else '' }}>7 days</option>
+        <option value="14d" {{ 'selected' if tf=='14d' else '' }}>14 days</option>
+        <option value="28d" {{ 'selected' if tf=='28d' else '' }}>28 days</option>
+        <option value="30d" {{ 'selected' if tf=='30d' else '' }}>30 days</option>
+        <option value="90d" {{ 'selected' if tf=='90d' else '' }}>90 days</option>
+      </select>
     </div>
   </div>
 
@@ -79,253 +91,256 @@
     "top_queries": [], "top_pages": []
   }) %}
 
-  <!-- KPIs -->
-  <div class="rounded-lg border bg-white p-4 relative" id="gscCard">
-    <div id="gscOverlay" class="hidden absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-10">
-      <div class="flex items-center gap-3 text-gray-700">
-        <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+  <!-- KPI cards with loading overlay -->
+  <div class="relative" id="gscCard">
+    <div id="gscOverlay" class="hidden absolute inset-0 bg-white/70 backdrop-blur-sm rounded-xl flex items-center justify-center z-10">
+      <div class="flex items-center gap-3 text-gray-600">
+        <svg class="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
-        <span class="text-sm">Loading GSC data…</span>
+        <span class="text-sm font-medium">Loading Search Console data…</span>
       </div>
     </div>
-
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="text-xs text-gray-500">Property</div>
-        <div class="font-medium" id="gscProp">{{ g.site_url or g.property }}</div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-5">
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Clicks</div>
+        <div class="text-3xl font-bold text-gray-900" data-field="clicks">{{ g.clicks | default(0) }}</div>
+        <div class="text-xs text-gray-400 mt-1" id="gscPeriod">{{ g.period }}</div>
       </div>
-      <div class="text-sm text-gray-500">
-        <span id="gscPeriod">{{ g.period }}</span>
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-5">
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Impressions</div>
+        <div class="text-3xl font-bold text-gray-900" data-field="impressions">{{ g.impressions | default(0) }}</div>
       </div>
-    </div>
-
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-      <div class="rounded-md border p-3">
-        <div class="text-xs text-gray-500">Clicks</div>
-        <div class="text-xl font-semibold" data-field="clicks">{{ g.clicks }}</div>
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-5">
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">CTR</div>
+        <div class="text-3xl font-bold text-gray-900"><span data-field="ctr_pct">{{ g.ctr_pct | default(0) }}</span>%</div>
       </div>
-      <div class="rounded-md border p-3">
-        <div class="text-xs text-gray-500">Impressions</div>
-        <div class="text-xl font-semibold" data-field="impressions">{{ g.impressions }}</div>
-      </div>
-      <div class="rounded-md border p-3">
-        <div class="text-xs text-gray-500">CTR</div>
-        <div class="text-xl font-semibold" data-field="ctr_pct">{{ g.ctr_pct }}%</div>
-      </div>
-      <div class="rounded-md border p-3">
-        <div class="text-xs text-gray-500">Avg Position</div>
-        <div class="text-xl font-semibold" data-field="avg_position">{{ g.avg_position }}</div>
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-5">
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Avg. Position</div>
+        <div class="text-3xl font-bold text-gray-900" data-field="avg_position">{{ g.avg_position | default(0) }}</div>
       </div>
     </div>
   </div>
 
-  <!-- AI Insights (text) -->
+  <!-- AI Insights -->
   {% if insights %}
-  <div class="rounded-lg border bg-white p-4">
+  <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-5">
     <div class="flex items-center gap-2 mb-3">
-      <i class="fa-solid fa-wand-magic-sparkles text-orange-500"></i>
-      <div class="font-semibold text-gray-900">AI Insights</div>
-      <span class="text-xs bg-orange-50 text-orange-600 border border-orange-200 rounded-full px-2 py-0.5">beta</span>
+      <svg class="h-4 w-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
+      <span class="text-sm font-semibold text-indigo-900">AI Insights</span>
+      <span class="text-xs bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">beta</span>
     </div>
-    <div class="prose prose-sm max-w-none text-gray-700 insights-content">{{ insights | safe }}</div>
+    <div class="prose prose-sm max-w-none text-gray-700 gsc-insights">{{ insights | safe }}</div>
   </div>
-  <style>
-    .insights-content h3 { font-size: .875rem; font-weight: 700; color: #111827; margin: 1rem 0 .4rem; }
-    .insights-content ul { padding-left: 1.25rem; margin: .25rem 0 .75rem; list-style: disc; }
-    .insights-content li { margin-bottom: .25rem; font-size: .875rem; line-height: 1.6; }
-    .insights-content strong { font-weight: 600; color: #111827; }
-    .insights-content p { margin-bottom: .5rem; font-size: .875rem; line-height: 1.6; }
-  </style>
   {% endif %}
 
   <!-- Tables -->
-  <div class="grid lg:grid-cols-2 gap-4">
-    <div class="rounded-lg border bg-white p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div class="font-medium">Top Pages</div>
+  <div class="grid lg:grid-cols-2 gap-5">
+
+    <!-- Top Pages -->
+    <div class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
+        <span class="text-sm font-semibold text-gray-800">Top Pages</span>
+        <span class="text-xs text-gray-400" id="page-count"></span>
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead>
-            <tr class="text-left text-gray-500">
-              <th class="py-2 pr-3">Page</th>
-              <th class="py-2 pr-3">Clicks</th>
-              <th class="py-2 pr-3">Impr.</th>
-              <th class="py-2 pr-3">CTR</th>
-              <th class="py-2 pr-3">Pos.</th>
+            <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wide border-b border-gray-100 bg-gray-50">
+              <th class="px-4 py-2.5">Page</th>
+              <th class="px-4 py-2.5 text-right">Clicks</th>
+              <th class="px-4 py-2.5 text-right">Impr.</th>
+              <th class="px-4 py-2.5 text-right">CTR</th>
+              <th class="px-4 py-2.5 text-right">Pos.</th>
             </tr>
           </thead>
-          <tbody id="rowsPages">
+          <tbody id="rowsPages" class="divide-y divide-gray-50 text-gray-700">
             {% for row in g.top_pages %}
-            <tr class="border-t">
-              <td class="py-2 pr-3 font-mono">{{ row.page or row.url }}</td>
-              <td class="py-2 pr-3">{{ row.clicks }}</td>
-              <td class="py-2 pr-3">{{ row.impressions }}</td>
-              <td class="py-2 pr-3">{{ row.ctr_pct }}%</td>
-              <td class="py-2 pr-3">{{ row.position }}</td>
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-2.5 font-mono text-xs truncate max-w-[200px]" title="{{ row.page or row.url }}">{{ (row.page or row.url or '').replace('https://', '').replace('http://', '') }}</td>
+              <td class="px-4 py-2.5 text-right font-medium">{{ row.clicks }}</td>
+              <td class="px-4 py-2.5 text-right text-gray-500">{{ row.impressions }}</td>
+              <td class="px-4 py-2.5 text-right text-gray-500">{{ row.ctr_pct }}%</td>
+              <td class="px-4 py-2.5 text-right text-gray-500">{{ row.position }}</td>
             </tr>
+            {% else %}
+            <tr><td colspan="5" class="px-4 py-6 text-center text-gray-400 text-xs">No data yet</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     </div>
 
-    <div class="rounded-lg border bg-white p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div class="font-medium">Top Queries</div>
+    <!-- Top Queries -->
+    <div class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
+        <span class="text-sm font-semibold text-gray-800">Top Queries</span>
+        <span class="text-xs text-gray-400" id="query-count"></span>
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead>
-            <tr class="text-left text-gray-500">
-              <th class="py-2 pr-3">Query</th>
-              <th class="py-2 pr-3">Clicks</th>
-              <th class="py-2 pr-3">Impr.</th>
-              <th class="py-2 pr-3">CTR</th>
-              <th class="py-2 pr-3">Pos.</th>
+            <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wide border-b border-gray-100 bg-gray-50">
+              <th class="px-4 py-2.5">Keyword</th>
+              <th class="px-4 py-2.5 text-right">Clicks</th>
+              <th class="px-4 py-2.5 text-right">Impr.</th>
+              <th class="px-4 py-2.5 text-right">CTR</th>
+              <th class="px-4 py-2.5 text-right">Pos.</th>
             </tr>
           </thead>
-          <tbody id="rowsQueries">
+          <tbody id="rowsQueries" class="divide-y divide-gray-50 text-gray-700">
             {% for row in g.top_queries %}
-            <tr class="border-t">
-              <td class="py-2 pr-3 font-mono">{{ row.query }}</td>
-              <td class="py-2 pr-3">{{ row.clicks }}</td>
-              <td class="py-2 pr-3">{{ row.impressions }}</td>
-              <td class="py-2 pr-3">{{ row.ctr_pct }}%</td>
-              <td class="py-2 pr-3">{{ row.position }}</td>
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-2.5 font-medium">{{ row.query }}</td>
+              <td class="px-4 py-2.5 text-right font-medium">{{ row.clicks }}</td>
+              <td class="px-4 py-2.5 text-right text-gray-500">{{ row.impressions }}</td>
+              <td class="px-4 py-2.5 text-right text-gray-500">{{ row.ctr_pct }}%</td>
+              <td class="px-4 py-2.5 text-right text-gray-500">{{ row.position }}</td>
             </tr>
+            {% else %}
+            <tr><td colspan="5" class="px-4 py-6 text-center text-gray-400 text-xs">No data yet</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     </div>
   </div>
+  {% endif %}
+
 </div>
+
+<style>
+.gsc-insights h3 { font-size:.875rem; font-weight:700; color:#111827; margin:1rem 0 .4rem; }
+.gsc-insights ul { padding-left:1.25rem; margin:.25rem 0 .75rem; list-style:disc; }
+.gsc-insights li { margin-bottom:.25rem; font-size:.875rem; line-height:1.6; }
+.gsc-insights strong { font-weight:600; color:#111827; }
+.gsc-insights p { margin-bottom:.5rem; font-size:.875rem; line-height:1.6; }
+</style>
 
 <script nonce="{{ g.csp_nonce }}">
 function showToast(msg, kind) {
-  const colors = { success: 'bg-green-600', error: 'bg-red-600', info: 'bg-gray-800' };
+  const colors = { success:'bg-green-600', error:'bg-red-600', info:'bg-gray-800' };
   const t = document.createElement('div');
-  t.className = `fixed top-6 right-6 z-50 px-4 py-3 rounded-lg shadow-lg text-sm text-white ${colors[kind] || colors.info}`;
+  t.className = `fixed top-6 right-6 z-50 px-4 py-3 rounded-lg shadow-lg text-sm text-white ${colors[kind]||colors.info}`;
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 4000);
+  setTimeout(()=>t.remove(), 4000);
 }
-  const GSC = {
-    sitesUrl: "{{ url_for('google_bp.gsc_sites_json') }}",
-    selectUrl: "{{ url_for('google_bp.gsc_select_site') }}",
-    dataUrl: "{{ url_for('google_bp.gsc_data') }}",
-    optimizeUrl: "{% if 'google_bp.gsc_optimize' in current_app.view_functions %}{{ url_for('google_bp.gsc_optimize') }}{% endif %}",
-    csrf: "{{ csrf_token() }}"
-  };
 
-  // Populate sites dropdown
-  (async function loadSites(){
-    try {
-      const res = await fetch(GSC.sitesUrl, { credentials: 'same-origin' });
-      if (!res.ok) return;
-      const j = await res.json();
-      const sel = document.getElementById('gscSite');
-      sel.innerHTML = '';
-      (j.sites || []).forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.siteUrl; opt.textContent = s.siteUrl;
-        if (j.selected && j.selected === s.siteUrl) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      if (!sel.value && j.selected) {
-        const opt = document.createElement('option');
-        opt.value = j.selected; opt.textContent = j.selected;
-        opt.selected = true; sel.appendChild(opt);
-      }
-    } catch(e){ console.warn(e); }
-  })();
+const GSC = {
+  sitesUrl:    "{{ url_for('google_bp.gsc_sites_json') }}",
+  selectUrl:   "{{ url_for('google_bp.gsc_select_site') }}",
+  dataUrl:     "{{ url_for('google_bp.gsc_data') }}",
+  optimizeUrl: "{% if 'google_bp.gsc_optimize' in current_app.view_functions %}{{ url_for('google_bp.gsc_optimize') }}{% endif %}",
+  csrf:        "{{ csrf_token() }}"
+};
 
-  // Save selected site
-  document.getElementById('gscSave').addEventListener('click', async () => {
-    const site = document.getElementById('gscSite').value;
-    const msg = document.getElementById('gscMsg');
-    msg.textContent = 'Saving…';
-    try {
-      const res = await fetch(GSC.selectUrl + '?site_url=' + encodeURIComponent(site), {
-        method:'GET', credentials:'same-origin'
-      });
-      const j = await res.json();
-      msg.textContent = j.ok ? 'Saved.' : (j.error || 'Failed.');
-      if (j.ok) fetchData();
-    } catch(e){ console.error(e); msg.textContent = 'Failed.'; }
-  });
-
-  // Fetch data (timeframe change)
-  document.getElementById('tf').addEventListener('change', fetchData);
-
-  async function fetchData(){
-    const overlay = document.getElementById('gscOverlay');
-    overlay.classList.remove('hidden');
-    const tf = document.getElementById('tf').value || '28d';
-    try {
-      const res = await fetch(GSC.dataUrl + '?timeframe=' + encodeURIComponent(tf), { credentials:'same-origin' });
-      const j = await res.json();
-      // KPIs
-      document.querySelector('[data-field="clicks"]').textContent = (j.summary?.clicks ?? j.clicks) || 0;
-      document.querySelector('[data-field="impressions"]').textContent = (j.summary?.impressions ?? j.impressions) || 0;
-      document.querySelector('[data-field="ctr_pct"]').textContent = ((j.summary?.ctr_pct ?? j.ctr_pct) || 0) + '%';
-      document.querySelector('[data-field="avg_position"]').textContent = (j.summary?.avg_position ?? j.avg_position) || 0;
-      document.getElementById('gscPeriod').textContent = j.period || '';
-      // Tables
-      const tp = j.top_pages || [];
-      const tq = j.top_queries || [];
-      const rowsP = document.getElementById('rowsPages'); rowsP.innerHTML = '';
-      tp.forEach(r => {
-        rowsP.insertAdjacentHTML('beforeend',
-          `<tr class="border-t">
-             <td class="py-2 pr-3 font-mono">${(r.page||r.url)||''}</td>
-             <td class="py-2 pr-3">${r.clicks||0}</td>
-             <td class="py-2 pr-3">${r.impressions||0}</td>
-             <td class="py-2 pr-3">${(r.ctr_pct||0)}%</td>
-             <td class="py-2 pr-3">${r.position||0}</td>
-           </tr>`);
-      });
-      const rowsQ = document.getElementById('rowsQueries'); rowsQ.innerHTML = '';
-      tq.forEach(r => {
-        rowsQ.insertAdjacentHTML('beforeend',
-          `<tr class="border-t">
-             <td class="py-2 pr-3 font-mono">${r.query||''}</td>
-             <td class="py-2 pr-3">${r.clicks||0}</td>
-             <td class="py-2 pr-3">${r.impressions||0}</td>
-             <td class="py-2 pr-3">${(r.ctr_pct||0)}%</td>
-             <td class="py-2 pr-3">${r.position||0}</td>
-           </tr>`);
-      });
-    } catch(e){ console.error(e); }
-    finally { overlay.classList.add('hidden'); }
-  }
-
-  // Optimize button
-  (function(){
-    const btn = document.getElementById('gscOptimizeBtn');
-    if (!btn || !GSC.optimizeUrl) return;
-    btn.addEventListener('click', async () => {
-      if (btn.disabled) return;
-      const old = btn.innerHTML;
-      btn.disabled = true; btn.innerHTML = 'Queuing…';
-      try {
-        const res = await fetch(GSC.optimizeUrl, {
-          method:'POST',
-          headers:{ 'Content-Type': 'application/json', 'X-CSRFToken': GSC.csrf },
-          body: JSON.stringify({ scope:'all' }),
-          credentials:'same-origin'
-        });
-        const j = await res.json().catch(()=>({}));
-        showToast(j.message || 'Optimization queued!', 'success');
-      } catch(e){ console.error(e); showToast('Could not start optimization', 'error'); }
-      finally { btn.disabled = false; btn.innerHTML = old; }
+// Populate sites dropdown
+(async function loadSites(){
+  try {
+    const res = await fetch(GSC.sitesUrl, { credentials:'same-origin' });
+    if (!res.ok) return;
+    const j = await res.json();
+    const sel = document.getElementById('gscSite');
+    if (!sel) return;
+    sel.innerHTML = '';
+    (j.sites || []).forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.siteUrl;
+      opt.textContent = s.siteUrl;
+      if (j.selected && j.selected === s.siteUrl) opt.selected = true;
+      sel.appendChild(opt);
     });
-  })();
+    if (!sel.value && j.selected) {
+      const opt = document.createElement('option');
+      opt.value = j.selected; opt.textContent = j.selected; opt.selected = true;
+      sel.appendChild(opt);
+    }
+  } catch(e){ console.warn('GSC sites load:', e); }
+})();
 
-  // Initial fetch
-  fetchData();
+// Save selected site
+document.getElementById('gscSave')?.addEventListener('click', async () => {
+  const site = document.getElementById('gscSite').value;
+  const msg = document.getElementById('gscMsg');
+  msg.textContent = 'Saving…';
+  try {
+    const res = await fetch(GSC.selectUrl + '?site_url=' + encodeURIComponent(site), { method:'GET', credentials:'same-origin' });
+    const j = await res.json();
+    msg.textContent = j.ok ? '✓ Saved' : (j.error || 'Failed');
+    if (j.ok) fetchData();
+  } catch(e){ msg.textContent = 'Failed'; }
+});
+
+// Timeframe change
+document.getElementById('tf')?.addEventListener('change', fetchData);
+
+function fmtRow(r, type) {
+  const url = type === 'page' ? (r.page||r.url||'') : r.query||'';
+  const display = type === 'page' ? url.replace(/^https?:\/\//,'') : url;
+  const title = type === 'page' ? ` title="${url}"` : '';
+  return `<tr class="hover:bg-gray-50">
+    <td class="px-4 py-2.5 ${type==='page'?'font-mono text-xs truncate max-w-[200px]':'font-medium'}"${title}>${display}</td>
+    <td class="px-4 py-2.5 text-right font-medium">${r.clicks||0}</td>
+    <td class="px-4 py-2.5 text-right text-gray-500">${r.impressions||0}</td>
+    <td class="px-4 py-2.5 text-right text-gray-500">${(r.ctr_pct||0)}%</td>
+    <td class="px-4 py-2.5 text-right text-gray-500">${r.position||0}</td>
+  </tr>`;
+}
+
+async function fetchData(){
+  const overlay = document.getElementById('gscOverlay');
+  if (overlay) overlay.classList.remove('hidden');
+  const tf = document.getElementById('tf')?.value || '28d';
+  try {
+    const res = await fetch(GSC.dataUrl + '?timeframe=' + encodeURIComponent(tf), { credentials:'same-origin' });
+    const j = await res.json();
+    const summary = j.summary || j;
+    document.querySelector('[data-field="clicks"]').textContent = summary.clicks || 0;
+    document.querySelector('[data-field="impressions"]').textContent = summary.impressions || 0;
+    document.querySelector('[data-field="ctr_pct"]').textContent = summary.ctr_pct || 0;
+    document.querySelector('[data-field="avg_position"]').textContent = summary.avg_position || 0;
+    const period = document.getElementById('gscPeriod');
+    if (period) period.textContent = j.period || '';
+
+    const tp = j.top_pages || [];
+    const tq = j.top_queries || [];
+    const rp = document.getElementById('rowsPages');
+    const rq = document.getElementById('rowsQueries');
+    if (rp) rp.innerHTML = tp.length ? tp.map(r=>fmtRow(r,'page')).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-gray-400 text-xs">No data yet</td></tr>';
+    if (rq) rq.innerHTML = tq.length ? tq.map(r=>fmtRow(r,'query')).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-gray-400 text-xs">No data yet</td></tr>';
+    const pc = document.getElementById('page-count');
+    const qc = document.getElementById('query-count');
+    if (pc) pc.textContent = tp.length ? tp.length + ' pages' : '';
+    if (qc) qc.textContent = tq.length ? tq.length + ' keywords' : '';
+  } catch(e){ console.error('GSC fetch:', e); }
+  finally { if (overlay) overlay.classList.add('hidden'); }
+}
+
+// AI Optimize button
+(function(){
+  const btn = document.getElementById('gscOptimizeBtn');
+  if (!btn || !GSC.optimizeUrl) return;
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    const old = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Queuing…';
+    try {
+      const res = await fetch(GSC.optimizeUrl, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'X-CSRFToken':GSC.csrf },
+        body: JSON.stringify({ scope:'all' }),
+        credentials:'same-origin'
+      });
+      const j = await res.json().catch(()=>({}));
+      showToast(j.message || 'Optimization queued!', 'success');
+    } catch(e){ showToast('Could not start optimization', 'error'); }
+    finally { btn.disabled = false; btn.innerHTML = old; }
+  });
+})();
+
+// Initial data load
+fetchData();
 </script>
 {% endblock %}

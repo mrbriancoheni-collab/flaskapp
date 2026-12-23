@@ -1,5 +1,8 @@
 """GA4 audit logic — Admin API calls and check scoring."""
+import logging
 import requests
+
+log = logging.getLogger(__name__)
 
 ADMIN_BASE = "https://analyticsadmin.googleapis.com/v1beta"
 
@@ -11,8 +14,12 @@ def _get(access_token, url):
             headers={"Authorization": f"Bearer {access_token}"},
             timeout=10,
         )
-        return r.json() if r.status_code == 200 else None
+        if r.status_code == 200:
+            return r.json()
+        log.warning("GA4 Admin API %s → %s: %s", url, r.status_code, r.text[:300])
+        return None
     except Exception:
+        log.exception("GA4 Admin API request failed: %s", url)
         return None
 
 
@@ -20,6 +27,7 @@ def list_properties(access_token):
     """Return list of {account_name, property_id, display_name} dicts."""
     data = _get(access_token, f"{ADMIN_BASE}/accountSummaries")
     if not data:
+        log.warning("list_properties: accountSummaries returned None — check token scope and Analytics Admin API enablement")
         return []
     results = []
     for acct in data.get("accountSummaries", []):

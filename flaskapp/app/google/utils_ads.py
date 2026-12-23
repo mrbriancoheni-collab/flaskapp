@@ -62,7 +62,7 @@ def _retry_with_backoff(func, max_retries: int = MAX_RETRIES, *args, **kwargs):
 # Google Ads API version management
 # Supported versions in order of preference (newest first)
 # Google typically supports ~3 versions at a time, deprecating oldest every ~12 months
-SUPPORTED_ADS_VERSIONS = ["v21", "v20", "v19"]
+SUPPORTED_ADS_VERSIONS = ["v21", "v20", "v19", "v18", "v17"]
 
 # Version can be overridden via env; if "auto", will try versions until one works
 _ENV_VERSION = os.getenv("GOOGLE_ADS_API_VERSION", "auto").strip() or "auto"
@@ -500,7 +500,7 @@ def google_ads_search(
 
             # If version is deprecated/not found, try next version
             if r.status_code == 404:
-                current_app.logger.warning(f"Google Ads API {version} returned 404, trying next version")
+                current_app.logger.warning(f"Google Ads API {version} returned 404, body: {r.text[:500]}")
                 continue
 
             r.raise_for_status()

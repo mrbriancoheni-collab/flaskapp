@@ -208,11 +208,8 @@ SELECT
   conversion_action.value_settings.default_value,
   conversion_action.include_in_conversions_metric,
   conversion_action.click_through_lookback_window_days,
-  conversion_action.view_through_lookback_window_days,
-  metrics.conversions,
-  metrics.conversions_value
+  conversion_action.view_through_lookback_window_days
 FROM conversion_action
-WHERE segments.date DURING LAST_30_DAYS
-  AND conversion_action.status != 'REMOVED'
+WHERE conversion_action.status != 'REMOVED'
 """
 

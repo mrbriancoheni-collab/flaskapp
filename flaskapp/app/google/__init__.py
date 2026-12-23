@@ -4044,6 +4044,39 @@ def ga_diag():
     })
 
 
+@google_bp.get("/analytics/data-diag.json", endpoint="ga_data_diag")
+@login_required
+def ga_data_diag():
+    """Raw Data API probe — shows exactly what the API returns for the selected property."""
+    from flask import jsonify
+    aid = current_account_id()
+    prop_id, prop_name = _get_ga_selected_property(aid)
+    at = _ga_user_access_token(aid)
+    if not at:
+        return jsonify({"error": "No access token", "property": prop_id})
+    if not prop_id:
+        return jsonify({"error": "No property selected", "hint": "Pick a property from the GA page first"})
+
+    import requests as _req
+    from datetime import date, timedelta
+    end = date.today()
+    start = end - timedelta(days=28)
+    url = f"https://analyticsdata.googleapis.com/v1beta/{prop_id}:runReport"
+    payload = {
+        "dateRanges": [{"startDate": start.isoformat(), "endDate": end.isoformat()}],
+        "metrics": [{"name": "sessions"}, {"name": "totalUsers"}],
+    }
+    r = _req.post(url, headers={"Authorization": f"Bearer {at}", "Content-Type": "application/json"},
+                  json=payload, timeout=15)
+    return jsonify({
+        "property_id": prop_id,
+        "property_name": prop_name,
+        "api_url": url,
+        "http_status": r.status_code,
+        "response": r.json() if "application/json" in r.headers.get("content-type", "") else r.text[:600],
+    })
+
+
 # ------------------------- Ads actions -------------------------
 
 @google_bp.route("/ads/list-customers", methods=["GET"], endpoint="ads_list_customers")

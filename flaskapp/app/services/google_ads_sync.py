@@ -442,9 +442,15 @@ def sync_structure(account_id: int) -> Dict[str, Any]:
     return summary
 
 
-def sync_account(account_id: int, days: int = 30) -> Dict[str, Any]:
+def sync_account(
+    account_id: int,
+    days: int = 30,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+) -> Dict[str, Any]:
     """
     Pull all GAQL data for one account and upsert into GadsStatsDaily.
+    Pass explicit start_date/end_date (YYYY-MM-DD) to override the rolling window.
     Returns a summary dict with counts and any errors.
     """
     from flask import current_app
@@ -464,7 +470,8 @@ def sync_account(account_id: int, days: int = 30) -> Dict[str, Any]:
         "errors": [],
     }
 
-    start_date, end_date = _date_range(days)
+    if not start_date or not end_date:
+        start_date, end_date = _date_range(days)
 
     def _search(query: str) -> List[dict]:
         return google_ads_query_grpc(account_id, query)
@@ -729,6 +736,49 @@ def sync_search_terms(
         return {"synced": 0, "error": str(exc)}
 
     return {"synced": synced}
+
+
+def backfill_account(account_id: int, months: int = 13) -> Dict[str, Any]:
+    """
+    Pull up to `months` months of historical stats in 90-day chunks.
+    Calls sync_account for each window so all upsert logic is reused.
+    """
+    today = dt.date.today()
+    end = today - dt.timedelta(days=1)
+    start_cutoff = today - dt.timedelta(days=months * 30)
+
+    combined: Dict[str, Any] = {
+        "account_id": account_id,
+        "chunks": 0,
+        "campaigns_synced": 0,
+        "adgroups_synced": 0,
+        "keywords_synced": 0,
+        "search_terms_synced": 0,
+        "errors": [],
+    }
+
+    chunk_end = end
+    while chunk_end >= start_cutoff:
+        chunk_start = max(chunk_end - dt.timedelta(days=89), start_cutoff)
+        try:
+            result = sync_account(
+                account_id,
+                start_date=chunk_start.strftime("%Y-%m-%d"),
+                end_date=chunk_end.strftime("%Y-%m-%d"),
+            )
+            combined["chunks"] += 1
+            combined["campaigns_synced"]    += result.get("campaigns_synced", 0)
+            combined["adgroups_synced"]     += result.get("adgroups_synced", 0)
+            combined["keywords_synced"]     += result.get("keywords_synced", 0)
+            combined["search_terms_synced"] += result.get("search_terms_synced", 0)
+            if result.get("errors"):
+                combined["errors"].extend(result["errors"])
+        except Exception as exc:
+            combined["errors"].append(f"Chunk {chunk_start}→{chunk_end}: {exc}")
+
+        chunk_end = chunk_start - dt.timedelta(days=1)
+
+    return combined
 
 
 def sync_conversions(account_id: int) -> Dict[str, Any]:

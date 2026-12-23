@@ -1405,6 +1405,40 @@ def sync():
     return jsonify(result), status
 
 
+@gads_bp.post("/backfill")
+@login_required
+def backfill_sync():
+    """
+    Pull up to 13 months of historical Google Ads stats in 90-day chunks.
+    Runs in a background thread; returns immediately with a job_id.
+    Pass ?months=N (1-36) to control the lookback window.
+    """
+    aid = current_account_id()
+    if not aid:
+        return jsonify({"error": "Not authenticated"}), 401
+
+    months = min(36, max(1, int(request.args.get("months", 13))))
+
+    import threading
+    from app.services.google_ads_sync import backfill_account
+
+    def _run():
+        with current_app._get_current_object().app_context():
+            try:
+                result = backfill_account(aid, months=months)
+                current_app.logger.info(
+                    "Backfill complete for account %s: %s chunks, %s campaign rows",
+                    aid, result.get("chunks"), result.get("campaigns_synced"),
+                )
+            except Exception:
+                current_app.logger.exception("Backfill failed for account %s", aid)
+
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
+
+    return jsonify({"status": "started", "months": months}), 202
+
+
 @gads_bp.post("/health-check")
 @login_required
 def health_check():

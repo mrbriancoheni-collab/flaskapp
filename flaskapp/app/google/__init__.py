@@ -1134,7 +1134,15 @@ def _fetch_ga_report(property_name: str, start_date: str, end_date: str) -> dict
         }
         r_kpi = _post(kpi_payload)
         if not r_kpi.ok:
-            current_app.logger.warning("GA KPI request failed: %s %s", r_kpi.status_code, r_kpi.text[:200])
+            body = r_kpi.text[:400]
+            hint = ""
+            if r_kpi.status_code == 403 and "not been used" in body:
+                hint = " — Google Analytics Data API likely not enabled in Cloud Console"
+            elif r_kpi.status_code == 403:
+                hint = " — permission denied; check OAuth scope and Data API enablement"
+            elif r_kpi.status_code == 400:
+                hint = " — invalid property ID or bad request"
+            current_app.logger.warning("GA KPI request failed: %s%s | %s", r_kpi.status_code, hint, body)
             return None
         kpi = r_kpi.json()
 

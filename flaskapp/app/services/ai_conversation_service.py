@@ -489,7 +489,7 @@ Context:
                 outbound_message = EmailConversationMessage(
                     conversation_id=conversation.id,
                     direction='outbound',
-                    from_email=os.getenv('BREVO_FROM_EMAIL', 'hi@getrevforge.io'),
+                    from_email=os.getenv('BREVO_FROM_EMAIL', 'hi@grittie.io'),
                     to_email=contact.email,
                     subject=f"Re: {conversation.subject}",
                     body_text=response_text,

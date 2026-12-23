@@ -75,7 +75,7 @@ class Config:
     # Default redirect URI for Ads Grader (separate from main Google OAuth)
     # Main Google OAuth uses GOOGLE_REDIRECT_URI for /account/google/callback
     # Ads Grader uses GOOGLE_ADS_REDIRECT_URI for /ads-grader/connect/callback
-    GOOGLE_ADS_REDIRECT_URI = os.getenv("GOOGLE_ADS_REDIRECT_URI") or "https://getrevforge.io/ads-grader/connect/callback"
+    GOOGLE_ADS_REDIRECT_URI = os.getenv("GOOGLE_ADS_REDIRECT_URI") or "https://grittie.io/ads-grader/connect/callback"
     APP_FERNET_KEY = os.getenv("APP_FERNET_KEY","")  # set in prod
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY","")
     
@@ -100,7 +100,7 @@ class Config:
     # Email provider configuration
     EMAIL_PROVIDER = os.environ.get("EMAIL_PROVIDER", "brevo")  # Use Brevo as default provider
     BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
-    BREVO_FROM_EMAIL = os.environ.get("BREVO_FROM_EMAIL", "noreply@getrevforge.io")
+    BREVO_FROM_EMAIL = os.environ.get("BREVO_FROM_EMAIL", "noreply@grittie.io")
     BREVO_FROM_NAME = os.environ.get("BREVO_FROM_NAME", "Grittie")
     # Physical mailing address shown in CAN-SPAM footer — required by law and Brevo
     BREVO_COMPANY_ADDRESS = os.environ.get("BREVO_COMPANY_ADDRESS", "Grittie Inc., 1234 Main St, Suite 100, Austin, TX 78701")

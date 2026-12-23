@@ -582,7 +582,7 @@ def _generate_google_ads_optimizations_for_account(app, aid: int) -> bool:
     total_monthly_value = total_savings + total_lead_value
 
     # 5) Generate opportunities URL
-    base_url = app.config.get("BASE_URL", "https://getrevforge.io")
+    base_url = app.config.get("BASE_URL", "https://grittie.io")
     opportunities_url = f"{base_url}/account/google/ads/opportunities"
 
     # 6) Send email notification
@@ -1094,7 +1094,7 @@ def _run_weekly_ai_actions_digest(app):
                         f"  • {row.executed or 0} executed\n"
                         f"  • {row.pending or 0} pending review\n\n"
                         f"Log in to review, approve, or undo any changes:\n"
-                        f"https://getrevforge.io/account/google/ads/ai-actions\n\n"
+                        f"https://grittie.io/account/google/ads/ai-actions\n\n"
                         f"— The Grittie Team"
                     )
                     send_email(to=user.email, subject=subject, body=body)

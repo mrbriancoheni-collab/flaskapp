@@ -18,7 +18,7 @@ Configuration via environment variables:
   - SENDGRID_API_KEY
 - For Mailgun (legacy):
   - MAILGUN_API_KEY (required)
-  - MAILGUN_DOMAIN (default: getrevforge.io)
+  - MAILGUN_DOMAIN (default: grittie.io)
 - For SMTP (legacy):
   - SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_USE_TLS
 """
@@ -46,7 +46,7 @@ def get_email_config() -> Dict[str, Any]:
     # Use David email as from address if available
     from_email = (current_app.config.get('MAIL_USERNAME_DAVID') or os.getenv('MAIL_USERNAME_DAVID') or
                  current_app.config.get('EMAIL_FROM') or os.getenv('EMAIL_FROM') or
-                 'noreply@getrevforge.io')
+                 'noreply@grittie.io')
 
     return {
         'provider': current_app.config.get('EMAIL_PROVIDER', os.getenv('EMAIL_PROVIDER', 'brevo')),
@@ -70,7 +70,7 @@ def get_email_config() -> Dict[str, Any]:
 
         # Mailgun settings
         'mailgun_api_key': current_app.config.get('MAILGUN_API_KEY', os.getenv('MAILGUN_API_KEY', '')),
-        'mailgun_domain': current_app.config.get('MAILGUN_DOMAIN', os.getenv('MAILGUN_DOMAIN', 'getrevforge.io')),
+        'mailgun_domain': current_app.config.get('MAILGUN_DOMAIN', os.getenv('MAILGUN_DOMAIN', 'grittie.io')),
     }
 
 
@@ -368,7 +368,7 @@ def send_team_invite_email(invite, inviter) -> bool:
     account = Account.query.get(invite.account_id)
     account_name = account.name if account else "a team"
 
-    base_url = current_app.config.get("BASE_URL", "https://getrevforge.io")
+    base_url = current_app.config.get("BASE_URL", "https://grittie.io")
     invite_url = f"{base_url}/team/invite/{invite.token}"
 
     html_body = render_template_string("""
@@ -550,7 +550,7 @@ def send_welcome_email(user) -> bool:
     </table>
 </body>
 </html>
-    """, user=user, dashboard_url=f"{current_app.config.get('BASE_URL', 'https://getrevforge.io')}/account/dashboard", year=2025)
+    """, user=user, dashboard_url=f"{current_app.config.get('BASE_URL', 'https://grittie.io')}/account/dashboard", year=2025)
 
     text_body = f"""
 Welcome to Grittie!
@@ -564,7 +564,7 @@ Get Started in 3 Steps:
 2. Review your first automated insights report
 3. Invite your team to collaborate
 
-Go to your dashboard: {current_app.config.get('BASE_URL', 'https://getrevforge.io')}/account/dashboard
+Go to your dashboard: {current_app.config.get('BASE_URL', 'https://grittie.io')}/account/dashboard
 
 Need help? Check out our documentation or contact support.
 
@@ -611,13 +611,13 @@ def send_subscription_confirmation_email(user, subscription) -> bool:
         </p>
 
         <p style="margin-top: 30px; font-size: 14px; color: #6b7280;">
-            Questions? Contact us at support@getrevforge.io
+            Questions? Contact us at support@grittie.io
         </p>
     </div>
 </body>
 </html>
     """, user=user, plan_name=plan_name, subscription=subscription,
-    billing_url=f"{current_app.config.get('BASE_URL', 'https://getrevforge.io')}/billing/portal")
+    billing_url=f"{current_app.config.get('BASE_URL', 'https://grittie.io')}/billing/portal")
 
     return send_email(
         to=user.email,
@@ -794,12 +794,12 @@ def send_payment_failed_email(user, subscription) -> bool:
         </p>
 
         <p style="margin-top: 30px; font-size: 14px; color: #6b7280;">
-            Need help? Contact us at support@getrevforge.io
+            Need help? Contact us at support@grittie.io
         </p>
     </div>
 </body>
 </html>
-    """, user=user, billing_url=f"{current_app.config.get('BASE_URL', 'https://getrevforge.io')}/billing/portal")
+    """, user=user, billing_url=f"{current_app.config.get('BASE_URL', 'https://grittie.io')}/billing/portal")
 
     return send_email(
         to=user.email,
@@ -900,7 +900,7 @@ def send_tracked_email_to_crm_contact(
     tracking_token = generate_tracking_token()
 
     # Get base URL for tracking links
-    base_url = current_app.config.get("BASE_URL", "https://getrevforge.io")
+    base_url = current_app.config.get("BASE_URL", "https://grittie.io")
 
     # Prepare HTML with tracking pixel and link tracking
     tracked_html = prepare_tracked_email(

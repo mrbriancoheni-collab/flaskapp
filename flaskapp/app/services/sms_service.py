@@ -39,7 +39,7 @@ def notify_action_ready(account_id: int, action_title: str, count: int = 1) -> N
         body = (
             f"Grittie: {count} action{'s' if count > 1 else ''} ready for your review.\n"
             f"Latest: {action_title[:80]}\n"
-            f"Approve at getrevforge.io/account/actions"
+            f"Approve at grittie.io/account/actions"
         )
         send_sms(row[0], body)
     except Exception as e:
@@ -62,7 +62,7 @@ def notify_cpl_spike(account_id: int, trade: str, current_cpl: float, avg_cpl: f
         body = (
             f"Grittie Alert: Your {trade} CPL spiked {pct}%"
             f" (${current_cpl:.0f} vs ${avg_cpl:.0f} avg).\n"
-            f"Check your campaigns: getrevforge.io/account/performance"
+            f"Check your campaigns: grittie.io/account/performance"
         )
         send_sms(row[0], body)
     except Exception as e:

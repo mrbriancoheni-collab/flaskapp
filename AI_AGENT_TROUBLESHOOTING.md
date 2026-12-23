@@ -3,8 +3,8 @@
 ## The Problem
 
 You see **$0 saved**, **0 actions**, and **no recent changes** on:
-- https://getrevforge.io/account/google/ads/ai-change-log
-- https://getrevforge.io/account/google/ads/decision-screen
+- https://grittie.io/account/google/ads/ai-change-log
+- https://grittie.io/account/google/ads/decision-screen
 
 ## Root Cause
 
@@ -123,8 +123,8 @@ After running (either manually or waiting for cron):
    ```
 
 3. **Check web pages:**
-   - https://getrevforge.io/account/google/ads/ai-change-log
-   - https://getrevforge.io/account/google/ads/decision-screen
+   - https://grittie.io/account/google/ads/ai-change-log
+   - https://grittie.io/account/google/ads/decision-screen
 
    You should now see real data!
 
@@ -193,7 +193,7 @@ FLASK_ENV=production
 **Fix:**
 1. Check your `.env` has Google Ads credentials
 2. Verify tokens haven't expired
-3. Re-authenticate at https://getrevforge.io/account/google
+3. Re-authenticate at https://grittie.io/account/google
 
 ### Agents run but no AI actions created
 **Possible reasons:**

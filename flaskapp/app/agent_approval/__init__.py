@@ -182,7 +182,7 @@ def send_approval_request(action: AIAction, to_email: str, to_phone: Optional[st
     action.approval_sent_at = datetime.utcnow()
     db.session.commit()
 
-    base_url = os.getenv("BASE_PUBLIC_URL", "https://app.getrevforge.io").rstrip("/")
+    base_url = os.getenv("BASE_PUBLIC_URL", "https://app.grittie.io").rstrip("/")
     approve_url = f"{base_url}/agent/approve/{action.approval_token}"
     reject_url = f"{base_url}/agent/reject/{action.approval_token}"
 

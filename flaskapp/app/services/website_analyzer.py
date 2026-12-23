@@ -21,7 +21,7 @@ from bs4 import BeautifulSoup
 logger = logging.getLogger(__name__)
 
 _USER_AGENT = (
-    "Mozilla/5.0 (compatible; Grittie/1.0; +https://getrevforge.io)"
+    "Mozilla/5.0 (compatible; Grittie/1.0; +https://grittie.io)"
 )
 
 _VALID_TRADES = {

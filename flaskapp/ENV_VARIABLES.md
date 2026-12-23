@@ -29,7 +29,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 ### `BASE_URL` (Optional)
 **Description:** Base URL of your application (for email links, webhooks, etc.)
-**Example:** `https://app.getrevforge.io`
+**Example:** `https://app.grittie.io`
 **Default:** Empty string
 **Notes:** Required for proper email links and OAuth callbacks
 
@@ -102,8 +102,8 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 #### `EMAIL_FROM`
 **Description:** Sender email address
-**Example:** `noreply@getrevforge.io`
-**Default:** `noreply@getrevforge.io`
+**Example:** `noreply@grittie.io`
+**Default:** `noreply@grittie.io`
 
 #### `EMAIL_FROM_NAME`
 **Description:** Sender display name
@@ -231,7 +231,7 @@ export EMAIL_PROVIDER="sendgrid"
 
 #### `GOOGLE_ADS_REDIRECT_URI`
 **Description:** OAuth callback URL
-**Example:** `https://app.getrevforge.io/oauth/google-ads/callback`
+**Example:** `https://app.grittie.io/oauth/google-ads/callback`
 **Default:** `http://localhost:8000/oauth/google-ads/callback`
 **Notes:** Must match authorized redirect URI in Google Cloud Console
 
@@ -407,7 +407,7 @@ SENTRY_TRACES_SAMPLE_RATE=1.0
 ```bash
 # Core
 SECRET_KEY=generated-secret-key-64-characters-long-change-this
-BASE_URL=https://app.getrevforge.io
+BASE_URL=https://app.grittie.io
 
 # Database
 SQLALCHEMY_DATABASE_URI=mysql://fs_user:SecurePassword123!@db-prod.internal:3306/revforge?charset=utf8mb4&pool_size=10
@@ -418,7 +418,7 @@ APP_FERNET_KEY=vL8Km9x_2nJ4pQrT5wY8zA1bC3dE6fG7hI9jK0lM2nO=
 # Email (SendGrid)
 EMAIL_PROVIDER=sendgrid
 SENDGRID_API_KEY=SG.abc123def456ghi789jkl012mno345pqr.678stu901vwx234yz
-EMAIL_FROM=noreply@getrevforge.io
+EMAIL_FROM=noreply@grittie.io
 EMAIL_FROM_NAME=RevForge
 
 # Stripe
@@ -434,7 +434,7 @@ STRIPE_CANCEL_URL=/billing/choose-plan
 GOOGLE_ADS_DEVELOPER_TOKEN=your-developer-token
 GOOGLE_ADS_CLIENT_ID=123456-abc.apps.googleusercontent.com
 GOOGLE_ADS_CLIENT_SECRET=GOCSPX-secret
-GOOGLE_ADS_REDIRECT_URI=https://app.getrevforge.io/oauth/google-ads/callback
+GOOGLE_ADS_REDIRECT_URI=https://app.grittie.io/oauth/google-ads/callback
 
 # Background Jobs
 SCHEDULER_MAX_WORKERS=5
@@ -548,6 +548,6 @@ SCHEDULER_MAX_WORKERS=1
 ## Support
 
 For questions or issues:
-- Documentation: https://docs.getrevforge.io
-- Support: support@getrevforge.io
+- Documentation: https://docs.grittie.io
+- Support: support@grittie.io
 - GitHub Issues: https://github.com/your-org/revforge/issues

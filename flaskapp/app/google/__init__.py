@@ -809,6 +809,35 @@ def _build_insights_prompt(gsc: dict) -> str:
         f"DATA (JSON):\n{json.dumps(summary, ensure_ascii=False)}"
     )
 
+def _md_to_html(text: str) -> str:
+    import re, html as _html
+    if not text:
+        return ""
+    t = _html.escape(text)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+    t = re.sub(r'^### (.+)$', r'<h3>\1</h3>', t, flags=re.MULTILINE)
+    t = re.sub(r'^## (.+)$', r'<h3>\1</h3>', t, flags=re.MULTILINE)
+    lines, out, in_ul = t.splitlines(), [], False
+    for line in lines:
+        s = line.strip()
+        if s.startswith('- '):
+            if not in_ul:
+                out.append('<ul>')
+                in_ul = True
+            out.append(f'<li>{s[2:]}</li>')
+        else:
+            if in_ul:
+                out.append('</ul>')
+                in_ul = False
+            if s and not s.startswith('<h'):
+                out.append(f'<p>{s}</p>')
+            elif s:
+                out.append(s)
+    if in_ul:
+        out.append('</ul>')
+    return '\n'.join(out)
+
+
 def get_gsc_insights(gsc: dict) -> str:
     """
     Calls OpenAI with database-stored prompt or fallback. Returns markdown text (or empty string on failure).
@@ -10828,7 +10857,7 @@ def gsc_ui():
         }
 
         has_real = clicks > 0 or impressions > 0
-        insights = get_gsc_insights(gsc) if has_real else ""
+        insights = _md_to_html(get_gsc_insights(gsc)) if has_real else ""
 
     return render_template(
         "google/gsc.html",

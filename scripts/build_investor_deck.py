@@ -340,10 +340,10 @@ text(s, Inches(1.02), Inches(3.5), Inches(10.8), Inches(1.4),
      line_spacing=1.2)
 rect(s, Inches(1.0), Inches(5.3), Inches(4.6), Inches(0.9), ACCENT, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
 text(s, Inches(1.0), Inches(5.35), Inches(4.6), Inches(0.8),
-     [[("Let's talk  ·  getrevforge.io", 18, INK, True)]],
+     [[("Let's talk  ·  grittie.io", 18, INK, True)]],
      align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 text(s, Inches(1.02), Inches(6.6), Inches(10), Inches(0.5),
-     [[("hello@getrevforge.io", 14, MUTED, False)]])
+     [[("hello@grittie.io", 14, MUTED, False)]])
 
 # ---- save ----
 out = sys.argv[1] if len(sys.argv) > 1 else "Grittie-Investor-Deck.pptx"

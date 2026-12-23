@@ -146,7 +146,7 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://getrevforge.io/sitemap.xml
+Sitemap: https://grittie.io/sitemap.xml
 """
     from flask import Response
     return Response(content, mimetype="text/plain")
@@ -183,76 +183,76 @@ def sitemap_xml():
     ]
 
     pages = [
-        ("https://getrevforge.io/", "1.0", "weekly"),
-        ("https://getrevforge.io/pricing", "0.9", "monthly"),
-        ("https://getrevforge.io/about", "0.7", "monthly"),
-        ("https://getrevforge.io/contact", "0.7", "monthly"),
-        ("https://getrevforge.io/free-tools", "0.9", "weekly"),
-        ("https://getrevforge.io/free-tools/meta-creative-audit", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/audit", "0.9", "weekly"),
-        ("https://getrevforge.io/free-tools/budget-calculator", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/wasted-spend-estimator", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/quality-score-calculator", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/seasonal-budget-planner", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/ad-schedule-optimizer", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/ad-copy-analyzer", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/negative-keywords", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/lsa-eligibility", "0.8", "weekly"),
-        ("https://getrevforge.io/free-tools/campaign-structure-grader", "0.8", "weekly"),
-        ("https://getrevforge.io/vs-agency", "0.8", "monthly"),
-        ("https://getrevforge.io/roadmap", "0.5", "monthly"),
-        ("https://getrevforge.io/products/ads-demo", "0.8", "monthly"),
+        ("https://grittie.io/", "1.0", "weekly"),
+        ("https://grittie.io/pricing", "0.9", "monthly"),
+        ("https://grittie.io/about", "0.7", "monthly"),
+        ("https://grittie.io/contact", "0.7", "monthly"),
+        ("https://grittie.io/free-tools", "0.9", "weekly"),
+        ("https://grittie.io/free-tools/meta-creative-audit", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/audit", "0.9", "weekly"),
+        ("https://grittie.io/free-tools/budget-calculator", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/wasted-spend-estimator", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/quality-score-calculator", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/seasonal-budget-planner", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/ad-schedule-optimizer", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/ad-copy-analyzer", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/negative-keywords", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/lsa-eligibility", "0.8", "weekly"),
+        ("https://grittie.io/free-tools/campaign-structure-grader", "0.8", "weekly"),
+        ("https://grittie.io/vs-agency", "0.8", "monthly"),
+        ("https://grittie.io/roadmap", "0.5", "monthly"),
+        ("https://grittie.io/products/ads-demo", "0.8", "monthly"),
         # Main industry pages (existing)
-        ("https://getrevforge.io/industries/hvac", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/plumbing", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/electricians", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/roofing", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/pest-control", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/landscaping", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/garage-door", "0.8", "monthly"),
-        ("https://getrevforge.io/industries/pool-service", "0.8", "monthly"),
-        ("https://getrevforge.io/industries/solar", "0.8", "monthly"),
+        ("https://grittie.io/industries/hvac", "0.9", "monthly"),
+        ("https://grittie.io/industries/plumbing", "0.9", "monthly"),
+        ("https://grittie.io/industries/electricians", "0.9", "monthly"),
+        ("https://grittie.io/industries/roofing", "0.9", "monthly"),
+        ("https://grittie.io/industries/pest-control", "0.9", "monthly"),
+        ("https://grittie.io/industries/landscaping", "0.9", "monthly"),
+        ("https://grittie.io/industries/garage-door", "0.8", "monthly"),
+        ("https://grittie.io/industries/pool-service", "0.8", "monthly"),
+        ("https://grittie.io/industries/solar", "0.8", "monthly"),
         # Additional industry hub pages (new)
-        ("https://getrevforge.io/industries/concrete", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/fencing", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/irrigation", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/lawn-care", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/restoration", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/windows-doors", "0.9", "monthly"),
-        ("https://getrevforge.io/industries/painting", "0.8", "monthly"),
-        ("https://getrevforge.io/industries/cleaning", "0.8", "monthly"),
-        ("https://getrevforge.io/industries/general-contracting", "0.8", "monthly"),
-        ("https://getrevforge.io/industries/flooring", "0.8", "monthly"),
+        ("https://grittie.io/industries/concrete", "0.9", "monthly"),
+        ("https://grittie.io/industries/fencing", "0.9", "monthly"),
+        ("https://grittie.io/industries/irrigation", "0.9", "monthly"),
+        ("https://grittie.io/industries/lawn-care", "0.9", "monthly"),
+        ("https://grittie.io/industries/restoration", "0.9", "monthly"),
+        ("https://grittie.io/industries/windows-doors", "0.9", "monthly"),
+        ("https://grittie.io/industries/painting", "0.8", "monthly"),
+        ("https://grittie.io/industries/cleaning", "0.8", "monthly"),
+        ("https://grittie.io/industries/general-contracting", "0.8", "monthly"),
+        ("https://grittie.io/industries/flooring", "0.8", "monthly"),
         # Product pages
-        ("https://getrevforge.io/products/ads", "0.8", "monthly"),
-        ("https://getrevforge.io/products/glsa", "0.8", "monthly"),
-        ("https://getrevforge.io/products/gbp", "0.8", "monthly"),
-        ("https://getrevforge.io/products/facebook-ads", "0.8", "monthly"),
-        ("https://getrevforge.io/products/reviews", "0.8", "monthly"),
-        ("https://getrevforge.io/products/listings", "0.8", "monthly"),
-        ("https://getrevforge.io/products/forms-chat", "0.7", "monthly"),
+        ("https://grittie.io/products/ads", "0.8", "monthly"),
+        ("https://grittie.io/products/glsa", "0.8", "monthly"),
+        ("https://grittie.io/products/gbp", "0.8", "monthly"),
+        ("https://grittie.io/products/facebook-ads", "0.8", "monthly"),
+        ("https://grittie.io/products/reviews", "0.8", "monthly"),
+        ("https://grittie.io/products/listings", "0.8", "monthly"),
+        ("https://grittie.io/products/forms-chat", "0.7", "monthly"),
         # Solution pages
-        ("https://getrevforge.io/solutions/lead-generation", "0.8", "monthly"),
-        ("https://getrevforge.io/solutions/multi-location", "0.8", "monthly"),
-        ("https://getrevforge.io/solutions/lower-ad-cost", "0.8", "monthly"),
-        ("https://getrevforge.io/solutions/get-more-reviews", "0.7", "monthly"),
-        ("https://getrevforge.io/solutions/spend-when-open", "0.7", "monthly"),
-        ("https://getrevforge.io/solutions/see-what-works", "0.7", "monthly"),
-        ("https://getrevforge.io/solutions/crm-sync", "0.8", "monthly"),
-        ("https://getrevforge.io/solutions/local-services-ads", "0.8", "monthly"),
-        ("https://getrevforge.io/results/hvac", "0.8", "monthly"),
+        ("https://grittie.io/solutions/lead-generation", "0.8", "monthly"),
+        ("https://grittie.io/solutions/multi-location", "0.8", "monthly"),
+        ("https://grittie.io/solutions/lower-ad-cost", "0.8", "monthly"),
+        ("https://grittie.io/solutions/get-more-reviews", "0.7", "monthly"),
+        ("https://grittie.io/solutions/spend-when-open", "0.7", "monthly"),
+        ("https://grittie.io/solutions/see-what-works", "0.7", "monthly"),
+        ("https://grittie.io/solutions/crm-sync", "0.8", "monthly"),
+        ("https://grittie.io/solutions/local-services-ads", "0.8", "monthly"),
+        ("https://grittie.io/results/hvac", "0.8", "monthly"),
         # Tools & graders
-        ("https://getrevforge.io/ads-grader", "0.9", "weekly"),
-        ("https://getrevforge.io/ga4-audit", "0.9", "weekly"),
-        ("https://getrevforge.io/blog/", "0.8", "weekly"),
-        ("https://getrevforge.io/maps-audit", "0.9", "weekly"),
-        ("https://getrevforge.io/lsa-estimator", "0.9", "weekly"),
+        ("https://grittie.io/ads-grader", "0.9", "weekly"),
+        ("https://grittie.io/ga4-audit", "0.9", "weekly"),
+        ("https://grittie.io/blog/", "0.8", "weekly"),
+        ("https://grittie.io/maps-audit", "0.9", "weekly"),
+        ("https://grittie.io/lsa-estimator", "0.9", "weekly"),
         # Legal
-        ("https://getrevforge.io/privacy-policy", "0.3", "yearly"),
-        ("https://getrevforge.io/terms-of-service", "0.3", "yearly"),
-        ("https://getrevforge.io/security", "0.4", "yearly"),
+        ("https://grittie.io/privacy-policy", "0.3", "yearly"),
+        ("https://grittie.io/terms-of-service", "0.3", "yearly"),
+        ("https://grittie.io/security", "0.4", "yearly"),
         # llms.txt
-        ("https://getrevforge.io/llms.txt", "0.3", "monthly"),
+        ("https://grittie.io/llms.txt", "0.3", "monthly"),
     ]
     # Industry sub-pages (trade/channel combinations — two-segment URL style)
     # Use canonical URL-format trade names; _INDUSTRY_TEMPLATE_OVERRIDES in
@@ -281,7 +281,7 @@ def sitemap_xml():
     for trade, channels in _industry_subs:
         for channel in channels:
             pages.append((
-                f"https://getrevforge.io/industries/{trade}/{channel}",
+                f"https://grittie.io/industries/{trade}/{channel}",
                 "0.7",
                 "monthly",
             ))
@@ -289,17 +289,17 @@ def sitemap_xml():
     # Add sub-routes for main 9 industries (single-segment slug style)
     for industry in main_industries:
         for sub in industry_sub_routes:
-            pages.append((f"https://getrevforge.io/industries/{industry}{sub}", "0.7", "monthly"))
+            pages.append((f"https://grittie.io/industries/{industry}{sub}", "0.7", "monthly"))
 
     # Add sub-routes only for additional industries (no main-page template yet)
     for industry in additional_industries:
         for sub in industry_sub_routes:
-            pages.append((f"https://getrevforge.io/industries/{industry}{sub}", "0.7", "monthly"))
+            pages.append((f"https://grittie.io/industries/{industry}{sub}", "0.7", "monthly"))
 
     # Dynamically include all blog posts
     for post in POSTS:
         pages.append((
-            f"https://getrevforge.io/blog/{post['slug']}",
+            f"https://grittie.io/blog/{post['slug']}",
             "0.8",
             "monthly",
         ))
@@ -330,7 +330,7 @@ def llms_txt():
     from flask import Response
     from app.blog_data import POSTS
     blog_lines = "\n".join(
-        f"- [{p['title']}](https://getrevforge.io/blog/{p['slug']}): {p['excerpt']}"
+        f"- [{p['title']}](https://grittie.io/blog/{p['slug']}): {p['excerpt']}"
         for p in POSTS
     )
     body = f"""# Grittie
@@ -348,47 +348,47 @@ def llms_txt():
 
 ## Product
 
-- [Home](https://getrevforge.io/): Overview and platform capabilities
-- [Pricing](https://getrevforge.io/pricing): Plans starting at $250/month; annual plan at $200/month
-- [About](https://getrevforge.io/about): Company mission — marketing firepower for trade business owners without needing a marketing team
-- [Contact](https://getrevforge.io/contact): Support and sales contact
-- [Free Tools](https://getrevforge.io/free-tools): Free Google Ads Grader and GA4 Audit tool
+- [Home](https://grittie.io/): Overview and platform capabilities
+- [Pricing](https://grittie.io/pricing): Plans starting at $250/month; annual plan at $200/month
+- [About](https://grittie.io/about): Company mission — marketing firepower for trade business owners without needing a marketing team
+- [Contact](https://grittie.io/contact): Support and sales contact
+- [Free Tools](https://grittie.io/free-tools): Free Google Ads Grader and GA4 Audit tool
 
 ## Core Features
 
-- [Google Ads Management](https://getrevforge.io/products/ads): AI optimizes keywords, bids, and ad copy 24/7
-- [Google Local Services Ads](https://getrevforge.io/products/glsa): Google Guaranteed badge management
-- [Google Business Profile](https://getrevforge.io/products/gbp): Automated posts, Q&A, and profile optimization
-- [Meta (Facebook/Instagram) Ads](https://getrevforge.io/products/facebook-ads): AI-managed social advertising
-- [Reputation & Reviews](https://getrevforge.io/products/reviews): Automated review request system after every job
-- [Listings Management](https://getrevforge.io/products/listings): Citation consistency across 50+ directories
-- [Forms & Chat](https://getrevforge.io/products/forms-chat): Lead capture and automated follow-up
+- [Google Ads Management](https://grittie.io/products/ads): AI optimizes keywords, bids, and ad copy 24/7
+- [Google Local Services Ads](https://grittie.io/products/glsa): Google Guaranteed badge management
+- [Google Business Profile](https://grittie.io/products/gbp): Automated posts, Q&A, and profile optimization
+- [Meta (Facebook/Instagram) Ads](https://grittie.io/products/facebook-ads): AI-managed social advertising
+- [Reputation & Reviews](https://grittie.io/products/reviews): Automated review request system after every job
+- [Listings Management](https://grittie.io/products/listings): Citation consistency across 50+ directories
+- [Forms & Chat](https://grittie.io/products/forms-chat): Lead capture and automated follow-up
 
 ## Solutions
 
-- [Lower Ad Cost](https://getrevforge.io/solutions/lower-ad-cost): Reduce cost per lead through AI optimization
-- [Get More Reviews](https://getrevforge.io/solutions/get-more-reviews): Systematic review generation for trade businesses
-- [Spend When Open](https://getrevforge.io/solutions/spend-when-open): Smart ad scheduling to match business hours
-- [See What Works](https://getrevforge.io/solutions/see-what-works): Unified analytics and attribution reporting
-- [Lead Generation](https://getrevforge.io/solutions/lead-generation): End-to-end lead generation for trade contractors
-- [Multi-Location](https://getrevforge.io/solutions/multi-location): Marketing management across multiple business locations
+- [Lower Ad Cost](https://grittie.io/solutions/lower-ad-cost): Reduce cost per lead through AI optimization
+- [Get More Reviews](https://grittie.io/solutions/get-more-reviews): Systematic review generation for trade businesses
+- [Spend When Open](https://grittie.io/solutions/spend-when-open): Smart ad scheduling to match business hours
+- [See What Works](https://grittie.io/solutions/see-what-works): Unified analytics and attribution reporting
+- [Lead Generation](https://grittie.io/solutions/lead-generation): End-to-end lead generation for trade contractors
+- [Multi-Location](https://grittie.io/solutions/multi-location): Marketing management across multiple business locations
 
 ## Industries
 
-- [HVAC](https://getrevforge.io/industries/hvac): Google Ads and marketing automation for HVAC companies — tune-ups, repairs, installations
-- [Plumbing](https://getrevforge.io/industries/plumbing): Emergency and residential plumbing marketing, review automation
-- [Electrical](https://getrevforge.io/industries/electricians): Marketing for electricians — residential, commercial, EV chargers
-- [Roofing](https://getrevforge.io/industries/roofing): Storm damage leads, replacement campaigns, reputation management
-- [Pest Control](https://getrevforge.io/industries/pest-control): Seasonal and recurring pest control marketing
-- [Landscaping](https://getrevforge.io/industries/landscaping): Lawn care, landscape design, and recurring contract marketing
-- [Garage Door](https://getrevforge.io/industries/garage-door): Repair and installation marketing for garage door companies
-- [Solar](https://getrevforge.io/industries/solar): Lead generation for residential solar installers
-- [Pool Service](https://getrevforge.io/industries/pool-service): Maintenance and renovation marketing for pool companies
+- [HVAC](https://grittie.io/industries/hvac): Google Ads and marketing automation for HVAC companies — tune-ups, repairs, installations
+- [Plumbing](https://grittie.io/industries/plumbing): Emergency and residential plumbing marketing, review automation
+- [Electrical](https://grittie.io/industries/electricians): Marketing for electricians — residential, commercial, EV chargers
+- [Roofing](https://grittie.io/industries/roofing): Storm damage leads, replacement campaigns, reputation management
+- [Pest Control](https://grittie.io/industries/pest-control): Seasonal and recurring pest control marketing
+- [Landscaping](https://grittie.io/industries/landscaping): Lawn care, landscape design, and recurring contract marketing
+- [Garage Door](https://grittie.io/industries/garage-door): Repair and installation marketing for garage door companies
+- [Solar](https://grittie.io/industries/solar): Lead generation for residential solar installers
+- [Pool Service](https://grittie.io/industries/pool-service): Maintenance and renovation marketing for pool companies
 
 ## Free Tools
 
-- [Google Ads Grader](https://getrevforge.io/ads-grader): Free audit — grade your Google Ads account in 60 seconds, see wasted spend and top 3 fixes
-- [GA4 Tracking Audit](https://getrevforge.io/ga4-audit): Free GA4 health check — scores your tracking setup and identifies gaps in conversion data
+- [Google Ads Grader](https://grittie.io/ads-grader): Free audit — grade your Google Ads account in 60 seconds, see wasted spend and top 3 fixes
+- [GA4 Tracking Audit](https://grittie.io/ga4-audit): Free GA4 health check — scores your tracking setup and identifies gaps in conversion data
 
 ## Blog
 
@@ -396,10 +396,10 @@ def llms_txt():
 
 ## Optional
 
-- [Privacy Policy](https://getrevforge.io/privacy-policy)
-- [Terms of Service](https://getrevforge.io/terms-of-service)
-- [Security](https://getrevforge.io/security)
-- [Sitemap](https://getrevforge.io/sitemap.xml)
+- [Privacy Policy](https://grittie.io/privacy-policy)
+- [Terms of Service](https://grittie.io/terms-of-service)
+- [Security](https://grittie.io/security)
+- [Sitemap](https://grittie.io/sitemap.xml)
 """
     return Response(body, mimetype="text/plain")
 

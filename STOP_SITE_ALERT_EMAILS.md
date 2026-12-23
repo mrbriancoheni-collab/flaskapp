@@ -34,11 +34,11 @@ These emails are from **cPanel's HTTP Availability Monitoring**, not your Flask 
 If you can't find the setting:
 
 **Email your hosting provider:**
-> Subject: Disable HTTP monitoring alerts for getrevforge.io
+> Subject: Disable HTTP monitoring alerts for grittie.io
 >
 > Hello,
 >
-> Please disable the HTTP availability monitoring alerts for my domain getrevforge.io.
+> Please disable the HTTP availability monitoring alerts for my domain grittie.io.
 > I'm receiving "Site Alert" emails every 5 minutes that I no longer need.
 >
 > Thank you!

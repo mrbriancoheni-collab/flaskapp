@@ -187,7 +187,7 @@ def _send_welcome_email(name: str, email: str) -> None:
     """Send a welcome email to a newly registered user. Failures are logged, not raised."""
     try:
         from flask import render_template as _rt
-        base_url = current_app.config.get('BASE_URL', 'https://getrevforge.io').rstrip('/')
+        base_url = current_app.config.get('BASE_URL', 'https://grittie.io').rstrip('/')
         html = _rt(
             'emails/welcome.html',
             name=name.split()[0] if name else 'there',
@@ -261,7 +261,7 @@ def _create_account_and_user(name: str, email: str, password: str):
                 INSERT INTO users
                   (account_id, name, email, password_hash, role, email_verified, email_verified_at, created_at)
                 VALUES
-                  (:aid, :n, :e, :ph, 'owner', 1, NOW(), NOW())
+                  (:aid, :n, :e, :ph, 'member', 1, NOW(), NOW())
                 """
             ),
             {"aid": account_id, "n": name or email_n, "e": email_n, "ph": pwd_hash},
@@ -320,7 +320,7 @@ def _create_user_and_account(name: str, email: str, password: Optional[str] = No
                     INSERT INTO users
                       (account_id, name, email, password_hash, role, email_verified, email_verified_at, created_at)
                     VALUES
-                      (:aid, :n, :e, :ph, 'owner', 1, NOW(), NOW())
+                      (:aid, :n, :e, :ph, 'member', 1, NOW(), NOW())
                     """
                 ),
                 {"aid": account_id, "n": name or email_n, "e": email_n, "ph": pwd_hash},
@@ -332,7 +332,7 @@ def _create_user_and_account(name: str, email: str, password: Optional[str] = No
                     INSERT INTO users
                       (account_id, name, email, password_hash, role, email_verified, created_at)
                     VALUES
-                      (:aid, :n, :e, :ph, 'owner', 0, NOW())
+                      (:aid, :n, :e, :ph, 'member', 0, NOW())
                     """
                 ),
                 {"aid": account_id, "n": name or email_n, "e": email_n, "ph": pwd_hash},

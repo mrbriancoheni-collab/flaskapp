@@ -477,30 +477,36 @@ def google_ads_search(
     headers = ads_headers(access_token, login_customer_id)
 
     def _make_stream_request():
-        """Make a streaming search request, trying fallback versions on 404."""
+        """Make a streaming search request; falls back to search (non-streaming) if searchStream is gone."""
         for version in SUPPORTED_ADS_VERSIONS:
             url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:searchStream"
             r = requests.post(url, headers=headers, json={"query": query}, timeout=timeout)
 
-            # Check for auth errors (don't retry these)
             if r.status_code == 401:
                 current_app.logger.error("Google Ads API authentication failed (401)")
                 r.raise_for_status()
 
-            # Log 400 errors with response body for debugging
             if r.status_code == 400:
                 body_text = r.text[:2000]
                 current_app.logger.error(f"Google Ads API 400 Bad Request body: {body_text}")
                 raise ValueError(f"Google Ads API 400: {body_text}")
 
-            # Check for rate limiting (should retry)
             if r.status_code == 429:
                 current_app.logger.warning("Google Ads API rate limited (429)")
                 raise RequestException(f"Rate limited: {r.status_code}")
 
-            # If version is deprecated/not found, try next version
             if r.status_code == 404:
-                current_app.logger.warning(f"Google Ads API {version} returned 404, body: {r.text[:500]}")
+                body_text = r.text[:500]
+                current_app.logger.warning(f"Google Ads API {version} returned 404, body: {body_text}")
+                # "Method not found" means searchStream removed in this version — fall back to search
+                if "Method not found" in body_text or "NOT_FOUND" in body_text:
+                    current_app.logger.info(f"searchStream not available in {version}, using search endpoint")
+                    fallback_url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:search"
+                    fr = requests.post(fallback_url, headers=headers, json={"query": query}, timeout=timeout)
+                    if fr.status_code == 200:
+                        _set_working_version(version)
+                        data = fr.json() or {}
+                        return [{"results": data.get("results", [])}]
                 continue
 
             r.raise_for_status()

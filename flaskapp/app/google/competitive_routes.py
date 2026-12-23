@@ -60,7 +60,7 @@ def _fetch_auction_insights_gaql(
     Returns an empty list if Google Ads is not connected or the query fails.
     """
     try:
-        from app.google.utils_ads import google_ads_search
+        from app.google.utils_ads import google_ads_query_grpc
     except ImportError:
         return []
 
@@ -80,12 +80,7 @@ def _fetch_auction_insights_gaql(
     """
 
     try:
-        rows = google_ads_search(
-            account_id=account_id,
-            customer_id=customer_id,
-            query=query,
-        )
-        return rows or []
+        return google_ads_query_grpc(account_id, query) or []
     except Exception as exc:
         log.info("Auction insights GAQL query failed: %s", exc)
         return []

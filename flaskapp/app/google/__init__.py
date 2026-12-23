@@ -3654,20 +3654,9 @@ def ads_performance():
         current_app.logger.info(f"[ads_performance] daily_performance from cache ({len(daily_performance)} rows)")
     elif connected:
         try:
-            from app.google.utils_ads import (
-                google_ads_search, resolve_ads_context
-            )
-            from app.google.token_utils import ensure_access_token
-            tok, _prod = ensure_access_token(aid, ("ads", "lsa"))
-            if tok:
-                ctx = resolve_ads_context(aid)
-                cid = ctx.get("customer_id")
-                login_cid = ctx.get("login_customer_id")
-                if cid:
-                    daily_rows = google_ads_search(
-                        access_token=tok,
-                        customer_id=cid,
-                        query="""
+            from app.google.utils_ads import google_ads_query_grpc
+            if True:
+                daily_rows = google_ads_query_grpc(aid, """
                             SELECT
                                 segments.date,
                                 metrics.cost_micros,
@@ -3677,25 +3666,22 @@ def ads_performance():
                             FROM customer
                             WHERE segments.date DURING LAST_30_DAYS
                             ORDER BY segments.date ASC
-                        """,
-                        login_customer_id=login_cid,
-                        stream=True,
-                    )
-                    for row in daily_rows:
-                        seg = row.get("segments", {})
-                        m = row.get("metrics", {})
-                        daily_performance.append({
-                            "date": seg.get("date", ""),
-                            "cost": round(int(m.get("costMicros", 0)) / 1_000_000, 2),
-                            "conversions": round(float(m.get("conversions", 0)), 1),
-                            "clicks": int(m.get("clicks", 0)),
-                            "impressions": int(m.get("impressions", 0)),
-                        })
-                    if daily_performance:
-                        if aid not in _ads_perf_cache:
-                            _ads_perf_cache[aid] = {}
-                        _ads_perf_cache[aid]['daily'] = daily_performance
-                        _ads_perf_cache[aid]['daily_ts'] = _time.time()
+                        """)
+                for row in daily_rows:
+                    seg = row.get("segments", {})
+                    m = row.get("metrics", {})
+                    daily_performance.append({
+                        "date": seg.get("date", ""),
+                        "cost": round(int(m.get("cost_micros", 0)) / 1_000_000, 2),
+                        "conversions": round(float(m.get("conversions", 0)), 1),
+                        "clicks": int(m.get("clicks", 0)),
+                        "impressions": int(m.get("impressions", 0)),
+                    })
+                if daily_performance:
+                    if aid not in _ads_perf_cache:
+                        _ads_perf_cache[aid] = {}
+                    _ads_perf_cache[aid]['daily'] = daily_performance
+                    _ads_perf_cache[aid]['daily_ts'] = _time.time()
         except Exception as e:
             current_app.logger.warning(f"Could not fetch daily performance from API: {e}")
             daily_performance_error = "Live data unavailable — showing cached data"
@@ -3831,80 +3817,64 @@ def ads_performance():
     daypart_data = []
     try:
         if connected:
-            from app.google.utils_ads import google_ads_search, resolve_ads_context
-            from app.google.token_utils import ensure_access_token
-            _seg_tok, _seg_prod = ensure_access_token(aid, ("ads", "lsa"))
-            if _seg_tok:
-                _seg_ctx = resolve_ads_context(aid)
-                cid = _seg_ctx.get("customer_id")
-                login_cid = _seg_ctx.get("login_customer_id")
-                if cid:
-                    # Device performance
-                    dev_rows = google_ads_search(
-                        access_token=_seg_tok,
-                        customer_id=cid,
-                        query="""
+            from app.google.utils_ads import google_ads_query_grpc
+            if True:
+                # Device performance
+                dev_rows = google_ads_query_grpc(aid, """
                         SELECT segments.device,
                                metrics.impressions, metrics.clicks,
                                metrics.cost_micros, metrics.conversions
                         FROM campaign
                         WHERE segments.date DURING LAST_30_DAYS
-                    """,
-                        login_customer_id=login_cid,
-                    ) or []
-                    dev_agg = {}
-                    for r in dev_rows:
-                        seg = r.get("segments", {})
-                        m = r.get("metrics", {})
-                        dev = seg.get("device", "UNKNOWN")
-                        dev_agg.setdefault(dev, {"device": dev, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
-                        dev_agg[dev]["impressions"] += int(m.get("impressions", 0) or 0)
-                        dev_agg[dev]["clicks"] += int(m.get("clicks", 0) or 0)
-                        dev_agg[dev]["cost"] += int(m.get("costMicros", 0) or 0) / 1e6
-                        dev_agg[dev]["conversions"] += float(m.get("conversions", 0) or 0)
-                    for v in dev_agg.values():
-                        v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
-                        v["cpa"] = round(v["cost"] / v["conversions"], 2) if v["conversions"] else None
-                        v["cost"] = round(v["cost"], 2)
-                    device_data = sorted(dev_agg.values(), key=lambda x: x["cost"], reverse=True)
+                    """) or []
+                dev_agg = {}
+                for r in dev_rows:
+                    seg = r.get("segments", {})
+                    m = r.get("metrics", {})
+                    dev = seg.get("device", "UNKNOWN")
+                    dev_agg.setdefault(dev, {"device": dev, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
+                    dev_agg[dev]["impressions"] += int(m.get("impressions", 0) or 0)
+                    dev_agg[dev]["clicks"] += int(m.get("clicks", 0) or 0)
+                    dev_agg[dev]["cost"] += int(m.get("cost_micros", 0) or 0) / 1e6
+                    dev_agg[dev]["conversions"] += float(m.get("conversions", 0) or 0)
+                for v in dev_agg.values():
+                    v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
+                    v["cpa"] = round(v["cost"] / v["conversions"], 2) if v["conversions"] else None
+                    v["cost"] = round(v["cost"], 2)
+                device_data = sorted(dev_agg.values(), key=lambda x: x["cost"], reverse=True)
 
-                    # Daypart (by hour) performance
-                    hour_rows = google_ads_search(
-                        access_token=_seg_tok,
-                        customer_id=cid,
-                        query="""
+                # Daypart (by hour) performance
+                hour_rows = google_ads_query_grpc(aid, """
                         SELECT segments.hour, segments.day_of_week,
                                metrics.impressions, metrics.clicks,
                                metrics.cost_micros, metrics.conversions
                         FROM campaign
                         WHERE segments.date DURING LAST_30_DAYS
-                    """,
-                        login_customer_id=login_cid,
-                    ) or []
-                    hour_agg = {}
-                    dow_agg = {}
-                    for r in hour_rows:
-                        seg = r.get("segments", {})
-                        m = r.get("metrics", {})
-                        h = int(seg.get("hour", 0) or 0)
-                        dow = seg.get("dayOfWeek", "UNKNOWN")
-                        impr = int(m.get("impressions", 0) or 0)
-                        clks = int(m.get("clicks", 0) or 0)
-                        cost = int(m.get("costMicros", 0) or 0) / 1e6
-                        conv = float(m.get("conversions", 0) or 0)
-                        hour_agg.setdefault(h, {"hour": h, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
-                        hour_agg[h]["impressions"] += impr; hour_agg[h]["clicks"] += clks
-                        hour_agg[h]["cost"] += cost; hour_agg[h]["conversions"] += conv
-                        dow_agg.setdefault(dow, {"dow": dow, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
-                        dow_agg[dow]["impressions"] += impr; dow_agg[dow]["clicks"] += clks
-                        dow_agg[dow]["cost"] += cost; dow_agg[dow]["conversions"] += conv
-                    for v in list(hour_agg.values()) + list(dow_agg.values()):
-                        v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
-                        v["cost"] = round(v["cost"], 2)
-                    daypart_data = {
-                        "hours": [hour_agg[h] for h in range(24) if h in hour_agg],
-                        "days": sorted(dow_agg.values(), key=lambda x: ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"].index(x["dow"]) if x["dow"] in ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"] else 99),
-                    }
+                    """) or []
+                hour_agg = {}
+                dow_agg = {}
+                for r in hour_rows:
+                    seg = r.get("segments", {})
+                    m = r.get("metrics", {})
+                    h = int(seg.get("hour", 0) or 0)
+                    dow = seg.get("day_of_week", "UNKNOWN")
+                    impr = int(m.get("impressions", 0) or 0)
+                    clks = int(m.get("clicks", 0) or 0)
+                    cost = int(m.get("cost_micros", 0) or 0) / 1e6
+                    conv = float(m.get("conversions", 0) or 0)
+                    hour_agg.setdefault(h, {"hour": h, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
+                    hour_agg[h]["impressions"] += impr; hour_agg[h]["clicks"] += clks
+                    hour_agg[h]["cost"] += cost; hour_agg[h]["conversions"] += conv
+                    dow_agg.setdefault(dow, {"dow": dow, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
+                    dow_agg[dow]["impressions"] += impr; dow_agg[dow]["clicks"] += clks
+                    dow_agg[dow]["cost"] += cost; dow_agg[dow]["conversions"] += conv
+                for v in list(hour_agg.values()) + list(dow_agg.values()):
+                    v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
+                    v["cost"] = round(v["cost"], 2)
+                daypart_data = {
+                    "hours": [hour_agg[h] for h in range(24) if h in hour_agg],
+                    "days": sorted(dow_agg.values(), key=lambda x: ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"].index(x["dow"]) if x["dow"] in ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"] else 99),
+                }
     except Exception:
         current_app.logger.debug("Device/daypart GAQL query skipped")
 

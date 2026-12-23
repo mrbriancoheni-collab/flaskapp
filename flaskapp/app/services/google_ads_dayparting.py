@@ -62,37 +62,13 @@ def sync_hourly_stats(account_id: int) -> Dict[str, Any]:
     """
     from app import db
     from app.models_ads import GadsHourlyStats, AdsCampaign
-    from app.google.utils_ads import resolve_ads_context, google_ads_search
-    from app.google.token_utils import ensure_access_token
+    from app.google.utils_ads import google_ads_query_grpc
 
     summary: Dict[str, Any] = {"synced": 0, "errors": []}
 
-    # ── resolve credentials ─────────────────────────────────────────────────
-    try:
-        ctx = resolve_ads_context(account_id)
-        customer_id = ctx.get("customer_id")
-        login_customer_id = ctx.get("login_customer_id")
-        if not customer_id:
-            summary["errors"].append("No Google Ads customer_id configured for this account.")
-            return summary
-
-        access_token, _ = ensure_access_token(account_id, ("ads", "lsa"))
-        if not access_token:
-            summary["errors"].append("Could not obtain a valid access token.")
-            return summary
-    except Exception as exc:
-        summary["errors"].append(f"Credential error: {exc}")
-        return summary
-
     # ── run query ───────────────────────────────────────────────────────────
     try:
-        rows = google_ads_search(
-            access_token=access_token,
-            customer_id=customer_id,
-            query=_HOURLY_GAQL,
-            login_customer_id=login_customer_id,
-            stream=True,
-        )
+        rows = google_ads_query_grpc(account_id, _HOURLY_GAQL)
     except Exception as exc:
         summary["errors"].append(f"API query failed: {exc}")
         return summary

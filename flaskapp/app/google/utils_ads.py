@@ -432,6 +432,62 @@ def ads_headers(access_token: str, login_customer_id: Optional[str] = None) -> d
     return h
 
 
+def google_ads_query_grpc(account_id: int, query: str) -> List[dict]:
+    """
+    Execute a GAQL query via the gRPC client (google-ads Python library).
+    More reliable than the REST endpoint which changes with API versions.
+    Returns rows as dicts with snake_case keys.
+    """
+    import json as _json
+    from google.ads.googleads.client import GoogleAdsClient
+    from google.protobuf import json_format
+
+    ctx = resolve_ads_context(account_id)
+    customer_id = ctx.get("customer_id")
+    login_cid = ctx.get("login_customer_id", "")
+    if not customer_id:
+        raise RuntimeError("No Google Ads customer_id configured for account")
+
+    with db.engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT credentials_json FROM google_oauth_tokens WHERE account_id=:aid AND product='ads' ORDER BY id DESC LIMIT 1"),
+            {"aid": account_id},
+        ).mappings().first()
+    if not row:
+        raise RuntimeError("No OAuth token found for Google Ads")
+
+    creds = _json.loads(row["credentials_json"] or "{}")
+    if "token" in creds and "access_token" not in creds:
+        creds["access_token"] = creds.pop("token")
+    refresh_token = creds.get("refresh_token")
+    if not refresh_token:
+        raise RuntimeError("No refresh_token in Google Ads credentials")
+
+    client_id = current_app.config.get("GOOGLE_CLIENT_ID") or current_app.config.get("GOOGLE_ADS_CLIENT_ID")
+    client_secret = current_app.config.get("GOOGLE_CLIENT_SECRET") or current_app.config.get("GOOGLE_ADS_CLIENT_SECRET")
+    dev_token = _dev_token()
+
+    cfg: dict = {
+        "developer_token": dev_token,
+        "use_proto_plus": True,
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "refresh_token": refresh_token,
+    }
+    login_cid_clean = _digits_only(login_cid or "")
+    if login_cid_clean and len(login_cid_clean) == 10:
+        cfg["login_customer_id"] = login_cid_clean
+
+    client = GoogleAdsClient.load_from_dict(cfg)
+    svc = client.get_service("GoogleAdsService")
+    response = svc.search(customer_id=_digits_only(customer_id), query=query)
+
+    results = []
+    for r in response:
+        results.append(json_format.MessageToDict(r._pb, preserving_proto_field_name=True))
+    return results
+
+
 def google_ads_search(
     access_token: str,
     customer_id: str | int,

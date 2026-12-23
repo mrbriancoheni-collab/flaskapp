@@ -251,8 +251,7 @@ def sync_structure(account_id: int) -> Dict[str, Any]:
     """
     from flask import current_app
     from app import db
-    from app.google.utils_ads import resolve_ads_context, google_ads_search
-    from app.google.token_utils import ensure_access_token
+    from app.google.utils_ads import google_ads_query_grpc
     from app.google.gaql_queries import (
         CAMPAIGN_STRUCTURE, ADGROUP_STRUCTURE, KEYWORD_STRUCTURE,
         NEGATIVE_KEYWORD_STRUCTURE, AD_STRUCTURE,
@@ -264,26 +263,8 @@ def sync_structure(account_id: int) -> Dict[str, Any]:
         "negatives": 0, "ads": 0, "errors": [],
     }
 
-    try:
-        ctx = resolve_ads_context(account_id)
-        customer_id = ctx.get("customer_id")
-        login_customer_id = ctx.get("login_customer_id")
-        if not customer_id:
-            summary["errors"].append("No customer_id configured.")
-            return summary
-        access_token, _ = ensure_access_token(account_id, ("ads", "lsa"))
-    except Exception as exc:
-        summary["errors"].append(f"Credential error: {exc}")
-        return summary
-
     def _search(q: str) -> List[dict]:
-        return google_ads_search(
-            access_token=access_token,
-            customer_id=customer_id,
-            query=q,
-            login_customer_id=login_customer_id,
-            stream=True,
-        )
+        return google_ads_query_grpc(account_id, q)
 
     # ── Campaigns ────────────────────────────────────────────────────────────
     try:
@@ -468,8 +449,7 @@ def sync_account(account_id: int, days: int = 30) -> Dict[str, Any]:
     """
     from flask import current_app
     from app import db
-    from app.google.utils_ads import resolve_ads_context, google_ads_search
-    from app.google.token_utils import ensure_access_token
+    from app.google.utils_ads import google_ads_query_grpc
     from app.google.gaql_queries import CAMPAIGN_STATS, ADGROUP_STATS, KEYWORD_STATS
     from app.models_ads import AdsCampaign, GadsStatsDaily
     AdsCampaign.ensure_columns()
@@ -484,30 +464,10 @@ def sync_account(account_id: int, days: int = 30) -> Dict[str, Any]:
         "errors": [],
     }
 
-    # ── resolve credentials ──────────────────────────────────────────────────
-    try:
-        ctx = resolve_ads_context(account_id)
-        customer_id = ctx.get("customer_id")
-        login_customer_id = ctx.get("login_customer_id")
-        if not customer_id:
-            summary["errors"].append("No Google Ads customer_id configured for account.")
-            return summary
-
-        access_token, _ = ensure_access_token(account_id, ("ads", "lsa"))
-    except Exception as exc:
-        summary["errors"].append(f"Credential error: {exc}")
-        return summary
-
     start_date, end_date = _date_range(days)
 
     def _search(query: str) -> List[dict]:
-        return google_ads_search(
-            access_token=access_token,
-            customer_id=customer_id,
-            query=query,
-            login_customer_id=login_customer_id,
-            stream=True,
-        )
+        return google_ads_query_grpc(account_id, query)
 
     # ── Campaign stats ───────────────────────────────────────────────────────
     try:
@@ -697,31 +657,11 @@ def sync_search_terms(
     """
     from app import db
     from app.models_ads import SearchTerm, AdsCampaign, AdsAdGroup
-    from app.google.utils_ads import resolve_ads_context, google_ads_search
+    from app.google.utils_ads import google_ads_query_grpc
     from app.google.gaql_queries import SEARCH_TERMS_30D
 
-    if not access_token or not customer_id:
-        try:
-            from app.google.utils_ads import resolve_ads_context
-            from app.google.token_utils import ensure_access_token
-            ctx = resolve_ads_context(account_id)
-            customer_id = ctx.get("customer_id")
-            login_customer_id = ctx.get("login_customer_id")
-            access_token, _ = ensure_access_token(account_id, ("ads", "lsa"))
-        except Exception as exc:
-            return {"synced": 0, "error": str(exc)}
-
-    if not customer_id or not access_token:
-        return {"synced": 0, "error": "Missing credentials"}
-
     try:
-        rows = google_ads_search(
-            access_token=access_token,
-            customer_id=customer_id,
-            query=SEARCH_TERMS_30D,
-            login_customer_id=login_customer_id,
-            stream=True,
-        )
+        rows = google_ads_query_grpc(account_id, SEARCH_TERMS_30D)
     except Exception as exc:
         return {"synced": 0, "error": str(exc)}
 
@@ -799,27 +739,12 @@ def sync_conversions(account_id: int) -> Dict[str, Any]:
     from app import db
     from app.models_ads import ConversionAction
     from app.google.gaql_queries import CONVERSION_ACTIONS
+    from app.google.utils_ads import google_ads_query_grpc
 
     try:
-        from app.google.utils_ads import google_ads_search, resolve_ads_context
-        from app.auth.token_utils import ensure_access_token
-    except ImportError as exc:
-        return {"synced": 0, "error": f"Import error: {exc}"}
-
-    ctx = resolve_ads_context(account_id)
-    if not ctx:
-        return {"synced": 0, "error": "No Google Ads context"}
-
-    token = ensure_access_token(account_id, ["google_ads"])
-    if not token:
-        return {"synced": 0, "error": "No access token"}
-
-    rows = google_ads_search(
-        customer_id=ctx["customer_id"],
-        login_customer_id=ctx.get("login_customer_id"),
-        access_token=token,
-        query=CONVERSION_ACTIONS,
-    )
+        rows = google_ads_query_grpc(account_id, CONVERSION_ACTIONS)
+    except Exception as exc:
+        return {"synced": 0, "error": str(exc)}
 
     synced = 0
     for row in rows:

@@ -92,7 +92,7 @@ add_action( 'wp_head', 'revforge_preload_fonts', 0 );
 // ── App URL helper ────────────────────────────────────────────────────────────
 function revforge_app_url() {
     // Default: /app/ (subdirectory). Override via Customizer or filter for subdomain.
-    $url = get_theme_mod( 'revforge_app_url', '/app/' );
+    $url = get_theme_mod( 'revforge_app_url', 'https://app.grittie.io/' );
     $url = apply_filters( 'revforge_app_url', $url );
     return esc_url( trailingslashit( $url ) );
 }

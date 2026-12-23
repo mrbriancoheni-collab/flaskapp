@@ -1427,6 +1427,8 @@ def backfill_sync():
     def _run():
         with _app.app_context():
             try:
+                from app import db as _db
+                _db.engine.dispose()  # fresh connections for background thread
                 result = backfill_account(aid, months=months)
                 _app.logger.info(
                     "Backfill complete for account %s: %s chunks, %s campaign rows",

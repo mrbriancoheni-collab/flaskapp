@@ -11,11 +11,18 @@ def _build_sections(aid: int) -> list[dict]:
     # ── Section 1: Ad Platforms ──────────────────────────────────────────────
 
     try:
-        from app.models import GoogleAdsAuth
-        gads_auth = GoogleAdsAuth.query.filter_by(account_id=aid).first()
-        gads_connected = bool(gads_auth)
+        from sqlalchemy import text as _text
+        # Check google_oauth_tokens (primary storage) and fall back to GoogleAdsAuth
+        with db.engine.connect() as _conn:
+            _tok = _conn.execute(
+                _text("SELECT id FROM google_oauth_tokens WHERE account_id=:aid AND product='ads' LIMIT 1"),
+                {"aid": aid},
+            ).fetchone()
+        gads_connected = bool(_tok)
+        if not gads_connected:
+            from app.models import GoogleAdsAuth
+            gads_connected = bool(GoogleAdsAuth.query.filter_by(account_id=aid).first())
     except Exception:
-        gads_auth = None
         gads_connected = False
 
     try:

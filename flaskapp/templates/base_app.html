@@ -723,7 +723,7 @@
       {% if is_logged_in() and has_endpoint('account_profile') %}
         <a href="{{ url_for(ep('account_profile')) }}" class="block px-3 py-3 nav-link min-h-12"><i class="fa-solid fa-user"></i><span>Account</span></a>
       {% endif %}
-      <a href="/auth/logout" class="block px-3 py-3 nav-link min-h-12"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+      <a href="/logout" class="block px-3 py-3 nav-link min-h-12"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
     </nav>
 
     <!-- Mobile support bar (fixed at bottom with proper z-index) -->
@@ -814,7 +814,7 @@
         {% if is_logged_in() and has_endpoint('account_profile') %}
           <a href="{{ url_for(ep('account_profile')) }}" class="primary-btn {% if SECTION=='account' %}active{% endif %}" title="Account"><i class="fa-solid fa-user"></i></a>
         {% endif %}
-        <a href="/auth/logout" class="primary-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
+        <a href="/logout" class="primary-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
       </div>
     </aside>
 
@@ -1213,7 +1213,7 @@
             <a class="secondary-link" href="{{ url_for(ep('pricing')) }}"><i class="fa-solid fa-tags"></i><span>Manage Plan</span></a>
           {% endif %}
         {% endif %}
-        <a class="secondary-link" href="/auth/logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+        <a class="secondary-link" href="/logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
       {% endif %}
       </div>
 
@@ -1535,7 +1535,7 @@
             {% if has_endpoint('pricing') %}
             { name: 'Upgrade Plan', icon: 'fa-tags', url: '{{ url_for(ep("pricing")) }}', keywords: ['pricing', 'plans', 'upgrade'] },
             {% endif %}
-            { name: 'Logout', icon: 'fa-right-from-bracket', url: '/auth/logout', keywords: ['sign out', 'exit'] }
+            { name: 'Logout', icon: 'fa-right-from-bracket', url: '/logout', keywords: ['sign out', 'exit'] }
           ];
           this.selectedIndex = 0;
           this.init();

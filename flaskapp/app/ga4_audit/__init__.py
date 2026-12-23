@@ -161,3 +161,26 @@ def demo():
         report_id="demo",
         is_demo=True,
     )
+
+
+@ga4_audit_bp.route("/debug-token", endpoint="debug_token")
+@login_required
+def debug_token():
+    """Diagnostic: show token status and raw Admin API response."""
+    from flask import jsonify
+    access_token, err = _get_access_token()
+    if not access_token:
+        return jsonify({"error": err, "has_token": False})
+
+    import requests
+    url = "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=10"
+    try:
+        r = requests.get(url, headers={"Authorization": f"Bearer {access_token}"}, timeout=10)
+        return jsonify({
+            "has_token": True,
+            "token_prefix": access_token[:12] + "…",
+            "api_status": r.status_code,
+            "api_response": r.json() if r.headers.get("content-type","").startswith("application/json") else r.text[:500],
+        })
+    except Exception as exc:
+        return jsonify({"has_token": True, "error": str(exc)})

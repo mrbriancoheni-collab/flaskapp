@@ -947,7 +947,7 @@ def _format_gsc_insights(text: str) -> str:
             raise ValueError
     except Exception:
         import html
-        return f'<p class="whitespace-pre-line text-gray-700">{html.escape(text)}</p>'
+        return _md_to_html(text)
 
     severity_color = {1: "red", 2: "yellow", 3: "blue"}
     severity_label = {1: "High priority", 2: "Medium priority", 3: "Low priority"}

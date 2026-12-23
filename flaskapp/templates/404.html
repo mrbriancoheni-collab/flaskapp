@@ -1,62 +1,94 @@
 {% extends "base_public.html" %}
-
 {% block title %}Page Not Found — Grittie{% endblock %}
-{% block meta_description %}The page you're looking for doesn't exist or has been moved. Return to the Grittie homepage.{% endblock %}
-
-{% block head_extra %}
-<meta name="robots" content="noindex, nofollow">
-{% endblock %}
+{% block meta_description %}The page you're looking for doesn't exist or has been moved.{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gradient-to-b from-primary-50 to-white flex items-center justify-center px-6 py-20">
-  <div class="max-w-lg w-full text-center">
+<div class="min-h-screen flex flex-col items-center justify-center px-6 py-20 bg-white">
 
-    <div class="text-8xl font-extrabold text-primary-200 leading-none mb-2">404</div>
-    <h1 class="text-3xl font-extrabold text-gray-900 mb-4">Page not found</h1>
-    <p class="text-lg text-gray-500 mb-10">The page you're looking for doesn't exist or has been moved. Here are some places to start:</p>
-
-    <div class="grid sm:grid-cols-2 gap-4 text-left mb-10">
-      <a href="/" class="group flex items-start gap-3 rounded-xl border border-gray-200 p-5 hover:border-primary-300 hover:shadow-md transition-all">
-        <div class="mt-0.5 w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+  <!-- Large 404 -->
+  <div class="relative select-none mb-6">
+    <div class="text-[11rem] sm:text-[16rem] font-black leading-none tracking-tighter text-gray-100">404</div>
+    <div class="absolute inset-0 flex items-center justify-center">
+      <div class="text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 shadow-lg mb-3">
+          <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/>
+          </svg>
         </div>
-        <div>
-          <div class="font-bold text-gray-900 group-hover:text-primary-700">Home</div>
-          <div class="text-sm text-gray-500">Overview of Grittie</div>
-        </div>
-      </a>
-      <a href="/pricing" class="group flex items-start gap-3 rounded-xl border border-gray-200 p-5 hover:border-primary-300 hover:shadow-md transition-all">
-        <div class="mt-0.5 w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <div>
-          <div class="font-bold text-gray-900 group-hover:text-primary-700">Pricing</div>
-          <div class="text-sm text-gray-500">Plans and what's included</div>
-        </div>
-      </a>
-      <a href="/blog/" class="group flex items-start gap-3 rounded-xl border border-gray-200 p-5 hover:border-primary-300 hover:shadow-md transition-all">
-        <div class="mt-0.5 w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-        </div>
-        <div>
-          <div class="font-bold text-gray-900 group-hover:text-primary-700">Blog</div>
-          <div class="text-sm text-gray-500">Marketing guides for trade businesses</div>
-        </div>
-      </a>
-      <a href="/contact" class="group flex items-start gap-3 rounded-xl border border-gray-200 p-5 hover:border-primary-300 hover:shadow-md transition-all">
-        <div class="mt-0.5 w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-        </div>
-        <div>
-          <div class="font-bold text-gray-900 group-hover:text-primary-700">Contact</div>
-          <div class="text-sm text-gray-500">Get in touch with our team</div>
-        </div>
-      </a>
+      </div>
     </div>
+  </div>
 
-    <a href="/" class="inline-block bg-primary-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-primary-700 transition-colors shadow-md">
-      Back to Home
+  <!-- Headline -->
+  <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 text-center">We lost this page</h1>
+  <p class="text-gray-500 text-base sm:text-lg max-w-md text-center mb-10 leading-relaxed">
+    It may have moved, been removed, or the link might be wrong. Try one of the options below.
+  </p>
+
+  <!-- Quick links -->
+  <div class="grid sm:grid-cols-2 gap-3 w-full max-w-lg mb-10">
+    <a href="/" class="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm transition-all">
+      <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 transition-colors">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-sm text-gray-900">Home</div>
+        <div class="text-xs text-gray-400">Grittie overview</div>
+      </div>
+    </a>
+
+    {% if current_user is defined and current_user.is_authenticated %}
+    <a href="/account/dashboard" class="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm transition-all">
+      <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 transition-colors">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-sm text-gray-900">Dashboard</div>
+        <div class="text-xs text-gray-400">Back to your account</div>
+      </div>
+    </a>
+    {% else %}
+    <a href="/pricing" class="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm transition-all">
+      <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 transition-colors">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-sm text-gray-900">Pricing</div>
+        <div class="text-xs text-gray-400">Plans and what's included</div>
+      </div>
+    </a>
+    {% endif %}
+
+    <a href="/blog/" class="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm transition-all">
+      <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 transition-colors">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-sm text-gray-900">Blog</div>
+        <div class="text-xs text-gray-400">Marketing guides</div>
+      </div>
+    </a>
+
+    <a href="/contact" class="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm transition-all">
+      <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 transition-colors">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-sm text-gray-900">Contact</div>
+        <div class="text-xs text-gray-400">Get in touch</div>
+      </div>
     </a>
   </div>
+
+  <!-- CTA -->
+  <a href="/" class="inline-flex items-center gap-2 bg-indigo-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors shadow-sm text-sm">
+    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+    Take me home
+  </a>
+
+  <!-- Requested path hint -->
+  <p class="mt-8 text-xs text-gray-300 font-mono">{{ request.path }}</p>
+
 </div>
 {% endblock %}

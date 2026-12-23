@@ -1,14 +1,106 @@
 {% extends "base_app.html" %}
-{% block title %}Heatmap – {{ app_name }}{% endblock %}
+{% block title %}Customer Heatmap{% endblock %}
 {% block content %}
-<h1 class="text-xl font-semibold mb-4">Customer/Service Heatmap</h1>
-<div id="map" class="h-[70vh] rounded border"></div>
+<div class="max-w-6xl mx-auto px-4 py-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Customer Heatmap</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Where are your customers and jobs concentrated?</p>
+    </div>
+    <div class="flex items-center gap-2">
+      {% if sources %}
+      <select id="source-filter" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="">All sources</option>
+        {% for s in sources %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <a href="{{ url_for('maps_bp.heatmap_ingest') }}" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">Upload data</a>
+      <a href="{{ url_for('maps_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700">← Maps</a>
+    </div>
+  </div>
+
+  {% if not maps_key %}
+  <div class="mb-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-800">
+    Using OpenStreetMap tiles. Add <code>GOOGLE_MAPS_API_KEY</code> to switch to Google Maps.
+  </div>
+  {% endif %}
+
+  <div id="map" class="rounded-xl border border-gray-200 shadow-sm w-full" style="height:580px;"></div>
+
+  <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+    <span id="point-count">Loading…</span>
+    <span>Brighter = higher density</span>
+    {% if location and location.lat %}
+    <span>📍 Business: {{ location.city or location.address }}</span>
+    {% endif %}
+    <a href="{{ url_for('maps_bp.density') }}" class="ml-auto text-indigo-600 hover:underline">View density analysis →</a>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script nonce="{{ g.csp_nonce }}">
-  const points = {{ points_json|safe }};
-  // TODO: initialize your map lib (Leaflet/MapLibre/Google) and render points as a heat layer.
+(function() {
+  var bizLat = {{ (location.lat | float) if location and location.lat else 39.5 }};
+  var bizLng = {{ (location.lng | float) if location and location.lng else -98.35 }};
+  var initZoom = {{ 10 if location and location.lat else 4 }};
+
+  var map = L.map('map').setView([bizLat, bizLng], initZoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(map);
+
+  {% if location and location.lat %}
+  var bizIcon = L.divIcon({
+    className: '',
+    html: '<div style="background:#4f46e5;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 0 4px rgba(0,0,0,.4)"></div>',
+    iconSize: [14,14], iconAnchor: [7,7]
+  });
+  L.marker([bizLat, bizLng], {icon: bizIcon})
+    .addTo(map)
+    .bindTooltip('Business location', {permanent: false});
+  {% endif %}
+
+  var heatLayer = null;
+  var allPoints = [];
+
+  function loadPoints(source) {
+    var url = '{{ url_for("maps_bp.heatmap_points_api") }}';
+    if (source) url += '?source=' + encodeURIComponent(source);
+    fetch(url)
+      .then(function(r){ return r.json(); })
+      .then(function(d) {
+        if (!d.ok) return;
+        allPoints = d.points;
+        document.getElementById('point-count').textContent = d.count + ' point' + (d.count !== 1 ? 's' : '');
+        renderHeat(allPoints);
+        if (allPoints.length > 0 && initZoom < 8) {
+          var bounds = L.latLngBounds(allPoints.map(function(p){ return [p.lat, p.lng]; }));
+          map.fitBounds(bounds, { padding: [40, 40] });
+        }
+      })
+      .catch(function(){ document.getElementById('point-count').textContent = 'No data loaded'; });
+  }
+
+  function renderHeat(pts) {
+    var heat = pts.map(function(p){ return [p.lat, p.lng, (p.value || 1) * 0.5]; });
+    if (heatLayer) { map.removeLayer(heatLayer); }
+    if (heat.length === 0) return;
+    heatLayer = L.heatLayer(heat, {
+      radius: 25,
+      blur: 20,
+      maxZoom: 17,
+      gradient: { 0.2: '#3b82f6', 0.5: '#f59e0b', 0.8: '#ef4444' }
+    }).addTo(map);
+  }
+
+  var filterEl = document.getElementById('source-filter');
+  if (filterEl) {
+    filterEl.addEventListener('change', function() { loadPoints(this.value); });
+  }
+
+  loadPoints('');
+})();
 </script>
-<p class="mt-4 text-sm text-gray-600">
-  Add data at
-  <a class="text-indigo-600 underline" href="{{ url_for('maps_bp.heatmap_ingest') }}">Heatmap → Ingest</a>.
-</p>
 {% endblock %}

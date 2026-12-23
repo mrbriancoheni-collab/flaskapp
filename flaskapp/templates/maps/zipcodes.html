@@ -1,0 +1,52 @@
+{% extends "base_app.html" %}
+{% block title %}Service Area Zip Codes{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Service Area Zip Codes</h1>
+      <p class="text-sm text-gray-500 mt-1">Define the zip codes you serve. Used for coverage maps and geo-bid targeting in Google Ads.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('maps_bp.zipcodes_map') }}" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">View map</a>
+      <a href="{{ url_for('maps_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700">← Maps</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="mb-4 rounded-lg px-4 py-3 text-sm {{ 'bg-green-50 text-green-800' if cat=='success' else 'bg-red-50 text-red-800' }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
+    <form method="post" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Zip codes</label>
+        <textarea name="zipcodes" rows="8"
+          placeholder="Enter zip codes separated by commas, spaces, or new lines&#10;e.g.&#10;90210&#10;90211, 90212&#10;90213 90214"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ zipcodes | join('\n') }}</textarea>
+        <p class="mt-1 text-xs text-gray-400">5-digit US zip codes only. Non-numeric characters are stripped automatically.</p>
+      </div>
+      <button type="submit" class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        Save Zip Codes
+      </button>
+    </form>
+  </div>
+
+  {% if zipcodes %}
+  <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-semibold text-gray-700">Current coverage — {{ zipcodes|length }} zip code{{ 's' if zipcodes|length != 1 else '' }}</h2>
+      <a href="{{ url_for('maps_bp.zipcodes_map') }}" class="text-xs text-indigo-600 hover:underline">View on map →</a>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      {% for z in zipcodes %}
+      <span class="inline-block rounded-md bg-white border border-gray-200 px-2 py-0.5 text-xs font-mono text-gray-700">{{ z }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

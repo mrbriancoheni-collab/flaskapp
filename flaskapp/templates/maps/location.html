@@ -1,0 +1,226 @@
+{% extends "base_app.html" %}
+{% block title %}Business Location{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Business Location</h1>
+      <p class="text-sm text-gray-500 mt-1">Pin your business location. Used as the center for service area maps and geo-targeting analysis.</p>
+    </div>
+    <a href="{{ url_for('maps_bp.index') }}" class="text-sm text-indigo-600 hover:underline">← Maps</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="mb-4 rounded-lg px-4 py-3 text-sm {{ 'bg-green-50 text-green-800' if cat=='success' else 'bg-red-50 text-red-800' }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+    <!-- Form -->
+    <div class="lg:col-span-2 space-y-4">
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <h2 class="font-semibold text-gray-800 mb-4">Address Details</h2>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Search address</label>
+            <input id="addr-search" type="text" placeholder="123 Main St, City, State"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              value="{{ location.address ~ ', ' ~ location.city if location and location.address else '' }}">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">City</label>
+              <input id="f-city" type="text" placeholder="City"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value="{{ location.city or '' if location else '' }}">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">State</label>
+              <input id="f-state" type="text" placeholder="ST"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value="{{ location.state or '' if location else '' }}">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Zip</label>
+              <input id="f-zip" type="text" placeholder="00000"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value="{{ location.zip or '' if location else '' }}">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Service radius (mi)</label>
+              <input id="f-radius" type="number" min="1" max="200"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value="{{ location.service_radius_miles or 25 if location else 25 }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-gray-100">
+          <div class="text-xs text-gray-500 mb-3">
+            Coordinates: <span id="coords-display" class="font-mono">
+              {% if location and location.lat %}{{ '%.5f'|format(location.lat) }}, {{ '%.5f'|format(location.lng) }}{% else %}not set — drag the pin{% endif %}
+            </span>
+          </div>
+          <button id="btn-save" class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+            Save Location
+          </button>
+          <p id="save-status" class="mt-2 text-xs text-center text-gray-500 hidden"></p>
+        </div>
+      </div>
+
+      {% if not maps_key %}
+      <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+        <strong>No Maps API key set.</strong> The map below uses OpenStreetMap. Add <code>GOOGLE_MAPS_API_KEY</code> to your environment for Google Maps tiles and address search.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Map -->
+    <div class="lg:col-span-3">
+      <div id="map" class="rounded-xl border border-gray-200 shadow-sm" style="height:480px;"></div>
+      <p class="mt-2 text-xs text-gray-400 text-center">Drag the pin to adjust your exact location.</p>
+    </div>
+
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script nonce="{{ g.csp_nonce }}">
+(function() {
+  var initLat = {{ (location.lat | float) if location and location.lat else 39.5 }};
+  var initLng = {{ (location.lng | float) if location and location.lng else -98.35 }};
+  var initZoom = {{ 14 if location and location.lat else 4 }};
+
+  var map = L.map('map').setView([initLat, initLng], initZoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  var marker = L.marker([initLat, initLng], { draggable: true }).addTo(map);
+  var curLat = initLat, curLng = initLng;
+
+  function updateCoords(lat, lng) {
+    curLat = lat; curLng = lng;
+    document.getElementById('coords-display').textContent = lat.toFixed(5) + ', ' + lng.toFixed(5);
+  }
+
+  marker.on('dragend', function(e) {
+    var pos = e.target.getLatLng();
+    updateCoords(pos.lat, pos.lng);
+  });
+
+  map.on('click', function(e) {
+    marker.setLatLng(e.latlng);
+    updateCoords(e.latlng.lat, e.latlng.lng);
+  });
+
+  // Geocode using Nominatim (no key needed) or Google if key set
+  var searchInput = document.getElementById('addr-search');
+  var searchTimer;
+  searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimer);
+    var q = this.value.trim();
+    if (q.length < 6) return;
+    searchTimer = setTimeout(function() { geocode(q); }, 800);
+  });
+  searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); geocode(this.value.trim()); }
+  });
+
+  function geocode(q) {
+    {% if maps_key %}
+    // Google Geocoding API
+    fetch('https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(q) + '&key={{ maps_key }}')
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d.results && d.results.length) {
+          var r = d.results[0];
+          var loc = r.geometry.location;
+          moveMarker(loc.lat, loc.lng);
+          parseGoogleComponents(r.address_components);
+        }
+      }).catch(function(){});
+    {% else %}
+    // Nominatim fallback
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), {
+      headers: { 'Accept-Language': 'en' }
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.length) {
+          moveMarker(parseFloat(d[0].lat), parseFloat(d[0].lon));
+        }
+      }).catch(function(){});
+    {% endif %}
+  }
+
+  function moveMarker(lat, lng) {
+    marker.setLatLng([lat, lng]);
+    map.setView([lat, lng], 14);
+    updateCoords(lat, lng);
+  }
+
+  function parseGoogleComponents(components) {
+    var city = '', state = '', zip = '';
+    components.forEach(function(c) {
+      if (c.types.includes('locality')) city = c.long_name;
+      if (c.types.includes('administrative_area_level_1')) state = c.short_name;
+      if (c.types.includes('postal_code')) zip = c.long_name;
+    });
+    if (city) document.getElementById('f-city').value = city;
+    if (state) document.getElementById('f-state').value = state;
+    if (zip) document.getElementById('f-zip').value = zip;
+  }
+
+  document.getElementById('btn-save').addEventListener('click', function() {
+    var btn = this;
+    var status = document.getElementById('save-status');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    status.classList.add('hidden');
+
+    var payload = {
+      lat: curLat,
+      lng: curLng,
+      address: document.getElementById('addr-search').value.trim(),
+      city: document.getElementById('f-city').value.trim(),
+      state: document.getElementById('f-state').value.trim(),
+      zip: document.getElementById('f-zip').value.trim(),
+      service_radius_miles: parseInt(document.getElementById('f-radius').value) || 25,
+    };
+
+    fetch('{{ url_for("maps_bp.location_save") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      btn.disabled = false;
+      btn.textContent = 'Save Location';
+      if (d.ok) {
+        status.textContent = 'Location saved.';
+        status.className = 'mt-2 text-xs text-center text-green-600';
+      } else {
+        status.textContent = d.error || 'Save failed.';
+        status.className = 'mt-2 text-xs text-center text-red-600';
+      }
+      status.classList.remove('hidden');
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.textContent = 'Save Location';
+      status.textContent = 'Network error.';
+      status.className = 'mt-2 text-xs text-center text-red-600';
+      status.classList.remove('hidden');
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -205,6 +205,24 @@ async function fetchGaData(firstLoad = false) {
       );
     }
 
+    // No-data notice when property is connected but returned zero rows
+    let noDataBanner = document.getElementById('gaNoDataBanner');
+    if (data.no_data && data.no_data_hint) {
+      if (!noDataBanner) {
+        noDataBanner = document.createElement('div');
+        noDataBanner.id = 'gaNoDataBanner';
+        noDataBanner.className = 'rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex items-start gap-3 mt-4';
+        noDataBanner.innerHTML = `<svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg><span id="gaNoDataMsg"></span>`;
+        const kpiRow = document.querySelector('[data-field="sessions"]')?.closest('.grid');
+        if (kpiRow) kpiRow.after(noDataBanner);
+        else document.querySelector('#gaCard')?.append(noDataBanner);
+      }
+      document.getElementById('gaNoDataMsg').textContent = data.no_data_hint;
+      noDataBanner.style.display = 'flex';
+    } else if (noDataBanner) {
+      noDataBanner.style.display = 'none';
+    }
+
     // Mark that live data has been fetched; helpful if you want to gate future UI
     localStorage.setItem('gaDataFetched', '1');
 

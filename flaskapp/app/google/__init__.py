@@ -3993,9 +3993,16 @@ def ga_data():
         }
     else:
         ga["is_demo"] = False
+        if ga.get("sessions", 0) == 0 and ga.get("users", 0) == 0:
+            ga["no_data"] = True
+            ga["no_data_hint"] = (
+                "This property has no recorded sessions for the selected period. "
+                "Make sure the GA4 tracking code is installed on your site, "
+                "or select a different property."
+            )
 
     return jsonify(ga), 200
-    
+
 @google_bp.get("/analytics/diag.json", endpoint="ga_diag")
 @login_required
 def ga_diag():

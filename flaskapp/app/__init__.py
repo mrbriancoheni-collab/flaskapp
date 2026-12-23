@@ -567,6 +567,21 @@ def create_app():
 
     try:
         from app.account import account_bp, stripe_webhook
+        # Import extra route modules before registering so they attach correctly
+        try:
+            import app.account.revenue_attribution_routes  # noqa: F401
+            import app.account.capacity_bidding_routes     # noqa: F401
+            import app.account.phone_verification_routes   # noqa: F401
+            import app.account.action_routes               # noqa: F401
+            import app.account.autopilot_routes            # noqa: F401
+            import app.account.trade_profile_routes        # noqa: F401
+            import app.account.performance_timeline_routes # noqa: F401
+            import app.account.chat_routes                 # noqa: F401
+            import app.account.proactive_card_routes       # noqa: F401
+            import app.account.rsa_generator_routes        # noqa: F401
+            import app.account.billboard_routes            # noqa: F401
+        except Exception:
+            app.logger.exception("Failed to pre-import extra account route modules")
         app.register_blueprint(account_bp)
         app.logger.info("account_bp registered")
         try:
@@ -597,23 +612,6 @@ def create_app():
         app.logger.info("budget_groups_bp registered at /account/budget-groups")
     except Exception:
         app.logger.exception("Failed to import/register budget_groups_bp")
-
-    # Import extra account route modules — they attach to account_bp directly
-    try:
-        import app.account.revenue_attribution_routes  # noqa: F401
-        import app.account.capacity_bidding_routes     # noqa: F401
-        import app.account.phone_verification_routes   # noqa: F401
-        import app.account.action_routes               # noqa: F401
-        import app.account.autopilot_routes            # noqa: F401
-        import app.account.trade_profile_routes        # noqa: F401
-        import app.account.performance_timeline_routes # noqa: F401
-        import app.account.chat_routes                 # noqa: F401
-        import app.account.proactive_card_routes       # noqa: F401
-        import app.account.rsa_generator_routes        # noqa: F401
-        import app.account.billboard_routes            # noqa: F401
-        app.logger.info("Extra account routes registered (attribution, capacity, phone, actions, autopilot, trade_profile, timeline, chat, proactive, rsa_generator, billboard)")
-    except Exception:
-        app.logger.exception("Failed to import extra account route modules")
 
     try:
         from app.api import api_bp
@@ -1161,14 +1159,6 @@ def create_app():
         app.logger.info("reputation_bp registered at /account/reputation")
     except Exception:
         app.logger.exception("Failed to register reputation_bp")
-
-    # --- Marketing Command Center (cross-channel CAC, offline, attribution) --
-    try:
-        from app.marketing import marketing_bp
-        app.register_blueprint(marketing_bp)
-        app.logger.info("marketing_bp registered at /account/marketing")
-    except Exception:
-        app.logger.exception("Failed to register marketing_bp")
 
     # --- Service Agreements (recurring maintenance plans) --------------------
     try:

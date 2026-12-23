@@ -261,7 +261,7 @@ def _create_account_and_user(name: str, email: str, password: str):
                 INSERT INTO users
                   (account_id, name, email, password_hash, role, email_verified, email_verified_at, created_at)
                 VALUES
-                  (:aid, :n, :e, :ph, 'owner', 1, NOW(), NOW())
+                  (:aid, :n, :e, :ph, 'member', 1, NOW(), NOW())
                 """
             ),
             {"aid": account_id, "n": name or email_n, "e": email_n, "ph": pwd_hash},
@@ -320,7 +320,7 @@ def _create_user_and_account(name: str, email: str, password: Optional[str] = No
                     INSERT INTO users
                       (account_id, name, email, password_hash, role, email_verified, email_verified_at, created_at)
                     VALUES
-                      (:aid, :n, :e, :ph, 'owner', 1, NOW(), NOW())
+                      (:aid, :n, :e, :ph, 'member', 1, NOW(), NOW())
                     """
                 ),
                 {"aid": account_id, "n": name or email_n, "e": email_n, "ph": pwd_hash},
@@ -332,7 +332,7 @@ def _create_user_and_account(name: str, email: str, password: Optional[str] = No
                     INSERT INTO users
                       (account_id, name, email, password_hash, role, email_verified, created_at)
                     VALUES
-                      (:aid, :n, :e, :ph, 'owner', 0, NOW())
+                      (:aid, :n, :e, :ph, 'member', 0, NOW())
                     """
                 ),
                 {"aid": account_id, "n": name or email_n, "e": email_n, "ph": pwd_hash},

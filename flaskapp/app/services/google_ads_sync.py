@@ -760,6 +760,7 @@ def backfill_account(account_id: int, months: int = 13) -> Dict[str, Any]:
     chunk_end = end
     while chunk_end >= start_cutoff:
         chunk_start = max(chunk_end - dt.timedelta(days=89), start_cutoff)
+        logger.info("Backfill account %s: chunk %s → %s", account_id, chunk_start, chunk_end)
         try:
             result = sync_account(
                 account_id,
@@ -773,11 +774,18 @@ def backfill_account(account_id: int, months: int = 13) -> Dict[str, Any]:
             combined["search_terms_synced"] += result.get("search_terms_synced", 0)
             if result.get("errors"):
                 combined["errors"].extend(result["errors"])
+            logger.info(
+                "Backfill chunk done: %s campaigns, %s adgroups, errors=%s",
+                result.get("campaigns_synced", 0), result.get("adgroups_synced", 0),
+                result.get("errors"),
+            )
         except Exception as exc:
+            logger.exception("Backfill chunk %s→%s failed", chunk_start, chunk_end)
             combined["errors"].append(f"Chunk {chunk_start}→{chunk_end}: {exc}")
 
         chunk_end = chunk_start - dt.timedelta(days=1)
 
+    logger.info("Backfill complete for account %s: %s chunks", account_id, combined["chunks"])
     return combined
 
 

@@ -1641,13 +1641,77 @@ def create_app():
     _SHTML_404 = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>404 — Page Not Found · Grittie</title>
-<style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}.card{background:#fff;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,.35);padding:3rem 2.5rem;max-width:540px;width:100%;text-align:center}.wordmark{font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,#4f46e5,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2rem}.code{font-size:5rem;font-weight:800;line-height:1;color:#6b7280;margin-bottom:.5rem}h1{font-size:1.5rem;font-weight:700;color:#111827;margin-bottom:.75rem}.sub{color:#6b7280;font-size:1rem;line-height:1.6;margin-bottom:2rem}.actions{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-bottom:2rem}.btn{display:inline-flex;align-items:center;padding:.75rem 1.5rem;border-radius:8px;font-weight:600;font-size:.95rem;text-decoration:none}.btn-primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}.btn-ghost{background:#fff;color:#4f46e5;border:2px solid #e0e7ff}.footer-note{font-size:.8rem;color:#9ca3af;padding-top:1.5rem;border-top:1px solid #f3f4f6}.footer-note a{color:#4f46e5;text-decoration:none;font-weight:600}</style>
-</head><body><div class="card"><div class="wordmark">Grittie</div><div class="code">404</div>
-<h1>Page not found</h1>
-<p class="sub">The page you're looking for doesn't exist or may have been moved. Head back to the dashboard to pick up where you left off.</p>
-<div class="actions"><a href="/account/dashboard" class="btn btn-primary">Go to Dashboard</a><a href="javascript:history.back()" class="btn btn-ghost">Go Back</a></div>
-<div class="footer-note">If you followed a link that should work, <a href="mailto:support@grittie.io">let us know</a>.</div>
-</div></body></html>"""
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;text-align:center}
+.ghost{font-size:min(22vw,15rem);font-weight:900;line-height:1;color:#f1f2f4;letter-spacing:-.04em;user-select:none;position:relative}
+.icon-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.icon-box{width:4rem;height:4rem;border-radius:1rem;background:#4f46e5;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(79,70,229,.35)}
+.icon-box svg{width:2rem;height:2rem;color:#fff;stroke:currentColor}
+h1{font-size:1.6rem;font-weight:800;color:#111827;margin:.75rem 0 .5rem}
+.sub{color:#6b7280;font-size:1rem;line-height:1.6;max-width:420px;margin:0 auto 1.75rem}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%;max-width:420px;margin-bottom:1.5rem}
+@media(max-width:400px){.links{grid-template-columns:1fr}}
+.link{display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;border:1px solid #e5e7eb;border-radius:.75rem;text-decoration:none;color:#374151;font-size:.85rem;font-weight:600;transition:border-color .15s,box-shadow .15s}
+.link:hover{border-color:#a5b4fc;box-shadow:0 2px 8px rgba(79,70,229,.1)}
+.link-icon{width:2rem;height:2rem;border-radius:.5rem;background:#ede9fe;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.link-icon svg{width:1rem;height:1rem;stroke:#4f46e5}
+.link-label{font-size:.75rem;color:#9ca3af;font-weight:400}
+.cta{margin-top:1.5rem;background:linear-gradient(135deg,#ede9fe 0%,#f5f3ff 100%);border:1px solid #c4b5fd;border-radius:1.25rem;padding:1.5rem;max-width:420px;width:100%}
+.cta-badge{display:inline-flex;align-items:center;gap:.35rem;background:#ede9fe;color:#4f46e5;font-size:.7rem;font-weight:700;padding:.25rem .75rem;border-radius:999px;margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.05em}
+.cta h2{font-size:1.1rem;font-weight:800;color:#111827;margin-bottom:.4rem}
+.cta p{font-size:.85rem;color:#6b7280;line-height:1.55;margin-bottom:1rem}
+.cta-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.2rem;border-radius:.65rem;font-size:.85rem;font-weight:700;text-decoration:none;transition:opacity .15s}
+.btn-primary{background:#4f46e5;color:#fff}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{background:#fff;color:#4f46e5;border:1.5px solid #c4b5fd}
+.btn-ghost:hover{border-color:#4f46e5}
+.path{font-size:.7rem;color:#d1d5db;font-family:monospace;margin-top:2rem}
+</style>
+</head>
+<body>
+  <div class="ghost">404
+    <div class="icon-wrap">
+      <div class="icon-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <h1>We lost this page</h1>
+  <p class="sub">It may have moved or the link might be wrong. Try one of the options below.</p>
+
+  <div class="links">
+    <a href="/" class="link">
+      <div class="link-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></div>
+      <div><div>Home</div><div class="link-label">Grittie overview</div></div>
+    </a>
+    <a href="/account/dashboard" class="link">
+      <div class="link-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg></div>
+      <div><div>Dashboard</div><div class="link-label">Your account</div></div>
+    </a>
+    <a href="/pricing" class="link">
+      <div class="link-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></div>
+      <div><div>Pricing</div><div class="link-label">Plans &amp; what's included</div></div>
+    </a>
+    <a href="/contact" class="link">
+      <div class="link-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg></div>
+      <div><div>Contact</div><div class="link-label">Get in touch</div></div>
+    </a>
+  </div>
+
+  <div class="cta">
+    <div class="cta-badge">&#10024; While you're here</div>
+    <h2>Win more jobs with smarter marketing</h2>
+    <p>Grittie connects your Google Ads, Analytics, and Search Console in one place — with AI that tells you exactly what's working and what to fix.</p>
+    <div class="cta-btns">
+      <a href="/pricing" class="btn btn-primary">See plans &amp; pricing &#8594;</a>
+      <a href="/contact" class="btn btn-ghost">Talk to us</a>
+    </div>
+  </div>
+
+</body></html>"""
 
     @app.errorhandler(404)
     def _404(err):

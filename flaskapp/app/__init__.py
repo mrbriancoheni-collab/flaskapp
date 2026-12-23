@@ -567,21 +567,6 @@ def create_app():
 
     try:
         from app.account import account_bp, stripe_webhook
-        # Import extra route modules before registering so they attach correctly
-        try:
-            import app.account.revenue_attribution_routes  # noqa: F401
-            import app.account.capacity_bidding_routes     # noqa: F401
-            import app.account.phone_verification_routes   # noqa: F401
-            import app.account.action_routes               # noqa: F401
-            import app.account.autopilot_routes            # noqa: F401
-            import app.account.trade_profile_routes        # noqa: F401
-            import app.account.performance_timeline_routes # noqa: F401
-            import app.account.chat_routes                 # noqa: F401
-            import app.account.proactive_card_routes       # noqa: F401
-            import app.account.rsa_generator_routes        # noqa: F401
-            import app.account.billboard_routes            # noqa: F401
-        except Exception:
-            app.logger.exception("Failed to pre-import extra account route modules")
         app.register_blueprint(account_bp)
         app.logger.info("account_bp registered")
         try:
@@ -590,6 +575,23 @@ def create_app():
             app.logger.warning(f"Could not exempt Stripe webhook from CSRF: {e}")
     except Exception:
         app.logger.exception("Failed to import account_bp")
+
+    # Extra account route modules (attach to account_bp after registration)
+    try:
+        import app.account.revenue_attribution_routes  # noqa: F401
+        import app.account.capacity_bidding_routes     # noqa: F401
+        import app.account.phone_verification_routes   # noqa: F401
+        import app.account.action_routes               # noqa: F401
+        import app.account.autopilot_routes            # noqa: F401
+        import app.account.trade_profile_routes        # noqa: F401
+        import app.account.performance_timeline_routes # noqa: F401
+        import app.account.chat_routes                 # noqa: F401
+        import app.account.proactive_card_routes       # noqa: F401
+        import app.account.rsa_generator_routes        # noqa: F401
+        import app.account.billboard_routes            # noqa: F401
+        app.logger.info("Extra account routes registered")
+    except Exception:
+        app.logger.warning("Failed to import extra account route modules (safe to ignore on reload)")
 
     # Budget Intelligence Features
     try:

@@ -1652,7 +1652,7 @@
           }
 
           container.innerHTML = commands.map((cmd, i) => `
-            <a href="${cmd.url}" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-0 ${i === this.selectedIndex ? 'bg-gray-100 : ''}" data-index="${i}">
+            <a href="${cmd.url}" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-0 ${i === this.selectedIndex ? 'bg-gray-100 ring-1 ring-inset ring-indigo-500' : ''}" data-index="${i}">
               <i class="fa-solid ${cmd.icon} w-5 text-gray-600"></i>
               <span class="text-gray-900">${cmd.name}</span>
             </a>

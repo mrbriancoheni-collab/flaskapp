@@ -195,7 +195,9 @@
   {% set epn = request.endpoint or '' %}
 
   {% set SECTION = 'strategy' %}
-  {% if bp == 'glsa_bp' or path.startswith('/account/glsa') %}
+  {% if bp == 'command_center_bp' or path.startswith('/account/command-center') %}
+    {% set SECTION = 'command_center' %}
+  {% elif bp == 'glsa_bp' or path.startswith('/account/glsa') %}
     {% set SECTION = 'glsa' %}
   {% elif bp == 'fbads_bp' or path.startswith('/account/fbads') %}
     {% set SECTION = 'fbads' %}
@@ -260,6 +262,13 @@
       <a href="{{ url_for('account_bp.dashboard') }}" class="primary-btn {% if SECTION=='dashboard' %}active{% endif %} min-h-12" title="Dashboard">
         <i class="fa-solid fa-house"></i>
       </a>
+
+      <!-- Command Center -->
+      {% if has_endpoint('command_center_bp.index') %}
+      <a href="{{ url_for('command_center_bp.index') }}" class="block px-3 py-3 rounded nav-link min-h-12 {% if SECTION=='command_center' %}font-semibold{% endif %}" {% if SECTION=='command_center' %}style="color:var(--cp-violet);"{% endif %}>
+        <i class="fa-solid fa-gauge-high text-violet-600"></i><span class="font-semibold">Command Center</span>
+      </a>
+      {% endif %}
 
       <!-- Today's Tasks (prominent) -->
       {% if has_endpoint('daily_tasks_bp.index') %}
@@ -763,6 +772,9 @@
       </a>
 
       {# <a href="{{ url_for('strategy_bp.index') }}" class="primary-btn {% if SECTION=='strategy' %}active{% endif %}" title="Strategy"><i class="fa-solid fa-lightbulb"></i></a> #}
+      {% if has_endpoint('command_center_bp.index') %}
+      <a href="{{ url_for('command_center_bp.index') }}" class="primary-btn {% if SECTION=='command_center' %}active{% endif %}" title="Command Center"><i class="fa-solid fa-gauge-high"></i></a>
+      {% endif %}
       <a href="{{ url_for('google_bp.index') }}" class="primary-btn {% if SECTION in ['google', 'glsa', 'gmb'] %}active{% endif %}" title="Google Services"><i class="fa-brands fa-google"></i></a>
       <a href="{{ url_for('fbads_bp.index') }}" class="primary-btn {% if SECTION=='fbads' %}active{% endif %}" title="Facebook Ads"><i class="fa-brands fa-facebook-f"></i></a>
       {# <a href="{{ url_for('yelp_bp.index') }}" class="primary-btn {% if SECTION=='yelp' %}active{% endif %}" title="Yelp"><i class="fa-brands fa-yelp"></i></a> #}
@@ -879,6 +891,11 @@
         <a href="{{ url_for('account_bp.dashboard') }}" class="secondary-link {% if SECTION=='dashboard' %}active{% endif %}" title="Account Dashboard">
           <i class="fa-solid fa-gauge-high"></i><span>Account Dashboard</span>
         </a>
+        {% if has_endpoint('command_center_bp.index') %}
+        <a href="{{ url_for('command_center_bp.index') }}" class="secondary-link {% if SECTION=='command_center' %}active{% endif %}" title="Command Center">
+          <i class="fa-solid fa-gauge-high text-violet-600"></i><span>Command Center</span>
+        </a>
+        {% endif %}
       </div>
 
       <!-- Tools Section -->

@@ -823,6 +823,13 @@ def create_app():
         app.logger.exception("Failed to register weekly_briefing_bp")
 
     try:
+        from app.account.command_center_routes import command_center_bp
+        app.register_blueprint(command_center_bp)
+        app.logger.info("command_center_bp registered at /account/command-center")
+    except Exception:
+        app.logger.exception("Failed to register command_center_bp")
+
+    try:
         from app.glsa import glsa_bp
         app.register_blueprint(glsa_bp, url_prefix="/account/glsa")
         app.logger.info("glsa_bp registered at /account/glsa")

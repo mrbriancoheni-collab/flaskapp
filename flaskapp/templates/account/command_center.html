@@ -1,0 +1,425 @@
+{% extends "base_app.html" %}
+{% block title %}Command Center{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-5 pb-safe space-y-5">
+
+  {# ── Page header ──────────────────────────────────────────────────── #}
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-black" style="font-family:'Archivo Black',sans-serif;">Command Center</h1>
+      <p class="text-sm text-gray-500 mt-0.5">30-day health across all your tools</p>
+    </div>
+    <a href="{{ request.url }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-gray-600 border border-gray-200 bg-white min-h-11 touch-target">
+      <i class="fa-solid fa-rotate text-xs"></i>
+      <span class="hidden sm:inline">Refresh</span>
+    </a>
+  </div>
+
+  {# ── Priority alerts ────────────────────────────────────────────────── #}
+  {% if alerts %}
+  <div class="space-y-2">
+    {% for alert in alerts %}
+    <div class="flex items-start gap-3 p-3 rounded-xl border
+      {% if alert.level == 'critical' %}bg-red-50 border-red-200{% elif alert.level == 'warning' %}bg-amber-50 border-amber-200{% else %}bg-blue-50 border-blue-100{% endif %}">
+      <i class="fa-solid {{ alert.icon }} mt-0.5 flex-shrink-0
+        {% if alert.level == 'critical' %}text-red-600{% elif alert.level == 'warning' %}text-amber-600{% else %}text-blue-600{% endif %}"></i>
+      <p class="text-sm flex-1
+        {% if alert.level == 'critical' %}text-red-800{% elif alert.level == 'warning' %}text-amber-800{% else %}text-blue-800{% endif %}">
+        {{ alert.text }}
+      </p>
+      {% if alert.url and has_endpoint(alert.url) %}
+      <a href="{{ url_for(alert.url) }}"
+         class="flex-shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-lg min-h-8 touch-target
+           {% if alert.level == 'critical' %}bg-red-600 text-white{% elif alert.level == 'warning' %}bg-amber-600 text-white{% else %}bg-blue-600 text-white{% endif %}">
+        {{ alert.cta }}
+      </a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# ── Cross-channel ROI row ───────────────────────────────────────────── #}
+  <section>
+    <h2 class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">30-Day Cross-Channel ROI</h2>
+    <div class="grid grid-cols-3 gap-2 sm:gap-4">
+
+      <div class="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
+        <p class="text-xs text-gray-500 font-medium mb-1">Total Spend</p>
+        {% if roi.total_spend > 0 %}
+          <p class="text-xl sm:text-2xl font-black text-gray-900" style="font-family:'Archivo Black',sans-serif;">
+            ${{ "{:,.0f}".format(roi.total_spend) }}
+          </p>
+        {% else %}
+          <p class="text-xl font-black text-gray-300">—</p>
+        {% endif %}
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
+        <p class="text-xs text-gray-500 font-medium mb-1">Total Leads</p>
+        {% if roi.total_leads > 0 %}
+          <p class="text-xl sm:text-2xl font-black text-gray-900" style="font-family:'Archivo Black',sans-serif;">
+            {{ roi.total_leads }}
+          </p>
+        {% else %}
+          <p class="text-xl font-black text-gray-300">—</p>
+        {% endif %}
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
+        <p class="text-xs text-gray-500 font-medium mb-1">Blended CPA</p>
+        {% if roi.blended_cpa %}
+          <p class="text-xl sm:text-2xl font-black text-gray-900" style="font-family:'Archivo Black',sans-serif;">
+            ${{ "{:,.0f}".format(roi.blended_cpa) }}
+          </p>
+        {% else %}
+          <p class="text-xl font-black text-gray-300">—</p>
+        {% endif %}
+      </div>
+
+    </div>
+  </section>
+
+  {# ── Channel health cards ─────────────────────────────────────────────── #}
+  <section>
+    <h2 class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Channel Health</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+      {# Google Ads #}
+      <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fa-brands fa-google text-blue-600"></i>
+            <span class="font-semibold text-sm">Google Ads</span>
+          </div>
+          {% if gads.connected %}
+            {% if gads.health == 'critical' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
+            {% elif gads.health == 'attention' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Attention</span>
+            {% else %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
+            {% endif %}
+          {% else %}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
+          {% endif %}
+        </div>
+
+        {% if gads.connected %}
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-xs text-gray-500">Spend</p>
+            <p class="text-base font-bold text-gray-900">${{ "{:,.0f}".format(gads.spend) }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Convs.</p>
+            <p class="text-base font-bold text-gray-900">{{ gads.conversions }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">CPA</p>
+            <p class="text-base font-bold text-gray-900">{% if gads.cpa %}${{ "{:,.0f}".format(gads.cpa) }}{% else %}—{% endif %}</p>
+          </div>
+        </div>
+        {% if has_endpoint('google_bp.ads_performance') %}
+        <a href="{{ url_for('google_bp.ads_performance') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
+          View Google Ads <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+        {% endif %}
+        {% else %}
+        <p class="text-sm text-gray-400 py-2">Connect your Google Ads account to see performance data.</p>
+        {% if has_endpoint('google_bp.index') %}
+        <a href="{{ url_for('google_bp.index') }}" class="mt-2 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold text-white min-h-10 touch-target" style="background:var(--violet);">
+          Connect Google Ads
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      {# Facebook Ads #}
+      <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fa-brands fa-facebook text-blue-700"></i>
+            <span class="font-semibold text-sm">Facebook Ads</span>
+          </div>
+          {% if fb.connected %}
+            {% if fb.health == 'attention' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Attention</span>
+            {% else %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
+            {% endif %}
+          {% else %}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
+          {% endif %}
+        </div>
+
+        {% if fb.connected %}
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-xs text-gray-500">Spend</p>
+            <p class="text-base font-bold text-gray-900">${{ "{:,.0f}".format(fb.spend) }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Leads</p>
+            <p class="text-base font-bold text-gray-900">{{ fb.leads }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">CPL</p>
+            <p class="text-base font-bold text-gray-900">{% if fb.cpl %}${{ "{:,.0f}".format(fb.cpl) }}{% else %}—{% endif %}</p>
+          </div>
+        </div>
+        {% if has_endpoint('fbads_bp.index') %}
+        <a href="{{ url_for('fbads_bp.index') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
+          View Facebook Ads <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+        {% endif %}
+        {% else %}
+        <p class="text-sm text-gray-400 py-2">Connect your Facebook Ads account to see performance data.</p>
+        {% if has_endpoint('fbads_bp.index') %}
+        <a href="{{ url_for('fbads_bp.index') }}" class="mt-2 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold text-white min-h-10 touch-target" style="background:var(--violet);">
+          Connect Facebook Ads
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      {# Local Services Ads (LSA) #}
+      <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-indigo-600"></i>
+            <span class="font-semibold text-sm">Local Services Ads</span>
+          </div>
+          {% if lsa.connected %}
+            {% if lsa.health == 'attention' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Attention</span>
+            {% else %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
+            {% endif %}
+          {% else %}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
+          {% endif %}
+        </div>
+
+        {% if lsa.connected %}
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div>
+            <p class="text-xs text-gray-500">Leads (30d)</p>
+            <p class="text-base font-bold text-gray-900">{{ lsa.leads_30d }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Status</p>
+            <p class="text-base font-bold {% if lsa.leads_30d > 0 %}text-green-700{% else %}text-amber-600{% endif %}">
+              {% if lsa.leads_30d > 0 %}Active{% else %}No leads{% endif %}
+            </p>
+          </div>
+        </div>
+        {% if has_endpoint('glsa_bp.dashboard') %}
+        <a href="{{ url_for('glsa_bp.dashboard') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
+          View LSA <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+        {% endif %}
+        {% else %}
+        <p class="text-sm text-gray-400 py-2">Connect your Local Services Ads account to track leads.</p>
+        {% if has_endpoint('glsa_bp.dashboard') %}
+        <a href="{{ url_for('glsa_bp.dashboard') }}" class="mt-2 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold text-white min-h-10 touch-target" style="background:var(--violet);">
+          Connect LSA
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      {# Google Business Profile #}
+      <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-store text-orange-500"></i>
+            <span class="font-semibold text-sm">Business Profile</span>
+          </div>
+          {% if gmb.connected %}
+            {% if gmb.health == 'critical' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
+            {% elif gmb.health == 'attention' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Attention</span>
+            {% else %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
+            {% endif %}
+          {% else %}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
+          {% endif %}
+        </div>
+
+        {% if gmb.connected %}
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-xs text-gray-500">Avg Rating</p>
+            <p class="text-base font-bold text-gray-900">{% if gmb.avg_rating %}{{ gmb.avg_rating }} ★{% else %}—{% endif %}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Reviews</p>
+            <p class="text-base font-bold text-gray-900">{{ gmb.total }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Unanswered</p>
+            <p class="text-base font-bold {% if gmb.unanswered > 0 %}text-amber-600{% else %}text-green-700{% endif %}">{{ gmb.unanswered }}</p>
+          </div>
+        </div>
+        {% if has_endpoint('gmb_bp.reviews') %}
+        <a href="{{ url_for('gmb_bp.reviews') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
+          Manage Reviews <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+        {% endif %}
+        {% else %}
+        <p class="text-sm text-gray-400 py-2">Connect your Google Business Profile to monitor reviews.</p>
+        {% if has_endpoint('gmb_bp.index') %}
+        <a href="{{ url_for('gmb_bp.index') }}" class="mt-2 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold text-white min-h-10 touch-target" style="background:var(--violet);">
+          Connect GMB
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      {# SEO #}
+      <div class="bg-white rounded-xl border border-gray-200 p-4 sm:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-teal-600"></i>
+            <span class="font-semibold text-sm">SEO Health</span>
+          </div>
+          {% if seo.connected %}
+            {% if seo.health == 'critical' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
+            {% elif seo.health == 'attention' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Needs Work</span>
+            {% else %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
+            {% endif %}
+          {% else %}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
+          {% endif %}
+        </div>
+
+        {% if seo.connected %}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div>
+            <p class="text-xs text-gray-500">Health Score</p>
+            <p class="text-base font-bold
+              {% if seo.health_score >= 75 %}text-green-700{% elif seo.health_score >= 50 %}text-amber-600{% else %}text-red-600{% endif %}">
+              {{ seo.health_score }}/100
+            </p>
+          </div>
+          {% if seo.gsc_clicks is not none %}
+          <div>
+            <p class="text-xs text-gray-500">GSC Clicks</p>
+            <p class="text-base font-bold text-gray-900">{{ "{:,}".format(seo.gsc_clicks) }}</p>
+          </div>
+          {% endif %}
+          {% if seo.avg_position %}
+          <div>
+            <p class="text-xs text-gray-500">Avg Position</p>
+            <p class="text-base font-bold text-gray-900">#{{ seo.avg_position }}</p>
+          </div>
+          {% endif %}
+          <div>
+            <p class="text-xs text-gray-500">Broken Links</p>
+            <p class="text-base font-bold {% if seo.broken_links > 0 %}text-red-600{% else %}text-green-700{% endif %}">{{ seo.broken_links }}</p>
+          </div>
+        </div>
+        {% if has_endpoint('seo_bp.index') %}
+        <a href="{{ url_for('seo_bp.index') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
+          View SEO Report <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+        {% endif %}
+        {% else %}
+        <p class="text-sm text-gray-400 py-2">Run an SEO scan to see your website's health score and ranking data.</p>
+        {% if has_endpoint('seo_bp.index') %}
+        <a href="{{ url_for('seo_bp.index') }}" class="mt-2 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold text-white min-h-10 touch-target" style="background:var(--violet);">
+          Run SEO Scan
+        </a>
+        {% endif %}
+        {% endif %}
+      </div>
+
+    </div>
+  </section>
+
+  {# ── Pending AI actions ──────────────────────────────────────────────── #}
+  {% if pending_actions > 0 and has_endpoint('mobile_actions_bp.review_index') %}
+  <section class="bg-white rounded-xl border-2 border-dashed p-5 text-center" style="border-color:var(--violet);">
+    <i class="fa-solid fa-robot text-2xl mb-2" style="color:var(--violet);"></i>
+    <h3 class="font-bold text-gray-900 mb-1">{{ pending_actions }} AI Action{{ 's' if pending_actions > 1 else '' }} Ready to Review</h3>
+    <p class="text-sm text-gray-500 mb-3">Approve or dismiss AI-generated recommendations for your campaigns.</p>
+    <a href="{{ url_for('mobile_actions_bp.review_index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-sm min-h-11 touch-target" style="background:var(--violet);color:white;">
+      <i class="fa-solid fa-check-circle"></i>
+      Review Now
+    </a>
+  </section>
+  {% endif %}
+
+  {# ── Quick links ─────────────────────────────────────────────────────── #}
+  <section>
+    <h2 class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Quick Links</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+
+      {% if has_endpoint('google_bp.ads_performance') %}
+      <a href="{{ url_for('google_bp.ads_performance') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-brands fa-google text-blue-600 w-5 text-center"></i>
+        Google Ads
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('mobile_actions_bp.review_index') %}
+      <a href="{{ url_for('mobile_actions_bp.review_index') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-solid fa-bolt text-amber-500 w-5 text-center"></i>
+        AI Actions
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('budget_realloc_bp.budget_optimizer_index') %}
+      <a href="{{ url_for('budget_realloc_bp.budget_optimizer_index') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-solid fa-chart-pie text-indigo-600 w-5 text-center"></i>
+        Budget Optimizer
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('gmb_bp.reviews') %}
+      <a href="{{ url_for('gmb_bp.reviews') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-solid fa-star text-orange-500 w-5 text-center"></i>
+        GMB Reviews
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('glsa_bp.leads_page') %}
+      <a href="{{ url_for('glsa_bp.leads_page') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-solid fa-shield-halved text-indigo-500 w-5 text-center"></i>
+        LSA Leads
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('weekly_briefing_bp.briefing_settings') %}
+      <a href="{{ url_for('weekly_briefing_bp.briefing_settings') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-solid fa-newspaper text-teal-600 w-5 text-center"></i>
+        Weekly Briefing
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('seo_bp.index') %}
+      <a href="{{ url_for('seo_bp.index') }}"
+         class="flex items-center gap-2 p-3 bg-white rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-11 touch-target">
+        <i class="fa-solid fa-magnifying-glass text-teal-600 w-5 text-center"></i>
+        SEO
+      </a>
+      {% endif %}
+
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -146,18 +146,18 @@
       {# Ads KPI row #}
       {% if connected.get('ads') and ads_kpi %}
       <div class="grid grid-cols-3 divide-x text-center">
-        <div class="py-4">
-          <div class="text-xs text-gray-500 mb-1">Money spent (30d)</div>
-          <div class="text-xl font-bold text-gray-900">${{ "%.0f" | format(ads_kpi.spend) }}</div>
+        <div class="py-3 sm:py-4 px-1">
+          <div class="text-[10px] sm:text-xs text-gray-500 mb-1">Spent (30d)</div>
+          <div class="text-base sm:text-xl font-bold text-gray-900">${{ "%.0f" | format(ads_kpi.spend) }}</div>
         </div>
-        <div class="py-4">
-          <div class="text-xs text-gray-500 mb-1">New leads (30d)</div>
-          <div class="text-xl font-bold text-green-600">{{ ads_kpi.conversions | int }}</div>
-          <div class="text-[10px] text-gray-400 mt-0.5">calls + form fills</div>
+        <div class="py-3 sm:py-4 px-1">
+          <div class="text-[10px] sm:text-xs text-gray-500 mb-1">Leads (30d)</div>
+          <div class="text-base sm:text-xl font-bold text-green-600">{{ ads_kpi.conversions | int }}</div>
+          <div class="text-[10px] text-gray-400 mt-0.5 hidden sm:block">calls + form fills</div>
         </div>
-        <div class="py-4">
-          <div class="text-xs text-gray-500 mb-1">Ad clicks (30d)</div>
-          <div class="text-xl font-bold text-gray-700">{{ ads_kpi.clicks | int }}</div>
+        <div class="py-3 sm:py-4 px-1">
+          <div class="text-[10px] sm:text-xs text-gray-500 mb-1">Clicks (30d)</div>
+          <div class="text-base sm:text-xl font-bold text-gray-700">{{ ads_kpi.clicks | int }}</div>
         </div>
       </div>
       <div class="px-5 py-3 bg-gray-50 border-t flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
@@ -279,22 +279,22 @@
       </div>
       {% if connected.get('gsc') and gsc_kpi %}
       <div class="grid grid-cols-3 divide-x text-center">
-        <div class="py-4">
-          <div class="text-xs text-gray-500 mb-1">Free clicks (30d)</div>
-          <div class="text-xl font-bold text-gray-900">{{ gsc_kpi.clicks | int }}</div>
-          <div class="text-[10px] text-gray-400 mt-0.5">from Google search</div>
+        <div class="py-3 sm:py-4 px-1">
+          <div class="text-[10px] sm:text-xs text-gray-500 mb-1">Clicks (30d)</div>
+          <div class="text-base sm:text-xl font-bold text-gray-900">{{ gsc_kpi.clicks | int }}</div>
+          <div class="text-[10px] text-gray-400 mt-0.5 hidden sm:block">from Google search</div>
         </div>
-        <div class="py-4">
-          <div class="text-xs text-gray-500 mb-1">Times shown</div>
-          <div class="text-xl font-bold text-gray-700">{{ gsc_kpi.impressions | int }}</div>
-          <div class="text-[10px] text-gray-400 mt-0.5">in search results</div>
+        <div class="py-3 sm:py-4 px-1">
+          <div class="text-[10px] sm:text-xs text-gray-500 mb-1">Impressions</div>
+          <div class="text-base sm:text-xl font-bold text-gray-700">{{ gsc_kpi.impressions | int }}</div>
+          <div class="text-[10px] text-gray-400 mt-0.5 hidden sm:block">in search results</div>
         </div>
-        <div class="py-4">
-          <div class="text-xs text-gray-500 mb-1">Avg ranking</div>
-          <div class="text-xl font-bold {{ 'text-green-600' if gsc_kpi.avg_pos <= 10 else 'text-amber-600' }}">
+        <div class="py-3 sm:py-4 px-1">
+          <div class="text-[10px] sm:text-xs text-gray-500 mb-1">Avg rank</div>
+          <div class="text-base sm:text-xl font-bold {{ 'text-green-600' if gsc_kpi.avg_pos <= 10 else 'text-amber-600' }}">
             #{{ "%.1f" | format(gsc_kpi.avg_pos) }}
           </div>
-          <div class="text-[10px] text-gray-400 mt-0.5">{{ 'on page 1 ✓' if gsc_kpi.avg_pos <= 10 else 'page 2+' }}</div>
+          <div class="text-[10px] text-gray-400 mt-0.5 hidden sm:block">{{ 'on page 1 ✓' if gsc_kpi.avg_pos <= 10 else 'page 2+' }}</div>
         </div>
       </div>
       {% endif %}

@@ -2,9 +2,9 @@
 {% block title %}Facebook Ad Campaigns{% endblock %}
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-wrap justify-between items-start gap-3 mb-6">
         <div>
-            <h1 class="text-3xl font-bold">Campaigns</h1>
+            <h1 class="text-2xl font-bold">Campaigns</h1>
             {% if selected %}
             <p class="text-sm text-gray-600 mt-1">{{ selected.ad_account_name }}</p>
             {% endif %}
@@ -31,6 +31,7 @@
     {% endif %}
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="overflow-x-auto -mx-0">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
@@ -69,6 +70,7 @@
                 {% endfor %}
             </tbody>
         </table>
+      </div>
     </div>
 </div>
 {% endblock %}

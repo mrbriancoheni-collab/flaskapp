@@ -33,7 +33,7 @@
       <div class="text-xs uppercase tracking-widest opacity-75 mb-2">Internal Analysis · Confidential</div>
       <h1 class="text-3xl font-bold mb-2">Google Ads Tool</h1>
       <h2 class="text-xl font-light opacity-90 mb-6">Complete Feature Analysis &amp; Architecture Document</h2>
-      <div class="grid grid-cols-3 gap-6 text-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm">
         <div><div class="opacity-60 mb-0.5">Updated</div><div class="font-semibold">{{ now }}</div></div>
         <div><div class="opacity-60 mb-0.5">Items Built</div><div class="font-semibold">10 of 10</div></div>
         <div><div class="opacity-60 mb-0.5">Status</div><div class="font-semibold text-green-300">✓ Complete (v1)</div></div>
@@ -198,7 +198,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <h3 class="font-semibold text-gray-800 mb-2">GAQL Queries (gaql_queries.py)</h3>
-          <table class="w-full text-sm border rounded overflow-hidden">
+          <div class="overflow-x-auto"><table class="w-full text-sm border rounded overflow-hidden">
             <thead class="bg-gray-50 text-xs text-gray-500">
               <tr><th class="text-left px-3 py-2">Query</th><th class="text-left px-3 py-2">Resource</th><th class="text-right px-3 py-2">Est. Rows</th></tr>
             </thead>
@@ -219,7 +219,7 @@
               </tr>
               {% endfor %}
             </tbody>
-          </table>
+          </table></div>
         </div>
         <div>
           <h3 class="font-semibold text-gray-800 mb-2">Sync Functions (google_ads_sync.py)</h3>

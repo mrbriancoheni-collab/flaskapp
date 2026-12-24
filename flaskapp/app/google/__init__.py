@@ -11740,6 +11740,26 @@ def oauth_callback():
 
     flash(f"Connected Google {product.upper()} successfully.", "success")
 
+    # Auto-backfill 13 months of historical data on first Ads connect
+    if product == "ads":
+        try:
+            import threading as _threading
+            from app.services.google_ads_sync import backfill_account as _backfill
+            _aid = aid
+            _fapp = current_app._get_current_object()
+            def _do_backfill():
+                with _fapp.app_context():
+                    try:
+                        from app import db as _db
+                        _db.engine.dispose()
+                        _backfill(_aid, months=13)
+                        _fapp.logger.info("Auto-backfill complete for account %s", _aid)
+                    except Exception:
+                        _fapp.logger.exception("Auto-backfill failed for account %s", _aid)
+            _threading.Thread(target=_do_backfill, daemon=True).start()
+        except Exception:
+            current_app.logger.exception("Could not start auto-backfill for account %s", aid)
+
     nxt = session.pop("google_oauth_next", None)
     if nxt:
         return redirect(nxt)

@@ -95,6 +95,7 @@
 
     {% if result.quick_wins %}
     <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
@@ -141,6 +142,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
     </div>
     {% else %}
     <div class="bg-white border rounded-xl p-6 text-center text-gray-400 text-sm">
@@ -162,6 +164,7 @@
 
     {% if result.content_gaps %}
     <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
@@ -212,6 +215,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
     </div>
     {% else %}
     <div class="bg-white border rounded-xl p-6 text-center text-gray-400 text-sm">
@@ -234,6 +238,7 @@
 
     {% if result.missing_content %}
     <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
@@ -271,6 +276,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
     </div>
     {% else %}
     <div class="bg-white border rounded-xl p-6 text-center text-gray-400 text-sm">
@@ -302,6 +308,7 @@
           </div>
           <span class="text-xs text-gray-500">{{ cannibal.n_pages }} pages competing</span>
         </div>
+        <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b bg-gray-50 text-xs text-gray-400 uppercase">
@@ -325,6 +332,7 @@
             {% endfor %}
           </tbody>
         </table>
+        </div>
         <div class="px-5 py-3 bg-gray-50 border-t text-xs text-gray-500">
           <i class="fa-solid fa-lightbulb text-yellow-400 mr-1"></i>
           <strong>Fix:</strong> Add a canonical tag on lower-performing pages pointing to
@@ -355,6 +363,7 @@
 
     {% if result.declining_pages %}
     <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
@@ -402,6 +411,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
     </div>
     {% else %}
     <div class="bg-white border rounded-xl p-6 text-center text-gray-400 text-sm">

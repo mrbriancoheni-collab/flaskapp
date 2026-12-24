@@ -1,0 +1,147 @@
+{% extends "base_app.html" %}
+{% block title %}Business Profile · WordPress{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-6 pb-24">
+
+  {# Header #}
+  <div class="flex items-center gap-3 mb-6">
+    <a href="{{ url_for('wp_bp.index') }}" class="p-2 rounded-lg hover:bg-gray-100 text-gray-500 -ml-2">
+      <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <div class="flex-1">
+      <h1 class="text-xl font-bold text-gray-900">Business Profile</h1>
+      <p class="text-sm text-gray-500">Helps the AI write more accurate, relevant content for your site</p>
+    </div>
+    {% if completeness_pct %}
+    <div class="text-right">
+      <div class="text-lg font-bold {% if completeness_pct >= 80 %}text-emerald-600{% elif completeness_pct >= 40 %}text-amber-600{% else %}text-red-500{% endif %}">
+        {{ completeness_pct }}%
+      </div>
+      <div class="text-xs text-gray-400">complete</div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if completeness_pct < 60 %}
+  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 mb-6 flex gap-3">
+    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+    <p class="text-sm text-amber-800">
+      Fill in your profile so the AI can generate precise titles, meta descriptions, and content
+      that match your actual business — not a generic template.
+    </p>
+  </div>
+  {% endif %}
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="space-y-5">
+      {% for q in questions %}
+
+      {# Skip location question if not local #}
+      {% if q.id == 'city' %}
+        <div id="city-wrap" class="{% if profile and 'Local' not in (profile.business_type or '') %}hidden{% endif %} space-y-5">
+      {% endif %}
+
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <label class="block text-sm font-semibold text-gray-900 mb-1" for="{{ q.id }}">
+          {{ q.question }}
+          {% if q.required %}<span class="text-red-400 ml-0.5">*</span>{% endif %}
+        </label>
+
+        {% if q.type == 'select' %}
+        <select id="{{ q.id }}" name="{{ q.id }}"
+                class="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                {% if q.id == 'business_type' %}onchange="toggleCityWrap(this.value)"{% endif %}>
+          <option value="">— select —</option>
+          {% for opt in q.options %}
+          <option value="{{ opt }}"
+            {% if profile and profile.get(q.profile_field) == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+
+        {% elif q.type == 'textarea' %}
+        {% set current_value = '' %}
+        {% if profile and q.profile_field %}
+          {% set val = profile.get(q.profile_field) %}
+          {% if val is iterable and val is not string %}
+            {% set current_value = val | join('\n') %}
+          {% elif val %}
+            {% set current_value = val %}
+          {% endif %}
+        {% endif %}
+        <textarea id="{{ q.id }}" name="{{ q.id }}" rows="3"
+                  placeholder="{{ q.placeholder or '' }}"
+                  class="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none">{{ current_value }}</textarea>
+
+        {% else %}
+        <input id="{{ q.id }}" name="{{ q.id }}" type="text"
+               placeholder="{{ q.placeholder or '' }}"
+               value="{% if profile and q.profile_field %}{{ profile.get(q.profile_field) or '' }}{% endif %}"
+               class="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        {% endif %}
+      </div>
+
+      {% if q.id == 'city' %}</div>{% endif %}
+
+      {% endfor %}
+    </div>
+
+    {# Sticky save button #}
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-4 z-10 safe-bottom">
+      <button type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 rounded-xl text-base transition">
+        Save Profile
+      </button>
+    </div>
+  </form>
+
+  {# Send questionnaire via email #}
+  {% if completeness_pct < 100 %}
+  <div class="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-5">
+    <h3 class="font-semibold text-gray-900 mb-1">Fill via email instead</h3>
+    <p class="text-sm text-gray-500 mb-4">We'll email you a simple mobile-friendly form — answer on your phone, no login needed.</p>
+    <div class="flex gap-2">
+      <input id="q-email" type="email" placeholder="your@email.com"
+             value="{{ current_user.email if current_user.is_authenticated else '' }}"
+             class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+      <button onclick="sendProfileEmail()"
+              class="px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition whitespace-nowrap">
+        Send Email
+      </button>
+    </div>
+    <p id="q-send-status" class="text-sm mt-2 hidden"></p>
+  </div>
+  {% endif %}
+</div>
+
+<script nonce="{{ g.csp_nonce }}">
+function toggleCityWrap(val) {
+  const wrap = document.getElementById('city-wrap');
+  if (wrap) wrap.classList.toggle('hidden', !val.includes('Local'));
+}
+
+async function sendProfileEmail() {
+  const email = document.getElementById('q-email').value.trim();
+  const status = document.getElementById('q-send-status');
+  if (!email) { status.textContent = 'Enter an email address.'; status.className = 'text-sm mt-2 text-red-600'; status.classList.remove('hidden'); return; }
+
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  try {
+    const r = await fetch('{{ url_for("wp_bp.questionnaire_send") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+      body: JSON.stringify({ context_type: 'onboarding', email }),
+    });
+    const d = await r.json();
+    status.textContent = d.ok ? '✓ Email sent — check your inbox.' : (d.error || 'Could not send.');
+    status.className = 'text-sm mt-2 ' + (d.ok ? 'text-emerald-600' : 'text-red-600');
+    status.classList.remove('hidden');
+  } catch (e) {
+    status.textContent = 'Failed to send.';
+    status.className = 'text-sm mt-2 text-red-600';
+    status.classList.remove('hidden');
+  }
+}
+</script>
+{% endblock %}

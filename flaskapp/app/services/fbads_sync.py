@@ -410,3 +410,140 @@ def _sync_insights(
     except Exception as exc:
         logger.error("sync_fb_account(%s): commit failed for insights — %s", account_id, exc)
         db.session.rollback()
+
+
+def backfill_fb_account(account_id: int, months: int = 13) -> Dict[str, Any]:
+    """
+    Pull up to `months` months of historical Facebook Ads insights in monthly chunks.
+    Campaigns, adsets and ads are synced first (they're not date-ranged), then
+    insights are pulled month by month going back from yesterday.
+    Idempotent — existing rows are updated, not duplicated.
+    """
+    import datetime as dt
+    from app import db as _db
+    from sqlalchemy import text as _text
+
+    result: Dict[str, Any] = {
+        "account_id": account_id,
+        "chunks": 0,
+        "insight_rows": 0,
+        "errors": [],
+    }
+
+    # Fetch token + selected ad account
+    try:
+        with _db.engine.connect() as conn:
+            tok_row = conn.execute(
+                _text("SELECT access_token, expires_at FROM facebook_tokens WHERE account_id=:aid LIMIT 1"),
+                {"aid": account_id},
+            ).fetchone()
+            sel_row = conn.execute(
+                _text("SELECT ad_account_id FROM facebook_selected_accounts WHERE account_id=:aid LIMIT 1"),
+                {"aid": account_id},
+            ).fetchone()
+    except Exception as exc:
+        result["errors"].append(f"DB lookup failed: {exc}")
+        return result
+
+    if not tok_row or not sel_row:
+        result["errors"].append("No token or no selected ad account")
+        return result
+
+    access_token, expires_at = tok_row[0], tok_row[1]
+    ad_account_id = sel_row[0]
+
+    if expires_at and expires_at < dt.datetime.utcnow():
+        result["errors"].append("Facebook token expired")
+        return result
+
+    # Sync structure first (campaigns / adsets / ads)
+    try:
+        _sync_campaigns(account_id, ad_account_id, access_token, _db)
+        _sync_adsets(account_id, ad_account_id, access_token, _db)
+        _sync_ads(account_id, ad_account_id, access_token, _db)
+    except Exception as exc:
+        result["errors"].append(f"Structure sync failed: {exc}")
+
+    # Pull insights in monthly chunks
+    from app.models_fbads import FBDailyInsight
+
+    today = dt.date.today()
+    chunk_end = today - dt.timedelta(days=1)
+    cutoff = today - dt.timedelta(days=months * 30)
+
+    while chunk_end >= cutoff:
+        chunk_start = max(chunk_end - dt.timedelta(days=29), cutoff)
+        try:
+            items = _paginate(
+                f"{GRAPH}/{ad_account_id}/insights",
+                {
+                    "access_token": access_token,
+                    "fields": "campaign_id,spend,impressions,clicks,actions,cpm,cpc,ctr",
+                    "time_increment": 1,
+                    "time_range": {
+                        "since": chunk_start.strftime("%Y-%m-%d"),
+                        "until": chunk_end.strftime("%Y-%m-%d"),
+                    },
+                    "level": "campaign",
+                    "limit": 500,
+                },
+            )
+            for item in items:
+                try:
+                    fb_campaign_id = item.get("campaign_id")
+                    raw_date = item.get("date_start")
+                    if not raw_date:
+                        continue
+                    insight_date = date.fromisoformat(raw_date)
+
+                    actions_list = item.get("actions") or []
+                    leads = _parse_actions(actions_list, "offsite_conversion.fb_pixel_lead", "lead")
+                    conversions = _parse_actions(
+                        actions_list, "offsite_conversion.fb_pixel_purchase", "purchase", "offsite_conversion"
+                    )
+
+                    existing = FBDailyInsight.query.filter_by(
+                        account_id=account_id,
+                        fb_campaign_id=fb_campaign_id,
+                        date=insight_date,
+                    ).first()
+                    if existing:
+                        existing.spend = item.get("spend")
+                        existing.impressions = _int(item.get("impressions")) or None
+                        existing.clicks = _int(item.get("clicks")) or None
+                        existing.conversions = conversions or None
+                        existing.leads = leads or None
+                        existing.cpm = item.get("cpm")
+                        existing.cpc = item.get("cpc")
+                        existing.ctr = item.get("ctr")
+                    else:
+                        _db.session.add(FBDailyInsight(
+                            account_id=account_id,
+                            fb_campaign_id=fb_campaign_id,
+                            date=insight_date,
+                            spend=item.get("spend"),
+                            impressions=_int(item.get("impressions")) or None,
+                            clicks=_int(item.get("clicks")) or None,
+                            conversions=conversions or None,
+                            leads=leads or None,
+                            cpm=item.get("cpm"),
+                            cpc=item.get("cpc"),
+                            ctr=item.get("ctr"),
+                        ))
+                    result["insight_rows"] += 1
+                except Exception as row_exc:
+                    _db.session.rollback()
+                    logger.warning("backfill_fb_account(%s): row error — %s", account_id, row_exc)
+            _db.session.commit()
+            result["chunks"] += 1
+        except Exception as chunk_exc:
+            result["errors"].append(f"Chunk {chunk_start}→{chunk_end}: {chunk_exc}")
+            logger.exception("backfill_fb_account(%s): chunk %s→%s failed", account_id, chunk_start, chunk_end)
+
+        chunk_end = chunk_start - dt.timedelta(days=1)
+
+    logger.info(
+        "backfill_fb_account(%s): done — %s chunks, %s rows, %s errors",
+        account_id, result["chunks"], result["insight_rows"], len(result["errors"]),
+    )
+    return result

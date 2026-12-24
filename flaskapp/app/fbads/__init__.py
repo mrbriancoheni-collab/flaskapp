@@ -610,6 +610,25 @@ def select_account_post():
     _save_selected_account(aid, ad_account_id, ad_account_name, page_id, page_name)
     flash("Account selection saved successfully!", "success")
 
+    # Auto-backfill 13 months of historical Facebook Ads data in background
+    try:
+        import threading as _threading
+        from app.services.fbads_sync import backfill_fb_account as _fb_backfill
+        _fapp = current_app._get_current_object()
+        _aid = aid
+        def _do_fb_backfill():
+            with _fapp.app_context():
+                try:
+                    from app import db as _db
+                    _db.engine.dispose()
+                    _fb_backfill(_aid, months=13)
+                    _fapp.logger.info("FB auto-backfill complete for account %s", _aid)
+                except Exception:
+                    _fapp.logger.exception("FB auto-backfill failed for account %s", _aid)
+        _threading.Thread(target=_do_fb_backfill, daemon=True).start()
+    except Exception:
+        current_app.logger.exception("Could not start FB backfill for account %s", aid)
+
     return redirect(url_for("fbads_bp.index"))
 
 # -----------------------------------------------------------------------------

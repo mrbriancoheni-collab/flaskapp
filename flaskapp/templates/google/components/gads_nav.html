@@ -70,6 +70,62 @@
       </a>
       {% endif %}
 
+      {% if has_endpoint('pacing_bp.pacing_index') %}
+      <a href="{{ url_for('pacing_bp.pacing_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'pacing' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-gauge-high text-xs"></i> Pacing
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('ngram_bp.ngrams_index') %}
+      <a href="{{ url_for('ngram_bp.ngrams_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'ngrams' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-filter text-xs"></i> Patterns
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('keyword_promotion_bp.keyword_opportunities') %}
+      <a href="{{ url_for('keyword_promotion_bp.keyword_opportunities') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'kw_opportunities' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-arrow-up-right-dots text-xs"></i> KW Opportunities
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('quality_score_bp.index') %}
+      <a href="{{ url_for('quality_score_bp.index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'quality_score' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-star text-xs"></i> Quality Score
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('roas_bp.roas_dashboard') %}
+      <a href="{{ url_for('roas_bp.roas_dashboard') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'roas' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-dollar-sign text-xs"></i> ROAS
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('audience_bp.audiences_dashboard') %}
+      <a href="{{ url_for('audience_bp.audiences_dashboard') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'audiences' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-users text-xs"></i> Audiences
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('paid_organic_bp.index') %}
+      <a href="{{ url_for('paid_organic_bp.index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'paid_organic' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-arrows-left-right text-xs"></i> Paid vs Organic
+      </a>
+      {% endif %}
+
       {% if has_endpoint('offline_conv_bp.imports_page') %}
       <a href="{{ url_for('offline_conv_bp.imports_page') }}"
          class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition

@@ -1,0 +1,262 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% block title %}Paid vs. Organic Gap — Grittie{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+  {# ── Header ── #}
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Paid vs. Organic Gap</h1>
+    <p class="mt-1 text-sm text-gray-500">
+      Find where you're paying for clicks you already get free, and where paid ads can fill organic weak spots.
+    </p>
+  </div>
+
+  {# ── No GSC connected ── #}
+  {% if not analysis.has_gsc %}
+  <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 max-w-lg">
+    <div class="flex gap-3 items-start">
+      <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+      <div>
+        <p class="font-semibold text-amber-900">Google Search Console not connected</p>
+        <p class="text-sm text-amber-700 mt-1">
+          Connect GSC to compare organic rankings with your paid keywords and find wasted spend.
+        </p>
+        <a href="{{ url_for('google_bp.select_gsc') }}"
+           class="mt-3 inline-flex items-center gap-1.5 bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-amber-700">
+          Connect Search Console →
+        </a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+
+  {# ── Summary stats ── #}
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+    <div class="bg-white rounded-2xl border border-gray-200 px-4 py-3">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Organic queries</p>
+      <p class="text-2xl font-bold text-gray-900">{{ analysis.organic_query_count }}</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-gray-200 px-4 py-3">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Paid terms</p>
+      <p class="text-2xl font-bold text-gray-900">{{ analysis.paid_term_count }}</p>
+    </div>
+    <div class="bg-red-50 rounded-2xl border border-red-200 px-4 py-3">
+      <p class="text-xs text-red-600 uppercase tracking-wide">Wasteful overlaps</p>
+      <p class="text-2xl font-bold text-red-700">{{ analysis.unnecessary_paid|length }}</p>
+    </div>
+    <div class="bg-green-50 rounded-2xl border border-green-200 px-4 py-3">
+      <p class="text-xs text-green-600 uppercase tracking-wide">Paid opportunities</p>
+      <p class="text-2xl font-bold text-green-700">{{ analysis.paid_gap|length }}</p>
+    </div>
+  </div>
+
+  {# ── 1. Stop Paying for These ── #}
+  {% if analysis.unnecessary_paid %}
+  <div class="mb-6 bg-white rounded-2xl border border-red-200 overflow-hidden">
+    <button onclick="toggleSection('sec-wasteful')"
+            class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-red-50 transition-colors">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+        <span class="font-semibold text-gray-900">Stop Paying for These</span>
+        <span class="ml-1 text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+          {{ analysis.unnecessary_paid|length }}
+        </span>
+      </div>
+      <i class="fa-solid fa-chevron-down text-gray-400 text-xs transition-transform" id="sec-wasteful-icon"></i>
+    </button>
+    <div id="sec-wasteful" class="border-t border-red-100">
+      <p class="px-5 py-3 text-sm text-gray-600 bg-red-50">
+        You rank in the top 3 organically for these queries but your ads are still showing — you're paying for clicks you'd already get for free.
+      </p>
+      {% set potential_total = analysis.unnecessary_paid | sum(attribute='potential_savings') %}
+      {% if potential_total > 0 %}
+      <div class="px-5 py-2 bg-red-50 border-b border-red-100">
+        <p class="text-sm font-semibold text-red-700">
+          Estimated monthly savings if paused: <span class="text-red-900">${{ "%.0f"|format(potential_total) }}</span>
+        </p>
+      </div>
+      {% endif %}
+      <div class="overflow-x-auto -mx-0 px-0 sm:mx-0 sm:px-0">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+            <tr>
+              <th class="px-5 py-3 text-left">Query</th>
+              <th class="px-3 py-3 text-right">Organic pos.</th>
+              <th class="px-3 py-3 text-right">Paid spend (90d)</th>
+              <th class="px-3 py-3 text-right">Est. monthly waste</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for item in analysis.unnecessary_paid %}
+            <tr class="hover:bg-red-50">
+              <td class="px-5 py-3 font-medium text-gray-900 max-w-xs truncate">{{ item.query }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">#{{ "%.0f"|format(item.organic_position) }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">${{ "%.2f"|format(item.paid_cost) }}</td>
+              <td class="px-3 py-3 text-right font-semibold text-red-600">${{ "%.2f"|format(item.potential_savings) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── 2. Worth Bidding On ── #}
+  {% if analysis.paid_gap %}
+  <div class="mb-6 bg-white rounded-2xl border border-green-200 overflow-hidden">
+    <button onclick="toggleSection('sec-gap')"
+            class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-green-50 transition-colors">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+        <span class="font-semibold text-gray-900">Worth Bidding On</span>
+        <span class="ml-1 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
+          {{ analysis.paid_gap|length }}
+        </span>
+      </div>
+      <i class="fa-solid fa-chevron-down text-gray-400 text-xs" id="sec-gap-icon"></i>
+    </button>
+    <div id="sec-gap" class="border-t border-green-100 hidden">
+      <p class="px-5 py-3 text-sm text-gray-600 bg-green-50">
+        You rank poorly organically for these queries. Paid ads would put you on page 1 immediately while you work on SEO.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+            <tr>
+              <th class="px-5 py-3 text-left">Query</th>
+              <th class="px-3 py-3 text-right">Organic pos.</th>
+              <th class="px-3 py-3 text-right">Monthly impressions</th>
+              <th class="px-3 py-3 text-right">Est. clicks if on pg.1</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for item in analysis.paid_gap %}
+            <tr class="hover:bg-green-50">
+              <td class="px-5 py-3 font-medium text-gray-900 max-w-xs truncate">{{ item.query }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">#{{ "%.0f"|format(item.avg_position) }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">{{ (item.impressions / 3)|int | default(0) }}/mo</td>
+              <td class="px-3 py-3 text-right font-semibold text-green-700">~{{ item.estimated_monthly_clicks }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── 3. Quick Organic Wins ── #}
+  {% if analysis.quick_win %}
+  <div class="mb-6 bg-white rounded-2xl border border-indigo-200 overflow-hidden">
+    <button onclick="toggleSection('sec-quickwin')"
+            class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-indigo-50 transition-colors">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+        <span class="font-semibold text-gray-900">Quick Organic Wins</span>
+        <span class="ml-1 text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">
+          {{ analysis.quick_win|length }}
+        </span>
+      </div>
+      <i class="fa-solid fa-chevron-down text-gray-400 text-xs" id="sec-quickwin-icon"></i>
+    </button>
+    <div id="sec-quickwin" class="border-t border-indigo-100 hidden">
+      <p class="px-5 py-3 text-sm text-gray-600 bg-indigo-50">
+        These queries are ranking 4–10. A little SEO work could move them to page 1 and earn free clicks instead of paid ones.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+            <tr>
+              <th class="px-5 py-3 text-left">Query</th>
+              <th class="px-3 py-3 text-right">Position</th>
+              <th class="px-3 py-3 text-right">Monthly impressions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for item in analysis.quick_win %}
+            <tr class="hover:bg-indigo-50">
+              <td class="px-5 py-3 font-medium text-gray-900 max-w-xs truncate">{{ item.query }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">#{{ "%.0f"|format(item.avg_position) }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">{{ (item.impressions / 3)|int | default(0) }}/mo</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── 4. Brand Defense ── #}
+  {% if analysis.protect_organic %}
+  <div class="mb-6 bg-white rounded-2xl border border-gray-200 overflow-hidden">
+    <button onclick="toggleSection('sec-brand')"
+            class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 transition-colors">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-gray-400"></span>
+        <span class="font-semibold text-gray-900">Brand Defense</span>
+        <span class="ml-1 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+          {{ analysis.protect_organic|length }}
+        </span>
+      </div>
+      <i class="fa-solid fa-chevron-down text-gray-400 text-xs" id="sec-brand-icon"></i>
+    </button>
+    <div id="sec-brand" class="border-t border-gray-100 hidden">
+      <p class="px-5 py-3 text-sm text-gray-600 bg-gray-50">
+        You rank #1–3 organically AND are running paid ads for these queries — and they're converting. This double coverage usually makes sense to keep for brand protection.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+            <tr>
+              <th class="px-5 py-3 text-left">Query</th>
+              <th class="px-3 py-3 text-right">Organic pos.</th>
+              <th class="px-3 py-3 text-right">Paid conversions (90d)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for item in analysis.protect_organic %}
+            <tr class="hover:bg-gray-50">
+              <td class="px-5 py-3 font-medium text-gray-900 max-w-xs truncate">{{ item.query }}</td>
+              <td class="px-3 py-3 text-right text-gray-700">#{{ "%.0f"|format(item.organic_position) }}</td>
+              <td class="px-3 py-3 text-right font-semibold text-gray-700">{{ "%.0f"|format(item.paid_conversions) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Empty state ── #}
+  {% if not analysis.unnecessary_paid and not analysis.paid_gap and not analysis.quick_win and not analysis.protect_organic %}
+  <div class="bg-gray-50 border border-gray-200 rounded-2xl p-8 text-center">
+    <i class="fa-solid fa-magnifying-glass text-3xl text-gray-400 mb-3"></i>
+    <p class="text-gray-700 font-medium">No gap data yet</p>
+    <p class="text-sm text-gray-500 mt-1">This analysis needs both GSC data and paid search term data. Make sure both are synced.</p>
+  </div>
+  {% endif %}
+
+  {% endif %} {# /has_gsc #}
+
+</div>
+
+<script>
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  const icon = document.getElementById(id + '-icon');
+  if (!el) return;
+  const hidden = el.classList.contains('hidden');
+  el.classList.toggle('hidden', !hidden);
+  if (icon) icon.style.transform = hidden ? 'rotate(180deg)' : '';
+}
+// Open first section by default
+document.addEventListener('DOMContentLoaded', () => toggleSection('sec-wasteful'));
+</script>
+{% endblock %}

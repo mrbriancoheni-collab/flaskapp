@@ -1,0 +1,146 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'roas' %}
+{% block title %}ROAS by Campaign — Grittie{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-safe">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">ROAS by Campaign</h1>
+    <p class="mt-1 text-sm text-gray-500">Which campaigns are making you money? Last 30 days.</p>
+  </div>
+
+  {% if roas.no_conversion_value %}
+  <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6 flex gap-3">
+    <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5 flex-shrink-0"></i>
+    <p class="text-sm text-amber-800">
+      <strong>Conversion value not tracked.</strong> Connect Google Ads conversion value tracking to see ROAS. We're showing cost and conversions only right now.
+      <a href="https://support.google.com/google-ads/answer/6032020" target="_blank" rel="noopener" class="underline font-medium ml-1">How to set it up →</a>
+    </p>
+  </div>
+  {% endif %}
+
+  {% if roas.gaql_failed and not roas.has_data %}
+  <div class="bg-gray-50 border border-gray-200 rounded-xl px-6 py-10 text-center">
+    <i class="fa-solid fa-chart-pie text-gray-300 text-4xl mb-3"></i>
+    <h3 class="font-semibold text-gray-700 mb-1">No campaign data yet</h3>
+    <p class="text-sm text-gray-500">Connect Google Ads and sync your data to see ROAS by campaign.</p>
+  </div>
+  {% else %}
+
+  <!-- Account summary -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Total Spend</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">${{ "{:,.0f}".format(roas.total_spend) }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Total Revenue</p>
+      {% if roas.no_conversion_value %}
+        <p class="text-xl font-semibold text-gray-400 mt-1">—</p>
+      {% else %}
+        <p class="text-2xl font-bold text-gray-900 mt-1">${{ "{:,.0f}".format(roas.total_revenue) }}</p>
+      {% endif %}
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Account ROAS</p>
+      {% if roas.account_roas %}
+        <p class="text-2xl font-bold mt-1
+          {% if roas.account_roas_color == 'green' %}text-green-600
+          {% elif roas.account_roas_color == 'blue' %}text-blue-600
+          {% elif roas.account_roas_color == 'amber' %}text-amber-600
+          {% else %}text-red-600{% endif %}">
+          {{ roas.account_roas }}x
+        </p>
+      {% else %}
+        <p class="text-xl font-semibold text-gray-400 mt-1">—</p>
+      {% endif %}
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Total Conversions</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">
+        {{ "{:,.0f}".format(roas.campaigns | sum(attribute='conversions')) }}
+      </p>
+    </div>
+  </div>
+
+  <!-- ROAS explainer -->
+  <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 mb-6 flex gap-3">
+    <i class="fa-solid fa-circle-info text-indigo-400 mt-0.5 flex-shrink-0"></i>
+    <p class="text-sm text-indigo-700">
+      <strong>ROAS = Revenue ÷ Ad Spend.</strong> 4x means you earn $4 for every $1 spent. Break-even is roughly 1x. Anything below 1x means your ads are costing more than they return.
+    </p>
+  </div>
+
+  <!-- Campaign table -->
+  {% if roas.campaigns %}
+  <div class="bg-white rounded-xl border border-gray-200">
+    <div class="px-4 py-3 border-b border-gray-100">
+      <h2 class="font-semibold text-gray-800 text-sm">Campaigns</h2>
+    </div>
+    <div class="overflow-x-auto -mx-px">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+            <th class="text-left px-4 py-2 font-medium min-w-[180px]">Campaign</th>
+            <th class="text-right px-4 py-2 font-medium">Spend</th>
+            <th class="text-right px-4 py-2 font-medium">Revenue</th>
+            <th class="text-right px-4 py-2 font-medium">ROAS</th>
+            <th class="text-right px-4 py-2 font-medium">Conv.</th>
+            <th class="text-right px-4 py-2 font-medium">CPA</th>
+            <th class="text-center px-4 py-2 font-medium">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for c in roas.campaigns %}
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-gray-800 max-w-[200px] truncate" title="{{ c.name }}">{{ c.name }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">${{ "{:,.2f}".format(c.cost) }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">
+              {% if c.conversion_value %}${{ "{:,.2f}".format(c.conversion_value) }}{% else %}<span class="text-gray-400">—</span>{% endif %}
+            </td>
+            <td class="px-4 py-3 text-right">
+              {% if c.roas %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold
+                  {% if c.roas_color == 'green' %}bg-green-100 text-green-800
+                  {% elif c.roas_color == 'blue' %}bg-blue-100 text-blue-800
+                  {% elif c.roas_color == 'amber' %}bg-amber-100 text-amber-800
+                  {% else %}bg-red-100 text-red-800{% endif %}">
+                  {{ c.roas }}x {{ c.roas_label }}
+                </span>
+              {% else %}
+                <span class="text-xs text-gray-400">No data</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right text-gray-700">{{ "{:,.1f}".format(c.conversions) }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">
+              {% if c.cpa %}${{ "{:,.2f}".format(c.cpa) }}{% else %}<span class="text-gray-400">—</span>{% endif %}
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+                {% if c.status == 'ENABLED' %}bg-green-100 text-green-700
+                {% elif c.status == 'PAUSED' %}bg-gray-100 text-gray-600
+                {% else %}bg-red-100 text-red-700{% endif %}">
+                {{ c.status | title }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-gray-50 border border-gray-200 rounded-xl px-6 py-10 text-center">
+    <i class="fa-solid fa-chart-pie text-gray-300 text-4xl mb-3"></i>
+    <h3 class="font-semibold text-gray-700 mb-1">No campaigns found</h3>
+    <p class="text-sm text-gray-500">Sync your Google Ads data to see campaign performance.</p>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'audiences' %}
+{% block title %}Audience & Demographics — Grittie{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-safe">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Audience & Demographics</h1>
+    <p class="mt-1 text-sm text-gray-500">Who's converting and how much to bid for them. Last 30 days.</p>
+  </div>
+
+  {% if not analysis.has_data %}
+  <div class="bg-gray-50 border border-gray-200 rounded-xl px-6 py-10 text-center">
+    <i class="fa-solid fa-users text-gray-300 text-4xl mb-3"></i>
+    <h3 class="font-semibold text-gray-700 mb-1">No audience data yet</h3>
+    <p class="text-sm text-gray-500 max-w-sm mx-auto">
+      {{ analysis.message or "Connect Google Ads to see audience performance. Make sure remarketing lists or audience targeting is active on at least one campaign." }}
+    </p>
+  </div>
+
+  {% else %}
+
+  <!-- Account averages -->
+  <div class="grid grid-cols-2 gap-3 mb-6">
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Avg. Conv. Rate</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">
+        {% if analysis.account_avg_conv_rate %}{{ analysis.account_avg_conv_rate }}%{% else %}—{% endif %}
+      </p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs text-gray-500 uppercase tracking-wide">Avg. CPA</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">
+        {% if analysis.account_avg_cpa %}${{ "{:,.2f}".format(analysis.account_avg_cpa) }}{% else %}—{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Audiences section -->
+  {% if analysis.audiences %}
+  <div class="bg-white rounded-xl border border-gray-200 mb-6">
+    <div class="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+      <i class="fa-solid fa-users text-indigo-500 text-sm"></i>
+      <h2 class="font-semibold text-gray-800 text-sm">Remarketing & In-Market Audiences</h2>
+      <span class="ml-auto bg-indigo-100 text-indigo-700 text-xs font-medium px-2 py-0.5 rounded-full">{{ analysis.audiences | length }}</span>
+    </div>
+    <div class="overflow-x-auto -mx-px">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+            <th class="text-left px-4 py-2 font-medium min-w-[140px]">Audience</th>
+            <th class="text-left px-4 py-2 font-medium hidden sm:table-cell">Campaign</th>
+            <th class="text-right px-4 py-2 font-medium">Impr.</th>
+            <th class="text-right px-4 py-2 font-medium">Conv.</th>
+            <th class="text-right px-4 py-2 font-medium">CPA</th>
+            <th class="text-center px-4 py-2 font-medium">Current Mod.</th>
+            <th class="text-center px-4 py-2 font-medium">Suggested</th>
+            <th class="text-center px-4 py-2 font-medium hidden md:table-cell">Why</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for a in analysis.audiences %}
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-gray-800">{{ a.label }}</td>
+            <td class="px-4 py-3 text-gray-600 hidden sm:table-cell max-w-[140px] truncate" title="{{ a.campaign }}">{{ a.campaign }}</td>
+            <td class="px-4 py-3 text-right text-gray-600">{{ "{:,}".format(a.impressions) }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">{{ a.conversions }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">
+              {% if a.cpa %}${{ "{:,.0f}".format(a.cpa) }}{% else %}<span class="text-gray-400">—</span>{% endif %}
+            </td>
+            <td class="px-4 py-3 text-center text-xs text-gray-600">{{ a.current_modifier }}</td>
+            <td class="px-4 py-3 text-center">
+              {% if a.recommended_modifier %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold
+                  {% if a.recommended_modifier.startswith('+') %}bg-green-100 text-green-800
+                  {% else %}bg-red-100 text-red-800{% endif %}">
+                  {{ a.recommended_modifier }}
+                </span>
+              {% else %}
+                <span class="text-xs text-gray-400">—</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-xs text-gray-500 hidden md:table-cell max-w-[200px]">{{ a.recommendation_reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 border-t border-gray-100 bg-gray-50 rounded-b-xl">
+      <p class="text-xs text-gray-500">Bid modifiers are applied in Google Ads. Use the suggestions above and apply them directly in your Google Ads account under Audiences.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Demographics section -->
+  {% if analysis.demographics %}
+  <div class="bg-white rounded-xl border border-gray-200 mb-6">
+    <div class="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+      <i class="fa-solid fa-person text-purple-500 text-sm"></i>
+      <h2 class="font-semibold text-gray-800 text-sm">Age & Gender Performance</h2>
+      <span class="ml-auto bg-purple-100 text-purple-700 text-xs font-medium px-2 py-0.5 rounded-full">{{ analysis.demographics | length }}</span>
+    </div>
+    <div class="overflow-x-auto -mx-px">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+            <th class="text-left px-4 py-2 font-medium min-w-[120px]">Segment</th>
+            <th class="text-left px-4 py-2 font-medium hidden sm:table-cell">Campaign</th>
+            <th class="text-right px-4 py-2 font-medium">Clicks</th>
+            <th class="text-right px-4 py-2 font-medium">Conv Rate</th>
+            <th class="text-right px-4 py-2 font-medium">CPA</th>
+            <th class="text-center px-4 py-2 font-medium">Current Mod.</th>
+            <th class="text-center px-4 py-2 font-medium">Suggested</th>
+            <th class="text-center px-4 py-2 font-medium hidden md:table-cell">Why</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for d in analysis.demographics %}
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-gray-800">
+              {% if d.type == 'AGE_RANGE' %}
+                <i class="fa-solid fa-calendar text-purple-400 mr-1 text-xs"></i>
+              {% else %}
+                <i class="fa-solid fa-venus-mars text-purple-400 mr-1 text-xs"></i>
+              {% endif %}
+              {{ d.segment }}
+            </td>
+            <td class="px-4 py-3 text-gray-600 hidden sm:table-cell max-w-[140px] truncate" title="{{ d.campaign }}">{{ d.campaign }}</td>
+            <td class="px-4 py-3 text-right text-gray-600">{{ "{:,}".format(d.clicks) }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">
+              {% if d.conv_rate is not none %}{{ d.conv_rate }}%{% else %}<span class="text-gray-400">—</span>{% endif %}
+            </td>
+            <td class="px-4 py-3 text-right text-gray-700">
+              {% if d.cpa %}${{ "{:,.0f}".format(d.cpa) }}{% else %}<span class="text-gray-400">—</span>{% endif %}
+            </td>
+            <td class="px-4 py-3 text-center text-xs text-gray-600">{{ d.current_modifier }}</td>
+            <td class="px-4 py-3 text-center">
+              {% if d.recommended_modifier %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold
+                  {% if d.recommended_modifier.startswith('+') %}bg-green-100 text-green-800
+                  {% else %}bg-red-100 text-red-800{% endif %}">
+                  {{ d.recommended_modifier }}
+                </span>
+              {% else %}
+                <span class="text-xs text-gray-400">—</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-xs text-gray-500 hidden md:table-cell max-w-[200px]">{{ d.recommendation_reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 border-t border-gray-100 bg-gray-50 rounded-b-xl">
+      <p class="text-xs text-gray-500">Apply demographic bid modifiers in Google Ads → Campaigns → Demographics. These recommendations are based on your last 30 days of performance vs. your account average.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not analysis.audiences and not analysis.demographics %}
+  <div class="bg-gray-50 border border-gray-200 rounded-xl px-6 py-10 text-center">
+    <i class="fa-solid fa-users text-gray-300 text-4xl mb-3"></i>
+    <h3 class="font-semibold text-gray-700 mb-1">No segment data found</h3>
+    <p class="text-sm text-gray-500">Add audience targeting or demographic exclusions to at least one campaign to see performance here.</p>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

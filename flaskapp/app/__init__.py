@@ -739,6 +739,55 @@ def create_app():
         app.logger.exception("Failed to import/register competitive_bp")
 
     try:
+        from app.google.pacing_routes import pacing_bp
+        app.register_blueprint(pacing_bp)
+        app.logger.info("pacing_bp registered at /account/google/ads/pacing")
+    except Exception:
+        app.logger.exception("Failed to register pacing_bp")
+
+    try:
+        from app.google.ngram_routes import ngram_bp
+        app.register_blueprint(ngram_bp)
+        app.logger.info("ngram_bp registered at /account/google/ads/ngrams")
+    except Exception:
+        app.logger.exception("Failed to register ngram_bp")
+
+    try:
+        from app.google.keyword_promotion_routes import keyword_promotion_bp
+        app.register_blueprint(keyword_promotion_bp)
+        app.logger.info("keyword_promotion_bp registered at /account/google/ads/keyword-opportunities")
+    except Exception:
+        app.logger.exception("Failed to register keyword_promotion_bp")
+
+    try:
+        from app.google.quality_score_routes import quality_score_bp
+        app.register_blueprint(quality_score_bp)
+        app.logger.info("quality_score_bp registered at /account/google/ads/quality-score")
+    except Exception:
+        app.logger.exception("Failed to register quality_score_bp")
+
+    try:
+        from app.google.paid_organic_routes import paid_organic_bp
+        app.register_blueprint(paid_organic_bp)
+        app.logger.info("paid_organic_bp registered at /account/google/ads/paid-organic")
+    except Exception:
+        app.logger.exception("Failed to register paid_organic_bp")
+
+    try:
+        from app.google.roas_routes import roas_bp
+        app.register_blueprint(roas_bp)
+        app.logger.info("roas_bp registered at /account/google/ads/roas")
+    except Exception:
+        app.logger.exception("Failed to register roas_bp")
+
+    try:
+        from app.google.audience_routes import audience_bp
+        app.register_blueprint(audience_bp)
+        app.logger.info("audience_bp registered at /account/google/ads/audiences")
+    except Exception:
+        app.logger.exception("Failed to register audience_bp")
+
+    try:
         from app.glsa import glsa_bp
         app.register_blueprint(glsa_bp, url_prefix="/account/glsa")
         app.logger.info("glsa_bp registered at /account/glsa")

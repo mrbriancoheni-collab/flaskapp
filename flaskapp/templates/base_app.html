@@ -141,6 +141,28 @@
       .mobile-card-table tbody td { display: flex; justify-content: space-between; align-items: center; padding: 0.25rem 0; border: none; font-size: 0.875rem; }
       .mobile-card-table tbody td::before { content: attr(data-label); font-size: 0.75rem; color: #6b7280; font-weight: 500; margin-right: 0.5rem; flex-shrink: 0; }
     }
+
+    /* ── Mobile-first defaults (applied globally) ─────────────────────────── */
+    /* Any table not inside an overflow wrapper still scrolls instead of breaking layout */
+    .table-scroll-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* Sticky bottom action bar helper */
+    .action-bar-mobile {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid #e5e7eb;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+    }
+
+    /* Safe bottom padding for pages with sticky bars */
+    .pb-safe { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Minimum touch target */
+    .touch-target { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* iOS dynamic viewport height */
+    .h-screen-dvh { height: 100dvh; }
+    .h-screen-dvh-offset { height: calc(100dvh - var(--offset, 56px)); }
   </style>
 
   <script defer src="{{ url_for('static', filename='js/app_shell.js') }}"></script>

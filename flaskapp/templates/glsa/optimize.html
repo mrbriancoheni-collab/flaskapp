@@ -680,12 +680,15 @@
   .page-subtitle { color:#6b7280; margin:.25rem 0 0; }
 
   .grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; }
+  @media (max-width:480px) { .grid-2 { grid-template-columns: 1fr; } }
   .snapshot { display:grid; grid-template-columns: 220px 1fr; gap:.5rem .75rem; }
+  @media (max-width:480px) { .snapshot { grid-template-columns: 1fr; } .snapshot .row { display:flex; flex-direction:column; gap:.15rem; margin-bottom:.5rem; } }
   .snapshot .row { display:contents; }
   .snapshot .k { color:#6b7280; align-self:center; }
   .snapshot .v { align-self:center; }
 
   .form-grid { display:grid; grid-template-columns: 1fr 1fr; gap:.75rem; }
+  @media (max-width:480px) { .form-grid { grid-template-columns: 1fr; } }
   .form-grid label { display:flex; flex-direction:column; gap:.25rem; font-size:.9rem; }
   .form-grid input, .inp { width:100%; padding:.55rem .6rem; border:1px solid #dfe3e6; border-radius:8px; }
 

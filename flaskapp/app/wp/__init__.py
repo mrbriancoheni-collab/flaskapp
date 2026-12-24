@@ -108,6 +108,47 @@ def _site_query_for_account(aid: Optional[int]):
         q = q.filter_by(account_id=aid)
     return q
 
+
+def _questionnaire_gate(context_type: str, site, aid, email: Optional[str] = None):
+    """Return a JSON 'needs_info' response if the business profile has gaps that
+    would materially hurt AI quality for this context_type. Returns None if OK to proceed.
+
+    Usage in a route:
+        gate = _questionnaire_gate("content_brief", site, aid)
+        if gate: return gate
+    """
+    if not site:
+        return None
+    try:
+        from app.services.wp_questionnaire_service import (
+            needs_questionnaire_before,
+            create_questionnaire,
+        )
+        if not needs_questionnaire_before(context_type, site.id):
+            return None
+
+        # Send questionnaire email if we have an address
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(
+            site.id, aid, context_type,
+            email=to_email,
+            pending_action=context_type,
+        )
+        from flask import jsonify
+        return jsonify({
+            "needs_info": True,
+            "message": (
+                "We need a bit more info about your business to do this well. "
+                + ("We've sent you a quick questionnaire by email." if to_email else
+                   "Please complete your Business Profile first.")
+            ),
+            "questionnaire_token": q.token if q else None,
+            "profile_url": url_for("wp_bp.profile", _external=False),
+        }), 202
+    except Exception:
+        current_app.logger.debug("_questionnaire_gate failed silently", exc_info=True)
+        return None
+
 def _current_site() -> Optional[WPSite]:
     """Return the WPSite for the current account. Ensures account_id column exists first."""
     try:
@@ -2002,11 +2043,21 @@ def insights():
         except Exception:
             pass
 
+    # Business profile completeness — drives amber dot on nav
+    profile_completeness = 0
+    if site:
+        try:
+            from app.services.wp_questionnaire_service import get_or_create_profile
+            prof = get_or_create_profile(site.id, aid)
+            profile_completeness = prof.completeness_pct if prof else 0
+        except Exception:
+            pass
+
     return render_template("wp/insights.html", jobs=jobs, ga=ga, gsc=gsc,
                            seo_alerts=seo_alerts, seo_unread=seo_unread,
                            site=site, live_posts=live_posts,
                            autopilot_stats=autopilot_stats, post_gsc=post_gsc,
-                           aid=aid)
+                           aid=aid, profile_completeness=profile_completeness)
 
 # ---------- freshness auto-refresh ----------
 
@@ -2540,6 +2591,11 @@ def content_brief():
 
         try:
             aid = _account_id()
+            site = _current_site()
+            gate = _questionnaire_gate("page_creation", site, aid)
+            if gate:
+                flash("Please complete your Business Profile first so we can write accurate content for your business.", "info")
+                return redirect(url_for("wp_bp.profile"))
             gsc_data: Dict[str, Any] = {}
             related_queries: List[str] = []
 
@@ -2913,6 +2969,11 @@ def freshness_ai_plan():
     import json as _json
     import re as _re
     try:
+        site = _current_site()
+        aid = _account_id()
+        gate = _questionnaire_gate("content_refresh", site, aid)
+        if gate:
+            return gate
         data = request.get_json(force=True) or {}
         posts = data.get("posts", [])
 
@@ -3040,6 +3101,12 @@ def bulk_meta():
                     if not selected_ids:
                         flash("Select at least one post to generate meta for.", "warning")
                         return redirect(url_for("wp_bp.bulk_meta"))
+
+                    gate = _questionnaire_gate("meta_opt", site, _account_id())
+                    if gate:
+                        # For form POST, flash and redirect instead of JSON
+                        flash("Please complete your Business Profile first so we can write accurate meta tags.", "info")
+                        return redirect(url_for("wp_bp.profile"))
 
                     raw = c.list_posts(per_page=100, status="publish")
                     sel_set = set(int(i) for i in selected_ids)

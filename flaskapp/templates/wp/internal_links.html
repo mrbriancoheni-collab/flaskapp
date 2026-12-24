@@ -67,6 +67,7 @@
     <form method="POST" action="{{ url_for('wp_bp.internal_links') }}">
       <input type="hidden" name="action" value="apply">
       <input type="hidden" name="post_id" value="{{ selected_post.id if selected_post else '' }}">
+      <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
         <thead class="bg-gray-50 border-b">
           <tr>
@@ -109,6 +110,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
       <div class="px-6 py-4 border-t bg-gray-50 flex items-center justify-between gap-3">
         <p class="text-xs text-gray-500">
           <i class="fa-solid fa-info-circle mr-1"></i>

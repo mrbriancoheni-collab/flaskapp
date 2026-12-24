@@ -55,6 +55,7 @@
   <!-- Posts table -->
   <div class="rounded-xl border bg-white overflow-hidden">
     {% if posts %}
+    <div class="overflow-x-auto">
     <table class="w-full text-sm">
       <thead>
         <tr class="text-left text-xs text-gray-500 border-b bg-gray-50">
@@ -100,6 +101,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     {% elif not error %}
     <div class="p-10 text-center text-gray-400">
       <i class="fa-solid fa-file-circle-question text-4xl mb-2"></i>

@@ -148,7 +148,8 @@
   </div>
 
   {# ── Monthly Calendar Grid ── #}
-  <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+  <div class="overflow-x-auto -mx-4 sm:mx-0 rounded-xl">
+  <div class="bg-white rounded-xl border shadow-sm overflow-hidden min-w-[560px]">
     {# Day-of-week header (Sun–Sat) #}
     <div class="grid grid-cols-7 border-b">
       {% for dow in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}
@@ -219,6 +220,7 @@
       </div>
     {% endfor %}
   </div>
+  </div>{# /overflow-x-auto calendar wrapper #}
 
   {# ── Upcoming Posts Table ── #}
   <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
@@ -331,7 +333,7 @@
       {# Platform selector #}
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1.5">Platform</label>
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button"
                   class="sc-platform-btn flex flex-col items-center gap-1 py-2.5 px-2 rounded-xl text-sm font-medium text-white transition"
                   data-platform="facebook"
@@ -369,7 +371,7 @@
       </div>
 
       {# Date & Time #}
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label for="scDate" class="block text-sm font-medium text-gray-700 mb-1">Date <span class="text-red-500">*</span></label>
           <input type="date" id="scDate" name="scheduled_date" required
@@ -429,7 +431,7 @@
       </div>
 
       {# Campaign & Post Owner side by side #}
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label for="scCampaign" class="block text-sm font-medium text-gray-700 mb-1">Campaign</label>
           <input type="text" id="scCampaign" name="campaign"

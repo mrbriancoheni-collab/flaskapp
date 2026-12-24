@@ -111,7 +111,7 @@
       <button id="close-modal" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <div class="px-6 py-4 space-y-4">
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs text-gray-500 mb-1">Test Name <span class="text-red-500">*</span></label>
           <input id="test-name" type="text" placeholder="e.g. Headline CTA Test"
@@ -135,7 +135,7 @@
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-medium text-blue-700">Control Ad</h3>
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input class="var-h1 rounded border px-2 py-1.5 text-sm" placeholder="Headline 1 (30 chars)">
             <input class="var-h2 rounded border px-2 py-1.5 text-sm" placeholder="Headline 2">
             <input class="var-h3 rounded border px-2 py-1.5 text-sm" placeholder="Headline 3">
@@ -149,7 +149,7 @@
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-medium text-purple-700">Variant A</h3>
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input class="var-h1 rounded border px-2 py-1.5 text-sm" placeholder="Headline 1 (30 chars)">
             <input class="var-h2 rounded border px-2 py-1.5 text-sm" placeholder="Headline 2">
             <input class="var-h3 rounded border px-2 py-1.5 text-sm" placeholder="Headline 3">
@@ -212,7 +212,7 @@ function showToast(msg, kind) {
     div.dataset.variant = variantCount;
     div.innerHTML = `
       <h3 class="text-sm font-medium text-purple-700">Variant ${label}</h3>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <input class="var-h1 rounded border px-2 py-1.5 text-sm" placeholder="Headline 1">
         <input class="var-h2 rounded border px-2 py-1.5 text-sm" placeholder="Headline 2">
         <input class="var-h3 rounded border px-2 py-1.5 text-sm" placeholder="Headline 3">

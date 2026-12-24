@@ -126,6 +126,46 @@
       </a>
       {% endif %}
 
+      {% if has_endpoint('google_protection_bp.protection_index') %}
+      <a href="{{ url_for('google_protection_bp.protection_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'protection' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-shield-halved text-xs"></i> Google Check
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('landing_page_bp.landing_pages_index') %}
+      <a href="{{ url_for('landing_page_bp.landing_pages_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'landing_pages' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-file-circle-check text-xs"></i> Landing Pages
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('budget_realloc_bp.budget_optimizer_index') %}
+      <a href="{{ url_for('budget_realloc_bp.budget_optimizer_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'budget_optimizer' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-sliders text-xs"></i> Budget Optimizer
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('mobile_actions_bp.review_index') %}
+      <a href="{{ url_for('mobile_actions_bp.review_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'review' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-circle-check text-xs"></i> Review
+      </a>
+      {% endif %}
+
+      {% if has_endpoint('weekly_briefing_bp.briefing_settings') %}
+      <a href="{{ url_for('weekly_briefing_bp.briefing_settings') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'briefing' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-envelope-open-text text-xs"></i> Weekly Briefing
+      </a>
+      {% endif %}
+
       {% if has_endpoint('offline_conv_bp.imports_page') %}
       <a href="{{ url_for('offline_conv_bp.imports_page') }}"
          class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition

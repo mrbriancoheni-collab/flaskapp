@@ -788,6 +788,41 @@ def create_app():
         app.logger.exception("Failed to register audience_bp")
 
     try:
+        from app.google.google_protection_routes import google_protection_bp
+        app.register_blueprint(google_protection_bp)
+        app.logger.info("google_protection_bp registered")
+    except Exception:
+        app.logger.exception("Failed to register google_protection_bp")
+
+    try:
+        from app.google.landing_page_routes import landing_page_bp
+        app.register_blueprint(landing_page_bp)
+        app.logger.info("landing_page_bp registered")
+    except Exception:
+        app.logger.exception("Failed to register landing_page_bp")
+
+    try:
+        from app.google.budget_realloc_routes import budget_realloc_bp
+        app.register_blueprint(budget_realloc_bp)
+        app.logger.info("budget_realloc_bp registered")
+    except Exception:
+        app.logger.exception("Failed to register budget_realloc_bp")
+
+    try:
+        from app.google.mobile_actions_routes import mobile_actions_bp
+        app.register_blueprint(mobile_actions_bp)
+        app.logger.info("mobile_actions_bp registered")
+    except Exception:
+        app.logger.exception("Failed to register mobile_actions_bp")
+
+    try:
+        from app.google.weekly_briefing_routes import weekly_briefing_bp
+        app.register_blueprint(weekly_briefing_bp)
+        app.logger.info("weekly_briefing_bp registered")
+    except Exception:
+        app.logger.exception("Failed to register weekly_briefing_bp")
+
+    try:
         from app.glsa import glsa_bp
         app.register_blueprint(glsa_bp, url_prefix="/account/glsa")
         app.logger.info("glsa_bp registered at /account/glsa")

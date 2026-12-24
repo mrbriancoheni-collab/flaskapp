@@ -1,0 +1,408 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'budget_optimizer' %}
+{% block title %}Budget Optimizer{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Budget Optimizer</h1>
+    <p class="text-sm text-gray-500 mt-1">Move money from what's not working to what is.</p>
+  </div>
+
+  {% if not analysis.has_data %}
+  <!-- No data state -->
+  <div class="bg-white border border-gray-200 rounded-xl p-8 text-center">
+    <div class="w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
+      <i class="fas fa-wallet text-indigo-500 text-xl"></i>
+    </div>
+    <h2 class="text-lg font-semibold text-gray-900 mb-2">No campaign data yet</h2>
+    <p class="text-sm text-gray-500 max-w-sm mx-auto">Connect your Google Ads account and run a data sync to see budget reallocation recommendations.</p>
+  </div>
+
+  {% else %}
+
+  <!-- Impact summary banner -->
+  {% if analysis.total_estimated_gain > 0 %}
+  <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+    <div class="w-9 h-9 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+      <i class="fas fa-arrow-trend-up text-green-600"></i>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-green-900">
+        Act on these recommendations to get an estimated
+        <span class="font-bold text-green-700 text-base">+{{ analysis.total_estimated_gain|round(1) }} more leads/month</span>
+        from the same budget.
+      </p>
+      <p class="text-xs text-green-700 mt-0.5">Based on your campaigns' actual CPAs from the last 30 days.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Section 1: Reallocation Recommendations -->
+  {% if analysis.reallocation_recs %}
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-7 h-7 bg-green-100 rounded-full flex items-center justify-center">
+        <i class="fas fa-arrows-rotate text-green-600 text-xs"></i>
+      </div>
+      <h2 class="text-base font-semibold text-gray-900">Move These Budgets</h2>
+      <span class="ml-auto text-xs text-gray-400">{{ analysis.reallocation_recs|length }} recommendation{% if analysis.reallocation_recs|length != 1 %}s{% endif %}</span>
+    </div>
+
+    <div class="space-y-4">
+      {% for rec in analysis.reallocation_recs %}
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm" data-rec-id="{{ loop.index }}">
+
+        <!-- From → To on mobile: stacked; on sm+: side by side -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+
+          <!-- FROM campaign -->
+          <div class="flex-1 bg-red-50 border border-red-100 rounded-lg p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs text-red-600 font-medium uppercase tracking-wide mb-0.5">From (high cost)</p>
+                <p class="text-sm font-semibold text-gray-900 truncate">{{ rec.from_campaign.name }}</p>
+              </div>
+              <span class="flex-shrink-0 text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded-full">
+                ${{ rec.from_campaign.cpa|round(0)|int }}/lead
+              </span>
+            </div>
+            <div class="flex gap-3 mt-2 text-xs text-gray-500">
+              <span>${{ rec.from_campaign.daily_budget }}/day budget</span>
+              <span>${{ rec.from_campaign.cost|round(0)|int }} spent</span>
+            </div>
+          </div>
+
+          <!-- Arrow -->
+          <div class="flex items-center justify-center sm:flex-col gap-1 flex-shrink-0">
+            <div class="w-8 h-8 bg-indigo-50 rounded-full flex items-center justify-center">
+              <i class="fas fa-arrow-right text-indigo-600 text-sm sm:hidden"></i>
+              <i class="fas fa-arrow-down text-indigo-600 text-sm hidden sm:block"></i>
+            </div>
+            <span class="text-xs font-bold text-indigo-700">${{ rec.transfer_amount|int }}/day</span>
+          </div>
+
+          <!-- TO campaign -->
+          <div class="flex-1 bg-green-50 border border-green-100 rounded-lg p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs text-green-600 font-medium uppercase tracking-wide mb-0.5">To (efficient)</p>
+                <p class="text-sm font-semibold text-gray-900 truncate">{{ rec.to_campaign.name }}</p>
+              </div>
+              <span class="flex-shrink-0 text-xs font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                ${{ rec.to_campaign.cpa|round(0)|int }}/lead
+              </span>
+            </div>
+            <div class="flex gap-3 mt-2 text-xs text-gray-500">
+              <span>${{ rec.to_campaign.daily_budget }}/day budget</span>
+              {% if rec.to_campaign.budget_lost_is_pct > 0 %}
+              <span class="text-amber-600 font-medium">{{ rec.to_campaign.budget_lost_is_pct }}% IS lost to budget</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Estimated gain + reasoning -->
+        <div class="bg-gray-50 rounded-lg p-3 mb-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs text-gray-500">Estimated gain</span>
+            <span class="text-sm font-bold text-green-600">+{{ rec.estimated_gain }} leads/month</span>
+          </div>
+          <p class="text-xs text-gray-600">{{ rec.reasoning }}</p>
+        </div>
+
+        <!-- New budgets after change -->
+        <div class="flex gap-4 text-xs text-gray-500 mb-3">
+          <span>New {{ rec.from_campaign.name|truncate(20) }} budget: <strong class="text-gray-700">${{ rec.new_from_budget }}/day</strong></span>
+          <span>New {{ rec.to_campaign.name|truncate(20) }} budget: <strong class="text-gray-700">${{ rec.new_to_budget }}/day</strong></span>
+        </div>
+
+        <!-- Action button -->
+        <button
+          class="w-full sm:w-auto px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition min-h-11 btn-create-action"
+          data-from="{{ rec.from_campaign.id }}"
+          data-to="{{ rec.to_campaign.id }}"
+          data-transfer="{{ rec.transfer_amount }}"
+          data-rec="{{ loop.index }}"
+        >
+          <i class="fas fa-check-circle mr-1.5"></i> Create Budget Change
+        </button>
+        <div class="hidden mt-2 text-sm text-green-600 font-medium rec-success-{{ loop.index }}">
+          <i class="fas fa-check mr-1"></i> Added to AI Actions queue — review and apply in AI Control.
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Section 2: Zombie Campaigns -->
+  {% if analysis.zombie_campaigns %}
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-7 h-7 bg-red-100 rounded-full flex items-center justify-center">
+        <i class="fas fa-skull text-red-500 text-xs"></i>
+      </div>
+      <h2 class="text-base font-semibold text-gray-900">Pause These</h2>
+      <span class="text-xs text-gray-400 ml-auto">{{ analysis.zombie_campaigns|length }} campaign{% if analysis.zombie_campaigns|length != 1 %}s{% endif %}</span>
+    </div>
+    <p class="text-sm text-gray-500 mb-3">These campaigns are spending your budget with zero conversions.</p>
+
+    <!-- Mobile cards -->
+    <div class="space-y-3 sm:hidden">
+      {% for c in analysis.zombie_campaigns %}
+      <div class="bg-white border border-red-100 rounded-xl p-4">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <p class="text-sm font-semibold text-gray-900">{{ c.name }}</p>
+          <span class="text-xs bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full flex-shrink-0">0 conv</span>
+        </div>
+        <p class="text-xs text-gray-500 mb-3">{{ c.reason }}</p>
+        <button
+          class="w-full px-3 py-2.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-sm font-medium rounded-lg transition min-h-11 btn-pause-zombie"
+          data-campaign="{{ c.id }}"
+          data-name="{{ c.name }}"
+        >
+          <i class="fas fa-pause mr-1.5"></i> Queue Pause
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table class="min-w-full text-sm bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Campaign</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Spent (30d)</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Conversions</th>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Why pause</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for c in analysis.zombie_campaigns %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 font-medium text-gray-900">{{ c.name }}</td>
+            <td class="px-4 py-3 text-right text-red-600 font-medium">${{ c.cost|round(0)|int }}</td>
+            <td class="px-4 py-3 text-right"><span class="bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span></td>
+            <td class="px-4 py-3 text-gray-500 text-sm">{{ c.reason }}</td>
+            <td class="px-4 py-3 text-right">
+              <button
+                class="px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition btn-pause-zombie"
+                data-campaign="{{ c.id }}"
+                data-name="{{ c.name }}"
+              >Queue Pause</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Section 3: Underfunded Winners -->
+  {% if analysis.underfunded_winners %}
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center">
+        <i class="fas fa-rocket text-blue-500 text-xs"></i>
+      </div>
+      <h2 class="text-base font-semibold text-gray-900">These Need More Budget</h2>
+    </div>
+    <p class="text-sm text-gray-500 mb-3">These campaigns have strong CPAs but are losing impression share to budget limits.</p>
+
+    <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table class="min-w-full text-sm bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Campaign</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">CPA</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">IS Lost to Budget</th>
+            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Suggested Increase</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for c in analysis.underfunded_winners %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 font-medium text-gray-900">{{ c.name }}</td>
+            <td class="px-4 py-3 text-right text-green-600 font-medium">${{ c.cpa|round(0)|int }}</td>
+            <td class="px-4 py-3 text-right">
+              <span class="bg-amber-100 text-amber-700 text-xs font-medium px-2 py-0.5 rounded-full">{{ c.budget_lost_is_pct }}%</span>
+            </td>
+            <td class="px-4 py-3 text-right text-blue-600 font-medium">+${{ c.suggested_increase }}/day</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- All Campaigns (collapsed) -->
+  <section class="mb-8">
+    <button
+      id="toggle-all-campaigns"
+      class="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 mb-3 transition"
+    >
+      <i class="fas fa-chevron-right text-xs transition-transform" id="all-campaigns-chevron"></i>
+      All campaigns ({{ analysis.campaigns|length }})
+    </button>
+
+    <div id="all-campaigns-table" class="hidden">
+      <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <table class="min-w-full text-sm bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Campaign</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Daily Budget</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">30d Spend</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Conversions</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">CPA</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Efficiency</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Budget Limited?</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for c in analysis.campaigns|sort(attribute='cost', reverse=True) %}
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-3 font-medium text-gray-900 max-w-xs truncate">{{ c.name }}</td>
+              <td class="px-4 py-3 text-right text-gray-600">${{ c.daily_budget }}</td>
+              <td class="px-4 py-3 text-right text-gray-600">${{ c.cost|round(0)|int }}</td>
+              <td class="px-4 py-3 text-right text-gray-600">{{ c.conversions }}</td>
+              <td class="px-4 py-3 text-right font-medium {% if c.cpa %}{% if c.cpa < analysis.account_avg_cpa * 0.75 %}text-green-600{% elif c.cpa > analysis.account_avg_cpa * 1.5 %}text-red-600{% else %}text-gray-700{% endif %}{% else %}text-gray-400{% endif %}">
+                {% if c.cpa %}${{ c.cpa|round(0)|int }}{% else %}—{% endif %}
+              </td>
+              <td class="px-4 py-3 text-center">
+                {% if c.efficiency_tier == 'high' %}
+                  <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">High</span>
+                {% elif c.efficiency_tier == 'low' %}
+                  <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">Low</span>
+                {% elif c.efficiency_tier == 'medium' %}
+                  <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">Medium</span>
+                {% else %}
+                  <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">No data</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-center">
+                {% if c.is_budget_limited %}
+                  <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">Yes ({{ c.budget_lost_is_pct }}%)</span>
+                {% else %}
+                  <span class="text-gray-300 text-xs">No</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {% if not analysis.reallocation_recs and not analysis.zombie_campaigns and not analysis.underfunded_winners %}
+  <div class="bg-green-50 border border-green-200 rounded-xl p-6 text-center">
+    <i class="fas fa-circle-check text-green-500 text-2xl mb-2"></i>
+    <h3 class="font-semibold text-green-900 mb-1">Budget looks well-allocated</h3>
+    <p class="text-sm text-green-700">No significant reallocation opportunities found based on the last 30 days of data.</p>
+  </div>
+  {% endif %}
+
+  {% endif %} {# has_data #}
+</div>
+
+<script>
+(function () {
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+  // Toggle all campaigns table
+  const toggleBtn = document.getElementById('toggle-all-campaigns');
+  const allTable = document.getElementById('all-campaigns-table');
+  const chevron = document.getElementById('all-campaigns-chevron');
+  if (toggleBtn && allTable) {
+    toggleBtn.addEventListener('click', () => {
+      allTable.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-90');
+    });
+  }
+
+  // Create budget reallocation action
+  document.querySelectorAll('.btn-create-action').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const fromId = btn.dataset.from;
+      const toId = btn.dataset.to;
+      const transfer = parseFloat(btn.dataset.transfer);
+      const recIdx = btn.dataset.rec;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Creating...';
+
+      try {
+        const r = await fetch('/account/google/ads/budget-optimizer/create-action', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+          },
+          body: JSON.stringify({
+            from_campaign_id: fromId,
+            to_campaign_id: toId,
+            transfer_amount: transfer,
+          }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          btn.classList.add('hidden');
+          const success = document.querySelector(`.rec-success-${recIdx}`);
+          if (success) success.classList.remove('hidden');
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-exclamation-circle mr-1.5"></i> Error — try again';
+        }
+      } catch {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-exclamation-circle mr-1.5"></i> Error — try again';
+      }
+    });
+  });
+
+  // Pause zombie campaign
+  document.querySelectorAll('.btn-pause-zombie').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const campaignId = btn.dataset.campaign;
+      const name = btn.dataset.name;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Queueing...';
+
+      try {
+        const r = await fetch('/account/google/ads/budget-optimizer/pause-zombie', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+          },
+          body: JSON.stringify({ campaign_id: campaignId }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          btn.textContent = '✓ Queued in AI Actions';
+          btn.classList.add('opacity-60');
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Error — try again';
+        }
+      } catch {
+        btn.disabled = false;
+        btn.textContent = 'Error — try again';
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

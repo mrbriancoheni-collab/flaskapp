@@ -14,7 +14,7 @@
       <i class="fas fa-filter text-indigo-600 mr-2"></i>Search Term Patterns
     </h1>
     <p class="mt-1 text-sm text-gray-500">
-      Recurring themes across your search terms. Add a whole pattern as a negative in one click.
+      Recurring themes across your search terms. Add a whole pattern as a negative, or tell us to keep it.
     </p>
   </div>
 
@@ -44,7 +44,7 @@
     </div>
   </div>
 
-  {% if not analysis %}
+  {% if not analysis and not allowlisted %}
   <div class="bg-white rounded-xl border border-gray-200 px-6 py-12 text-center">
     <i class="fas fa-search text-4xl text-gray-300 mb-3"></i>
     <p class="font-semibold text-gray-700">No search term data yet</p>
@@ -57,34 +57,33 @@
 
     <div class="border-b border-gray-200 flex overflow-x-auto">
       <button onclick="showTab('negative')" id="tab-negative"
-        class="tab-btn flex-shrink-0 px-5 py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap">
-        <i class="fas fa-ban mr-1.5 text-red-500"></i>Suggested Negatives
+        class="tab-btn flex-shrink-0 px-4 py-3.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap">
+        <i class="fas fa-ban mr-1.5 text-red-500"></i>Block These
         <span class="ml-1.5 bg-red-100 text-red-700 text-xs px-1.5 py-0.5 rounded-full">{{ negatives | length }}</span>
       </button>
       <button onclick="showTab('review')" id="tab-review"
-        class="tab-btn flex-shrink-0 px-5 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
+        class="tab-btn flex-shrink-0 px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
         <i class="fas fa-eye mr-1.5 text-amber-500"></i>Review
         <span class="ml-1.5 bg-amber-100 text-amber-700 text-xs px-1.5 py-0.5 rounded-full">{{ reviews | length }}</span>
       </button>
       <button onclick="showTab('keep')" id="tab-keep"
-        class="tab-btn flex-shrink-0 px-5 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
+        class="tab-btn flex-shrink-0 px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
         <i class="fas fa-check mr-1.5 text-green-500"></i>Keep
         <span class="ml-1.5 bg-green-100 text-green-700 text-xs px-1.5 py-0.5 rounded-full">{{ keeps | length }}</span>
       </button>
+      <button onclick="showTab('allowed')" id="tab-allowed"
+        class="tab-btn flex-shrink-0 px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
+        <i class="fas fa-shield-halved mr-1.5 text-indigo-500"></i>Allowed
+        <span class="ml-1.5 bg-indigo-100 text-indigo-700 text-xs px-1.5 py-0.5 rounded-full">{{ allowlisted | length }}</span>
+      </button>
     </div>
 
-    {# ── Tab panels ── #}
-    {% for tab_id, items, empty_msg in [
-        ('negative', negatives, 'No patterns flagged as likely negatives.'),
-        ('review', reviews, 'Nothing needs review right now.'),
-        ('keep', keeps, 'No confirmed converting patterns yet.')
-      ] %}
-    <div id="panel-{{ tab_id }}" class="tab-panel {% if not loop.first %}hidden{% endif %}">
-
-      {% if not items %}
-      <div class="px-6 py-10 text-center text-sm text-gray-500">{{ empty_msg }}</div>
+    {# ── Suggested Negatives ── #}
+    <div id="panel-negative" class="tab-panel">
+      {% if not negatives %}
+      <div class="px-6 py-10 text-center text-sm text-gray-500">No patterns flagged as likely negatives.</div>
       {% else %}
-
+      {% include "google/components/_ngram_table.html" ignore missing %}
       {# Desktop table #}
       <div class="hidden sm:block overflow-x-auto">
         <table class="min-w-full text-sm divide-y divide-gray-100">
@@ -92,76 +91,239 @@
             <tr>
               <th class="px-4 py-3 text-left">Pattern</th>
               <th class="px-4 py-3 text-right">Appears in</th>
-              <th class="px-4 py-3 text-right">Total spend</th>
-              <th class="px-4 py-3 text-right">Conversions</th>
-              <th class="px-4 py-3 text-left">Examples</th>
-              <th class="px-4 py-3 text-right">Action</th>
+              <th class="px-4 py-3 text-right">Spend</th>
+              <th class="px-4 py-3 text-right">Conv</th>
+              <th class="px-4 py-3 text-left">Why flagged</th>
+              <th class="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-50">
-            {% for item in items %}
-            <tr class="hover:bg-gray-50 transition-colors" id="row-{{ item.ngram | replace(' ', '_') | replace('"', '') }}">
+            {% for item in negatives %}
+            <tr class="hover:bg-gray-50 transition-colors" id="row-{{ item.ngram | replace(' ', '_') }}">
               <td class="px-4 py-3 font-mono font-semibold text-gray-900">
                 {% if item.is_bigram %}<span class="text-indigo-600">"{{ item.ngram }}"</span>
                 {% else %}<span>{{ item.ngram }}</span>{% endif %}
+                {% if item.is_context_alert %}
+                <span class="ml-1.5 inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">
+                  <i class="fas fa-triangle-exclamation text-xs"></i>Context alert
+                </span>
+                {% endif %}
               </td>
-              <td class="px-4 py-3 text-right text-gray-700">{{ item.count }} terms</td>
+              <td class="px-4 py-3 text-right text-gray-700">{{ item.count }}</td>
               <td class="px-4 py-3 text-right font-semibold
                 {% if item.total_cost > 50 %}text-red-600{% elif item.total_cost > 10 %}text-amber-600{% else %}text-gray-700{% endif %}">
                 ${{ "%.2f" | format(item.total_cost) }}
               </td>
               <td class="px-4 py-3 text-right text-gray-700">{{ item.total_conversions }}</td>
-              <td class="px-4 py-3 text-xs text-gray-500 max-w-xs truncate">
-                {{ item.example_terms | join(", ") }}
-              </td>
+              <td class="px-4 py-3 text-xs text-gray-500 max-w-xs">{{ item.reason_note }}</td>
               <td class="px-4 py-3 text-right">
-                {% if tab_id != 'keep' %}
-                <button
-                  onclick="addNegative('{{ item.ngram }}', this)"
-                  class="add-neg-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all min-h-[36px]">
-                  <i class="fas fa-ban text-xs"></i>Add Negative
-                </button>
-                {% else %}
-                <span class="inline-flex items-center gap-1 text-xs text-green-700 font-medium">
-                  <i class="fas fa-check-circle"></i>Converting
-                </span>
-                {% endif %}
+                <div class="flex items-center justify-end gap-2">
+                  <button onclick="keepTerm('{{ item.ngram }}', this)"
+                    class="keep-btn inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-200 active:scale-95 transition-all min-h-[36px]">
+                    <i class="fas fa-shield-halved text-xs"></i>Keep
+                  </button>
+                  <button onclick="addNegative('{{ item.ngram }}', this)"
+                    class="add-neg-btn inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all min-h-[36px]">
+                    <i class="fas fa-ban text-xs"></i>Block
+                  </button>
+                </div>
               </td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-
       {# Mobile cards #}
       <div class="sm:hidden divide-y divide-gray-100">
-        {% for item in items %}
-        <div class="px-4 py-4" id="card-{{ item.ngram | replace(' ', '_') | replace('"', '') }}">
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <div>
-              <span class="font-mono font-bold text-gray-900">
-                {% if item.is_bigram %}"{{ item.ngram }}"{% else %}{{ item.ngram }}{% endif %}
-              </span>
-              <div class="text-xs text-gray-500 mt-0.5">
-                {{ item.count }} terms &middot; ${{ "%.2f" | format(item.total_cost) }} spend &middot; {{ item.total_conversions }} conv
+        {% for item in negatives %}
+        <div class="px-4 py-4" id="card-{{ item.ngram | replace(' ', '_') }}">
+          <div class="flex items-start justify-between gap-3 mb-1">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono font-bold text-gray-900">
+                  {% if item.is_bigram %}"{{ item.ngram }}"{% else %}{{ item.ngram }}{% endif %}
+                </span>
+                {% if item.is_context_alert %}
+                <span class="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">
+                  <i class="fas fa-triangle-exclamation text-xs"></i>Check offer
+                </span>
+                {% endif %}
               </div>
+              <p class="text-xs text-gray-500 mt-0.5">{{ item.count }} terms &middot; ${{ "%.2f" | format(item.total_cost) }} &middot; {{ item.reason_note }}</p>
             </div>
-            {% if tab_id != 'keep' %}
-            <button
-              onclick="addNegative('{{ item.ngram }}', this)"
-              class="add-neg-btn flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 active:scale-95 min-h-[44px]">
+          </div>
+          <div class="flex gap-2 mt-2">
+            <button onclick="keepTerm('{{ item.ngram }}', this)"
+              class="keep-btn flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 bg-gray-100 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-200 min-h-[44px]">
+              <i class="fas fa-shield-halved text-xs"></i>Keep
+            </button>
+            <button onclick="addNegative('{{ item.ngram }}', this)"
+              class="add-neg-btn flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 min-h-[44px]">
               <i class="fas fa-ban text-xs"></i>Block
             </button>
-            {% endif %}
           </div>
-          <p class="text-xs text-gray-400 truncate">{{ item.example_terms | join(", ") }}</p>
         </div>
         {% endfor %}
       </div>
-
       {% endif %}
     </div>
-    {% endfor %}
+
+    {# ── Review ── #}
+    <div id="panel-review" class="tab-panel hidden">
+      {% if not reviews %}
+      <div class="px-6 py-10 text-center text-sm text-gray-500">Nothing needs review right now.</div>
+      {% else %}
+      <div class="hidden sm:block overflow-x-auto">
+        <table class="min-w-full text-sm divide-y divide-gray-100">
+          <thead class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Pattern</th>
+              <th class="px-4 py-3 text-right">Appears in</th>
+              <th class="px-4 py-3 text-right">Spend</th>
+              <th class="px-4 py-3 text-right">Conv</th>
+              <th class="px-4 py-3 text-left">Note</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for item in reviews %}
+            <tr class="hover:bg-gray-50 transition-colors" id="row-{{ item.ngram | replace(' ', '_') }}">
+              <td class="px-4 py-3 font-mono font-semibold text-gray-900">
+                {% if item.is_bigram %}<span class="text-indigo-600">"{{ item.ngram }}"</span>
+                {% else %}<span>{{ item.ngram }}</span>{% endif %}
+                {% if item.is_context_alert %}
+                <span class="ml-1.5 inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">
+                  <i class="fas fa-triangle-exclamation text-xs"></i>Context alert
+                </span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-right text-gray-700">{{ item.count }}</td>
+              <td class="px-4 py-3 text-right font-semibold text-gray-700">${{ "%.2f" | format(item.total_cost) }}</td>
+              <td class="px-4 py-3 text-right text-gray-700">{{ item.total_conversions }}</td>
+              <td class="px-4 py-3 text-xs text-gray-500 max-w-xs">{{ item.reason_note }}</td>
+              <td class="px-4 py-3 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button onclick="keepTerm('{{ item.ngram }}', this)"
+                    class="keep-btn inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-200 active:scale-95 transition-all min-h-[36px]">
+                    <i class="fas fa-shield-halved text-xs"></i>Keep
+                  </button>
+                  <button onclick="addNegative('{{ item.ngram }}', this)"
+                    class="add-neg-btn inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 active:scale-95 transition-all min-h-[36px]">
+                    <i class="fas fa-ban text-xs"></i>Block
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="sm:hidden divide-y divide-gray-100">
+        {% for item in reviews %}
+        <div class="px-4 py-4" id="card-{{ item.ngram | replace(' ', '_') }}">
+          <div class="flex-1 min-w-0 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-mono font-bold text-gray-900">
+                {% if item.is_bigram %}"{{ item.ngram }}"{% else %}{{ item.ngram }}{% endif %}
+              </span>
+              {% if item.is_context_alert %}
+              <span class="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">
+                <i class="fas fa-triangle-exclamation text-xs"></i>Check offer
+              </span>
+              {% endif %}
+            </div>
+            <p class="text-xs text-gray-500 mt-0.5">{{ item.count }} terms &middot; ${{ "%.2f" | format(item.total_cost) }} &middot; {{ item.reason_note }}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="keepTerm('{{ item.ngram }}', this)"
+              class="keep-btn flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 bg-gray-100 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-200 min-h-[44px]">
+              <i class="fas fa-shield-halved text-xs"></i>Keep
+            </button>
+            <button onclick="addNegative('{{ item.ngram }}', this)"
+              class="add-neg-btn flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 bg-red-600 text-white text-xs font-semibold rounded-lg hover:bg-red-700 min-h-[44px]">
+              <i class="fas fa-ban text-xs"></i>Block
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {# ── Keep (converting) ── #}
+    <div id="panel-keep" class="tab-panel hidden">
+      {% if not keeps %}
+      <div class="px-6 py-10 text-center text-sm text-gray-500">No confirmed converting patterns yet.</div>
+      {% else %}
+      <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <table class="min-w-full text-sm divide-y divide-gray-100">
+          <thead class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Pattern</th>
+              <th class="px-4 py-3 text-right">Appears in</th>
+              <th class="px-4 py-3 text-right">Spend</th>
+              <th class="px-4 py-3 text-right">Conv</th>
+              <th class="px-4 py-3 text-right">CPA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for item in keeps %}
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-4 py-3 font-mono font-semibold text-gray-900">
+                {% if item.is_bigram %}<span class="text-indigo-600">"{{ item.ngram }}"</span>
+                {% else %}<span>{{ item.ngram }}</span>{% endif %}
+                <span class="ml-1.5 text-xs text-green-700 font-medium"><i class="fas fa-check-circle"></i> Converting</span>
+              </td>
+              <td class="px-4 py-3 text-right text-gray-700">{{ item.count }}</td>
+              <td class="px-4 py-3 text-right text-gray-700">${{ "%.2f" | format(item.total_cost) }}</td>
+              <td class="px-4 py-3 text-right text-green-700 font-semibold">{{ item.total_conversions }}</td>
+              <td class="px-4 py-3 text-right text-gray-700">
+                {% if item.cost_per_conv %}${{ "%.2f" | format(item.cost_per_conv) }}{% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+
+    {# ── Allowed Terms ── #}
+    <div id="panel-allowed" class="tab-panel hidden">
+      {% if not allowlisted %}
+      <div class="px-6 py-10 text-center">
+        <i class="fas fa-shield-halved text-3xl text-gray-300 mb-3"></i>
+        <p class="font-semibold text-gray-700">No terms on your allow-list</p>
+        <p class="text-sm text-gray-500 mt-1">When you click "Keep" on a pattern, it moves here and we'll never suggest blocking it again.</p>
+      </div>
+      {% else %}
+      <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <table class="min-w-full text-sm divide-y divide-gray-100">
+          <thead class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Pattern</th>
+              <th class="px-4 py-3 text-left">Reason</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for item in allowlisted %}
+            <tr class="hover:bg-gray-50 transition-colors" id="allow-row-{{ item.ngram | replace(' ', '_') }}">
+              <td class="px-4 py-3 font-mono font-semibold text-indigo-700">"{{ item.ngram }}"</td>
+              <td class="px-4 py-3 text-xs text-gray-500">{{ item.reason or "Manually kept" }}</td>
+              <td class="px-4 py-3 text-right">
+                <button onclick="removeAllow('{{ item.ngram }}', this)"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-lg hover:bg-red-50 hover:text-red-600 active:scale-95 transition-all min-h-[36px]">
+                  <i class="fas fa-xmark text-xs"></i>Remove
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
 
   </div>
   {% endif %}
@@ -186,6 +348,20 @@ function showTab(tab) {
   document.getElementById('panel-' + tab).classList.remove('hidden');
 }
 
+function _rowKey(ngram) {
+  return ngram.replace(/ /g, '_').replace(/"/g, '');
+}
+
+function _hideItem(ngram) {
+  const key = _rowKey(ngram);
+  setTimeout(() => {
+    const row = document.getElementById('row-' + key);
+    const card = document.getElementById('card-' + key);
+    if (row) row.style.opacity = '0.3';
+    if (card) card.style.opacity = '0.3';
+  }, 600);
+}
+
 async function addNegative(ngram, btn) {
   const origHtml = btn.innerHTML;
   btn.disabled = true;
@@ -202,13 +378,63 @@ async function addNegative(ngram, btn) {
       btn.classList.remove('bg-red-600', 'hover:bg-red-700');
       btn.classList.add('bg-green-600', 'cursor-default');
       showToast(`Blocked "${ngram}" across ${data.added} search terms`);
-      // Hide the row after a moment
-      setTimeout(() => {
-        const row = document.getElementById('row-' + ngram.replace(/ /g, '_'));
-        const card = document.getElementById('card-' + ngram.replace(/ /g, '_'));
-        if (row) row.style.opacity = '0.3';
-        if (card) card.style.opacity = '0.3';
-      }, 800);
+      _hideItem(ngram);
+    } else {
+      btn.innerHTML = origHtml;
+      btn.disabled = false;
+      showToast('Error: ' + (data.error || 'Unknown error'), true);
+    }
+  } catch (e) {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+    showToast('Request failed', true);
+  }
+}
+
+async function keepTerm(ngram, btn) {
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i>';
+  try {
+    const r = await fetch('/account/google/ads/ngrams/allow-ngram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ ngram, reason: 'Manually kept' }),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      btn.innerHTML = '<i class="fas fa-check text-xs"></i> Kept';
+      btn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'text-gray-700');
+      btn.classList.add('bg-indigo-100', 'text-indigo-700', 'cursor-default');
+      showToast(`"${ngram}" added to your allow-list — we won't flag it again`);
+      _hideItem(ngram);
+    } else {
+      btn.innerHTML = origHtml;
+      btn.disabled = false;
+      showToast('Error: ' + (data.error || 'Unknown error'), true);
+    }
+  } catch (e) {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+    showToast('Request failed', true);
+  }
+}
+
+async function removeAllow(ngram, btn) {
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i>';
+  try {
+    const r = await fetch('/account/google/ads/ngrams/remove-allow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ ngram }),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      showToast(`"${ngram}" removed from allow-list`);
+      const row = document.getElementById('allow-row-' + _rowKey(ngram));
+      if (row) { row.style.opacity = '0.3'; setTimeout(() => row.remove(), 600); }
     } else {
       btn.innerHTML = origHtml;
       btn.disabled = false;

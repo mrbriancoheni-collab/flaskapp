@@ -121,6 +121,20 @@
             <p class="text-base font-bold text-gray-900">{% if gads.cpa %}${{ "{:,.0f}".format(gads.cpa) }}{% else %}—{% endif %}</p>
           </div>
         </div>
+        {% if gads.pacing_issues or gads.wasted_spend %}
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% if gads.pacing_issues %}
+          <span class="text-xs px-2 py-1 rounded-full bg-amber-50 text-amber-700 font-medium">
+            <i class="fa-solid fa-gauge-high mr-1"></i>{{ gads.pacing_issues }} pacing issue{{ 's' if gads.pacing_issues > 1 }}
+          </span>
+          {% endif %}
+          {% if gads.wasted_spend > 0 %}
+          <span class="text-xs px-2 py-1 rounded-full bg-red-50 text-red-700 font-medium">
+            <i class="fa-solid fa-filter mr-1"></i>${{ "{:,.0f}".format(gads.wasted_spend) }} wasted
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
         {% if has_endpoint('google_bp.ads_performance') %}
         <a href="{{ url_for('google_bp.ads_performance') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
           View Google Ads <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -192,7 +206,9 @@
             <span class="font-semibold text-sm">Local Services Ads</span>
           </div>
           {% if lsa.connected %}
-            {% if lsa.health == 'attention' %}
+            {% if lsa.health == 'critical' %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
+            {% elif lsa.health == 'attention' %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Attention</span>
             {% else %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
@@ -203,10 +219,16 @@
         </div>
 
         {% if lsa.connected %}
-        <div class="grid grid-cols-2 gap-2 text-center">
+        <div class="grid grid-cols-3 gap-2 text-center">
           <div>
             <p class="text-xs text-gray-500">Leads (30d)</p>
             <p class="text-base font-bold text-gray-900">{{ lsa.leads_30d }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">Disputes</p>
+            <p class="text-base font-bold {% if lsa.disputes > 0 %}text-red-600{% else %}text-green-700{% endif %}">
+              {% if lsa.disputes > 0 %}{{ lsa.disputes }}{% else %}None{% endif %}
+            </p>
           </div>
           <div>
             <p class="text-xs text-gray-500">Status</p>
@@ -265,6 +287,13 @@
             <p class="text-base font-bold {% if gmb.unanswered > 0 %}text-amber-600{% else %}text-green-700{% endif %}">{{ gmb.unanswered }}</p>
           </div>
         </div>
+        {% if gmb.days_since_post is not none %}
+        <p class="mt-2 text-xs {% if gmb.days_since_post > 14 %}text-amber-600 font-semibold{% else %}text-gray-400{% endif %}">
+          <i class="fa-solid fa-calendar-days mr-1"></i>
+          Last post: {{ gmb.days_since_post }} day{{ 's' if gmb.days_since_post != 1 }} ago
+          {% if gmb.days_since_post > 14 %} — post now{% endif %}
+        </p>
+        {% endif %}
         {% if has_endpoint('gmb_bp.reviews') %}
         <a href="{{ url_for('gmb_bp.reviews') }}" class="mt-3 flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-10 touch-target">
           Manage Reviews <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -301,29 +330,26 @@
         </div>
 
         {% if seo.connected %}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div>
-            <p class="text-xs text-gray-500">Health Score</p>
-            <p class="text-base font-bold
-              {% if seo.health_score >= 75 %}text-green-700{% elif seo.health_score >= 50 %}text-amber-600{% else %}text-red-600{% endif %}">
-              {{ seo.health_score }}/100
-            </p>
-          </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
           {% if seo.gsc_clicks is not none %}
           <div>
-            <p class="text-xs text-gray-500">GSC Clicks</p>
+            <p class="text-xs text-gray-500">GSC Clicks (30d)</p>
             <p class="text-base font-bold text-gray-900">{{ "{:,}".format(seo.gsc_clicks) }}</p>
           </div>
           {% endif %}
           {% if seo.avg_position %}
           <div>
             <p class="text-xs text-gray-500">Avg Position</p>
-            <p class="text-base font-bold text-gray-900">#{{ seo.avg_position }}</p>
+            <p class="text-base font-bold {% if seo.avg_position <= 10 %}text-green-700{% elif seo.avg_position <= 20 %}text-amber-600{% else %}text-red-600{% endif %}">
+              #{{ seo.avg_position }}
+            </p>
           </div>
           {% endif %}
           <div>
-            <p class="text-xs text-gray-500">Broken Links</p>
-            <p class="text-base font-bold {% if seo.broken_links > 0 %}text-red-600{% else %}text-green-700{% endif %}">{{ seo.broken_links }}</p>
+            <p class="text-xs text-gray-500">Stale Pages</p>
+            <p class="text-base font-bold {% if seo.stale_pages > 5 %}text-amber-600{% else %}text-green-700{% endif %}">
+              {{ seo.stale_pages }}
+            </p>
           </div>
         </div>
         {% if has_endpoint('seo_bp.index') %}

@@ -133,6 +133,7 @@
             <i class="fa-brands fa-google text-blue-600"></i>
             <span class="font-semibold text-sm">Google Ads</span>
           </div>
+          <div class="flex items-center gap-1">
           {% if gads.connected %}
             {% if gads.health == 'critical' %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
@@ -141,9 +142,14 @@
             {% else %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
             {% endif %}
+            {% set trend = health_trends.get('gads', 'unknown') %}
+            {% if trend == 'improving' %}<span class="text-xs text-green-600 font-semibold" title="Improving over last 4 weeks">↑</span>
+            {% elif trend == 'declining' %}<span class="text-xs text-red-600 font-semibold" title="Declining over last 4 weeks">↓</span>
+            {% elif trend == 'stable' %}<span class="text-xs text-gray-400" title="Stable over last 4 weeks">→</span>{% endif %}
           {% else %}
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
           {% endif %}
+          </div>
         </div>
 
         {% if gads.connected %}
@@ -197,15 +203,21 @@
             <i class="fa-brands fa-facebook text-blue-700"></i>
             <span class="font-semibold text-sm">Facebook Ads</span>
           </div>
+          <div class="flex items-center gap-1">
           {% if fb.connected %}
             {% if fb.health == 'attention' %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Attention</span>
             {% else %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
             {% endif %}
+            {% set trend = health_trends.get('facebook', 'unknown') %}
+            {% if trend == 'improving' %}<span class="text-xs text-green-600 font-semibold" title="Improving">↑</span>
+            {% elif trend == 'declining' %}<span class="text-xs text-red-600 font-semibold" title="Declining">↓</span>
+            {% elif trend == 'stable' %}<span class="text-xs text-gray-400" title="Stable">→</span>{% endif %}
           {% else %}
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
           {% endif %}
+          </div>
         </div>
 
         {% if fb.connected %}
@@ -245,6 +257,7 @@
             <i class="fa-solid fa-shield-halved text-indigo-600"></i>
             <span class="font-semibold text-sm">Local Services Ads</span>
           </div>
+          <div class="flex items-center gap-1">
           {% if lsa.connected %}
             {% if lsa.health == 'critical' %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
@@ -253,9 +266,14 @@
             {% else %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
             {% endif %}
+            {% set trend = health_trends.get('lsa', 'unknown') %}
+            {% if trend == 'improving' %}<span class="text-xs text-green-600 font-semibold" title="Improving">↑</span>
+            {% elif trend == 'declining' %}<span class="text-xs text-red-600 font-semibold" title="Declining">↓</span>
+            {% elif trend == 'stable' %}<span class="text-xs text-gray-400" title="Stable">→</span>{% endif %}
           {% else %}
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
           {% endif %}
+          </div>
         </div>
 
         {% if lsa.connected %}
@@ -299,6 +317,7 @@
             <i class="fa-solid fa-store text-orange-500"></i>
             <span class="font-semibold text-sm">Business Profile</span>
           </div>
+          <div class="flex items-center gap-1">
           {% if gmb.connected %}
             {% if gmb.health == 'critical' %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Critical</span>
@@ -307,9 +326,14 @@
             {% else %}
               <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">Healthy</span>
             {% endif %}
+            {% set trend = health_trends.get('gmb', 'unknown') %}
+            {% if trend == 'improving' %}<span class="text-xs text-green-600 font-semibold" title="Improving">↑</span>
+            {% elif trend == 'declining' %}<span class="text-xs text-red-600 font-semibold" title="Declining">↓</span>
+            {% elif trend == 'stable' %}<span class="text-xs text-gray-400" title="Stable">→</span>{% endif %}
           {% else %}
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Not Connected</span>
           {% endif %}
+          </div>
         </div>
 
         {% if gmb.connected %}

@@ -377,6 +377,7 @@ def generate_briefing(aid: int) -> dict:
         "pending_actions_count": pending,
         "best_campaign": best_camp_out,
         "top_campaigns": top_campaigns,
+        "top_term_to_block": dynamic.get("top_term_to_block"),
     }
 
 
@@ -413,6 +414,19 @@ def _build_email_html(briefing: dict) -> str:
           <td style="padding:8px 12px;border-bottom:1px solid #f3f4f6;font-size:13px;color:#374151;text-align:right;">{int(c['conversions'])}</td>
           <td style="padding:8px 12px;border-bottom:1px solid #f3f4f6;font-size:13px;color:#374151;text-align:right;">{cpa_str}</td>
         </tr>"""
+
+    top_term_block = ""
+    top_term = briefing.get("top_term_to_block")
+    if top_term:
+        top_term_block = f"""
+  <tr><td style="padding:0 32px 4px;">
+    <div style="border-left:4px solid #7c3aed;padding:14px 16px;background:#faf5ff;border-radius:0 6px 6px 0;margin-bottom:12px;">
+      <div style="font-size:11px;color:#6d28d9;text-transform:uppercase;font-weight:600;letter-spacing:.5px;margin-bottom:4px;">&#128683; Top Search Term to Block</div>
+      <div style="font-size:15px;font-weight:600;color:#4c1d95;">"{top_term['term']}"</div>
+      <div style="font-size:13px;color:#374151;margin-top:4px;">Cost ${top_term['cost']:.2f} with zero conversions. Add as a negative keyword to stop wasted spend.</div>
+      <a href="{base_url}/account/google/ads/ngrams" style="display:inline-block;margin-top:10px;background:#7c3aed;color:#fff;padding:6px 16px;border-radius:4px;font-size:13px;text-decoration:none;font-weight:600;">Block It →</a>
+    </div>
+  </td></tr>"""
 
     pending_banner = ""
     if briefing.get("pending_actions_count", 0) > 0:
@@ -494,6 +508,9 @@ def _build_email_html(briefing: dict) -> str:
     </div>
 
   </td></tr>
+
+  <!-- Top term to block -->
+  {top_term_block}
 
   <!-- Pending actions -->
   {pending_banner}

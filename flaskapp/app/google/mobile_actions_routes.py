@@ -5,6 +5,11 @@ from sqlalchemy import text
 from app import db
 from app.auth.utils import current_account_id
 
+try:
+    from app.services.learning_service import record_feedback as _record_feedback
+except Exception:
+    def _record_feedback(*a, **kw): pass
+
 mobile_actions_bp = Blueprint("mobile_actions_bp", __name__, url_prefix="/account/google/ads/review")
 
 
@@ -66,7 +71,18 @@ def review_index():
 @login_required
 def review_approve(action_id: int):
     aid = current_account_id()
+    try:
+        atype = db.session.execute(
+            text("SELECT action_type FROM ai_actions WHERE id=:id AND account_id=:aid"),
+            {"id": action_id, "aid": aid},
+        ).scalar() or "unknown"
+    except Exception:
+        atype = "unknown"
     _approve(action_id, aid)
+    try:
+        _record_feedback(aid, atype, "approved")
+    except Exception:
+        pass
     remaining = len(_get_pending(aid))
     return jsonify(ok=True, remaining=remaining)
 
@@ -75,7 +91,18 @@ def review_approve(action_id: int):
 @login_required
 def review_dismiss(action_id: int):
     aid = current_account_id()
+    try:
+        atype = db.session.execute(
+            text("SELECT action_type FROM ai_actions WHERE id=:id AND account_id=:aid"),
+            {"id": action_id, "aid": aid},
+        ).scalar() or "unknown"
+    except Exception:
+        atype = "unknown"
     _dismiss(action_id, aid)
+    try:
+        _record_feedback(aid, atype, "dismissed")
+    except Exception:
+        pass
     remaining = len(_get_pending(aid))
     return jsonify(ok=True, remaining=remaining)
 

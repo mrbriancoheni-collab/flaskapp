@@ -12,10 +12,18 @@ from sqlalchemy import text
 from app.auth.utils import current_account_id
 from app.extensions import db
 
-# Issue tracker — imported lazily so startup works even if table not yet created
+# Lazy service imports — tables auto-created on first call
 def _tracker():
     from app.services import issue_tracker
     return issue_tracker
+
+def _baselines():
+    from app.services import baseline_service
+    return baseline_service
+
+def _health_svc():
+    from app.services import health_history_service
+    return health_history_service
 
 command_center_bp = Blueprint(
     "command_center_bp",
@@ -350,6 +358,14 @@ def _write_issues_to_tracker(
 
         # ── Google Ads ────────────────────────────────────────────────────
         if gads.get("connected"):
+            # Recalculate baselines if stale (weekly cadence)
+            try:
+                bs = _baselines()
+                if bs.needs_recalculation(aid):
+                    bs.recalculate_baselines(aid)
+            except Exception:
+                bs = None
+
             if gads.get("health") == "critical":
                 t.upsert_issue(aid, source="gads", issue_type="zero_conversions",
                     level="critical", title="Google Ads: zero conversions while spending",
@@ -357,6 +373,24 @@ def _write_issues_to_tracker(
                     cta_label="Check Tracking", cta_url="/account/google/ads/pacing")
             else:
                 t.resolve_issue(aid, source="gads", issue_type="zero_conversions")
+
+            # Baseline-aware CPA spike detection (fires even when convs > 0)
+            try:
+                if bs and gads.get("cpa"):
+                    anom = bs.is_anomaly(aid, "gads_weekly_cpa", gads["cpa"],
+                                         threshold_std=2.0, direction="high")
+                    if anom["anomaly"]:
+                        pct_above = round((gads["cpa"] / anom["baseline_mean"] - 1) * 100)
+                        t.upsert_issue(aid, source="gads", issue_type="cpa_spike",
+                            level=anom["severity"],
+                            title=f"CPA is {pct_above}% above your normal — ${gads['cpa']:,.0f} vs ${anom['baseline_mean']:,.0f} avg",
+                            body=f"This week's cost per conversion is significantly higher than your 90-day baseline. Review bids, landing pages, and search term quality.",
+                            cta_label="Review Campaigns", cta_url="/account/google/ads",
+                            metadata={"cpa": gads["cpa"], "baseline": anom["baseline_mean"], "z": anom["z_score"]})
+                    else:
+                        t.resolve_issue(aid, source="gads", issue_type="cpa_spike")
+            except Exception:
+                pass
 
             if gads.get("dead_campaigns", 0) > 0:
                 n = gads["dead_campaigns"]
@@ -515,6 +549,22 @@ def index():
         current_app.logger.warning("Command center tracker error: %s", exc)
         alerts = []
 
+    # Record today's health snapshot and compute 4-week trends
+    try:
+        hs = _health_svc()
+        tool_statuses = {
+            "gads":     gads.get("health", "not_connected") if gads.get("connected") else "not_connected",
+            "facebook": fb.get("health",   "not_connected") if fb.get("connected")   else "not_connected",
+            "lsa":      lsa.get("health",  "not_connected") if lsa.get("connected")  else "not_connected",
+            "gmb":      gmb.get("health",  "not_connected") if gmb.get("connected")  else "not_connected",
+            "seo":      seo.get("health",  "not_connected") if seo.get("connected")  else "not_connected",
+        }
+        hs.record_snapshot(aid, tool_statuses)
+        health_trends = hs.get_trends(aid)
+    except Exception as exc:
+        current_app.logger.debug("health trends error: %s", exc)
+        health_trends = {}
+
     return render_template(
         "account/command_center.html",
         gads=gads,
@@ -525,6 +575,7 @@ def index():
         pending_actions=pending,
         alerts=alerts,
         roi=roi,
+        health_trends=health_trends,
     )
 
 

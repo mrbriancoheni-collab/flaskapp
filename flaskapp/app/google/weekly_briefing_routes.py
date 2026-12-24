@@ -107,6 +107,145 @@ def _business_name(aid: int) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Dynamic brief — metric-mover analysis
+# ---------------------------------------------------------------------------
+
+def _build_dynamic_brief(aid: int) -> dict:
+    """Compare this 7-day window vs prior 7-day window; return narrative win/fix/watch."""
+    today      = date.today()
+    this_start = today - timedelta(days=7)
+    prev_start = today - timedelta(days=14)
+    prev_end   = today - timedelta(days=8)
+
+    def _period(start, end):
+        try:
+            row = db.session.execute(text("""
+                SELECT
+                    SUM(d.cost_micros)/1000000 AS spend,
+                    SUM(d.conversions)         AS convs,
+                    SUM(d.clicks)              AS clicks,
+                    SUM(d.impressions)         AS impr
+                FROM gads_stats_daily d
+                JOIN ads_campaigns c ON c.id = d.entity_id
+                WHERE c.account_id = :aid
+                  AND d.entity_type = 'campaign'
+                  AND d.date BETWEEN :start AND :end
+            """), {"aid": aid, "start": str(start), "end": str(end)}).fetchone()
+            if not row or row[0] is None:
+                return None
+            spend  = float(row[0] or 0)
+            convs  = float(row[1] or 0)
+            clicks = int(row[2] or 0)
+            impr   = int(row[3] or 0)
+            return {
+                "spend": round(spend, 2),
+                "convs": convs,
+                "cpa":   round(spend / convs, 2) if convs > 0 else None,
+                "ctr":   round(clicks / impr * 100, 2) if impr > 0 else 0.0,
+                "clicks": clicks,
+                "impr":  impr,
+            }
+        except Exception:
+            return None
+
+    this_w  = _period(this_start, today)
+    prior_w = _period(prev_start, prev_end)
+
+    def _pct(new_v, old_v):
+        if old_v is None or old_v == 0:
+            return None
+        return round((new_v - old_v) / abs(old_v) * 100, 1)
+
+    movers = []
+    if this_w and prior_w:
+        for metric, new_v, old_v, bad_dir in [
+            ("conversions", this_w["convs"],  prior_w["convs"],  "low"),
+            ("CPA",         this_w["cpa"],     prior_w["cpa"],    "high"),
+            ("CTR",         this_w["ctr"],     prior_w["ctr"],    "low"),
+            ("spend",       this_w["spend"],   prior_w["spend"],  None),
+            ("impressions", this_w["impr"],    prior_w["impr"],   "low"),
+        ]:
+            if new_v is None or old_v is None:
+                continue
+            pct = _pct(new_v, old_v)
+            if pct is None:
+                continue
+            movers.append({"metric": metric, "pct": pct, "new": new_v, "old": old_v, "bad_dir": bad_dir})
+
+    wins    = [m for m in movers if (m["bad_dir"] == "low"  and m["pct"] >  5)
+                                 or (m["bad_dir"] == "high" and m["pct"] < -5)]
+    issues  = [m for m in movers if (m["bad_dir"] == "low"  and m["pct"] < -5)
+                                 or (m["bad_dir"] == "high" and m["pct"] >  5)]
+    watches = [m for m in movers if 2 < abs(m["pct"]) <= 5]
+
+    wins.sort(key=lambda m: abs(m["pct"]),   reverse=True)
+    issues.sort(key=lambda m: abs(m["pct"]), reverse=True)
+
+    def _narrative(m) -> dict:
+        dirword = "up" if m["pct"] > 0 else "down"
+        pct_abs = abs(m["pct"])
+        metric  = m["metric"]
+        if metric == "CPA":
+            if m["pct"] > 0:
+                return {"headline": f"CPA jumped {pct_abs:.0f}% — cost per conversion rising",
+                        "detail": f"CPA went from ${m['old']:,.0f} to ${m['new']:,.0f}. Review bidding and landing pages.",
+                        "metric": metric, "change_pct": m["pct"]}
+            else:
+                return {"headline": f"CPA dropped {pct_abs:.0f}% — getting more efficient",
+                        "detail": f"CPA improved from ${m['old']:,.0f} to ${m['new']:,.0f}.",
+                        "metric": metric, "change_pct": m["pct"]}
+        if metric == "conversions":
+            return {"headline": f"Conversions {dirword} {pct_abs:.0f}% week-over-week",
+                    "detail": f"{m['new']:.0f} conversions this week vs {m['old']:.0f} last week.",
+                    "metric": metric, "change_pct": m["pct"]}
+        if metric == "CTR":
+            return {"headline": f"Click-through rate {dirword} {pct_abs:.0f}%",
+                    "detail": f"CTR moved from {m['old']:.2f}% to {m['new']:.2f}%. "
+                              f"{'Ads may be losing relevance.' if m['pct'] < 0 else 'Ad copy is resonating.'}",
+                    "metric": metric, "change_pct": m["pct"]}
+        if metric == "impressions":
+            return {"headline": f"Impressions {dirword} {pct_abs:.0f}%",
+                    "detail": "Check for disapproved ads or bid drops if impressions fell without pausing campaigns.",
+                    "metric": metric, "change_pct": m["pct"]}
+        return {"headline": f"{metric.title()} {dirword} {pct_abs:.0f}%",
+                "detail": f"Changed from {m['old']:,.1f} to {m['new']:,.1f}.",
+                "metric": metric, "change_pct": m["pct"]}
+
+    win   = _narrative(wins[0])    if wins    else None
+    fix   = _narrative(issues[0])  if issues  else None
+    watch = _narrative(watches[0]) if watches else None
+
+    # Top search term to block (most spend, zero conversions, not yet negated)
+    top_term = None
+    try:
+        r = db.session.execute(text("""
+            SELECT st.search_term, SUM(st.cost_micros)/1000000 AS cost
+            FROM search_terms st
+            JOIN ads_campaigns c ON c.id = st.campaign_id
+            WHERE c.account_id = :aid
+              AND st.conversions = 0
+              AND st.added_as_negative = 0
+              AND st.cost_micros > 2000000
+            GROUP BY st.search_term
+            ORDER BY SUM(st.cost_micros) DESC
+            LIMIT 1
+        """), {"aid": aid}).fetchone()
+        if r:
+            top_term = {"term": r[0], "cost": round(float(r[1]), 2)}
+    except Exception:
+        pass
+
+    return {
+        "win":   win,
+        "fix":   fix,
+        "watch": watch,
+        "top_term_to_block": top_term,
+        "this_week":  this_w  or {},
+        "prior_week": prior_w or {},
+    }
+
+
+# ---------------------------------------------------------------------------
 # Core briefing generator
 # ---------------------------------------------------------------------------
 
@@ -135,80 +274,69 @@ def generate_briefing(aid: int) -> dict:
     # Build last-week lookup
     last_by_id = {c["id"]: c for c in last_campaigns}
 
-    # ONE WIN: best CPA improvement or most new conversions
-    win_headline = "Keep it up"
-    win_detail = "Your account is running. Check back next week for trends."
-    best_campaign = None
+    # Dynamic win/fix/watch from metric-mover analysis
+    dynamic = _build_dynamic_brief(aid)
 
-    for c in this_campaigns:
-        if c["conversions"] > 0:
-            best_campaign = c
-            break
-
-    if best_campaign:
-        cpa = round(best_campaign["spend"] / best_campaign["conversions"], 2) if best_campaign["conversions"] else None
-        prev = last_by_id.get(best_campaign["id"])
-        if prev and prev["conversions"] > 0:
-            prev_cpa = round(prev["spend"] / prev["conversions"], 2)
-            if cpa and cpa < prev_cpa:
-                improvement = round((prev_cpa - cpa) / prev_cpa * 100, 0)
-                win_headline = f"CPA improved {improvement:.0f}% on {best_campaign['name']}"
-                win_detail = f"Cost per lead dropped from ${prev_cpa:.2f} to ${cpa:.2f} this week."
-            else:
-                win_headline = f"{best_campaign['name']} generated {int(best_campaign['conversions'])} leads"
-                win_detail = f"Spent ${best_campaign['spend']:.2f} at ${cpa:.2f}/lead." if cpa else ""
-        else:
-            leads = int(best_campaign["conversions"])
-            cpa_str = f" at ${cpa:.2f}/lead" if cpa else ""
-            win_headline = f"{best_campaign['name']}: {leads} lead{'s' if leads != 1 else ''}{cpa_str}"
-            win_detail = "Up from 0 conversions last week — campaign is picking up." if not prev or not prev["conversions"] else ""
-
-    # ONE FIX
-    fix_headline = "Review your search terms"
-    fix_detail = "Adding negative keywords regularly keeps budget focused on buyers."
-    fix_url = "/account/google/ads/keyword-opportunities"
-
-    # Priority: campaign with spend > $20 and 0 conversions this week
-    for c in sorted(this_campaigns, key=lambda x: -x["spend"]):
-        if c["spend"] > 20 and c["conversions"] == 0:
-            fix_headline = f"{c['name']} spent ${c['spend']:.0f} with 0 leads"
-            fix_detail = f"This campaign had no conversions this week. Review its keywords and landing page."
-            fix_url = "/account/google/ads/quality-score"
-            break
+    # Win
+    if dynamic.get("win"):
+        win_headline = dynamic["win"]["headline"]
+        win_detail   = dynamic["win"]["detail"]
     else:
-        # Check for conversion drop > 50%
-        if conv_last > 0 and conv_this < conv_last * 0.5:
-            drop = round((conv_last - conv_this) / conv_last * 100, 0)
-            fix_headline = f"Lead volume dropped {drop:.0f}% this week"
-            fix_detail = "Conversions fell significantly. Check your conversion tracking and landing pages."
+        # Fallback: best campaign by conversions
+        best_campaign = next((c for c in this_campaigns if c["conversions"] > 0), None)
+        if best_campaign:
+            cpa = round(best_campaign["spend"] / best_campaign["conversions"], 2) if best_campaign["conversions"] else None
+            win_headline = f"{best_campaign['name']} generated {int(best_campaign['conversions'])} leads"
+            win_detail   = f"Spent ${best_campaign['spend']:.2f} at ${cpa:.2f}/lead." if cpa else ""
+        else:
+            win_headline = "Keep it up"
+            win_detail   = "Your account is running. Check back next week for trends."
+
+    # Fix
+    fix_url = "/account/google/ads/keyword-opportunities"
+    if dynamic.get("fix"):
+        fix_headline = dynamic["fix"]["headline"]
+        fix_detail   = dynamic["fix"]["detail"]
+        # Map metric to best action URL
+        metric = dynamic["fix"].get("metric", "")
+        if metric in ("CPA", "conversions"):
             fix_url = "/account/google/ads/pacing"
-        # Check for spend spike > 30%
-        elif spend_last > 0 and spend_this > spend_last * 1.3:
-            spike = round((spend_this - spend_last) / spend_last * 100, 0)
-            fix_headline = f"Spend jumped {spike:.0f}% this week"
-            fix_detail = "Budget is running faster than usual. Check for new broad match terms or bid changes."
-            fix_url = "/account/google/ads/pacing"
+        elif metric == "CTR":
+            fix_url = "/account/google/ads/quality-score"
+    else:
+        fix_headline = "Review your search terms"
+        fix_detail   = "Adding negative keywords regularly keeps budget focused on buyers."
+        # Fallback: campaign with spend > $20 and 0 conversions
+        for c in sorted(this_campaigns, key=lambda x: -x["spend"]):
+            if c["spend"] > 20 and c["conversions"] == 0:
+                fix_headline = f"{c['name']} spent ${c['spend']:.0f} with 0 leads"
+                fix_detail   = "This campaign had no conversions this week. Review its keywords and landing page."
+                fix_url      = "/account/google/ads/quality-score"
+                break
 
-    # ONE WATCH
-    watch_headline = "Monitor impression share"
-    watch_detail = "If you're losing impression share, competitors are outbidding you."
+    # Watch
+    if dynamic.get("watch"):
+        watch_headline = dynamic["watch"]["headline"]
+        watch_detail   = dynamic["watch"]["detail"]
+    else:
+        watch_headline = "Monitor impression share"
+        watch_detail   = "If you're losing impression share, competitors are outbidding you."
+        for c in this_campaigns:
+            try:
+                budget_row = db.session.execute(
+                    text("SELECT daily_budget FROM ads_campaigns WHERE id=:cid"),
+                    {"cid": c["id"]}
+                ).mappings().first()
+                if budget_row and budget_row["daily_budget"]:
+                    budget_total = budget_row["daily_budget"] * 7
+                    if budget_total > 0 and c["spend"] >= budget_total * 0.95:
+                        watch_headline = f"{c['name']} may be budget-limited"
+                        watch_detail   = "This campaign is spending near its full budget. Increasing budget could unlock more leads."
+                        break
+            except Exception:
+                pass
 
-    # Check for a campaign spending 95%+ of daily budget
-    for c in this_campaigns:
-        try:
-            budget_row = db.session.execute(
-                text("SELECT daily_budget FROM ads_campaigns WHERE id=:cid"),
-                {"cid": c["id"]}
-            ).mappings().first()
-            if budget_row and budget_row["daily_budget"]:
-                budget_total = budget_row["daily_budget"] * 7
-                if budget_total > 0 and c["spend"] >= budget_total * 0.95:
-                    watch_headline = f"{c['name']} may be budget-limited"
-                    watch_detail = "This campaign is spending near its full budget. Increasing budget could unlock more leads."
-                    break
-        except Exception:
-            pass
-
+    best_campaign = next((c for c in this_campaigns if c["conversions"] > 0), None)
     pending = _pending_actions(aid)
 
     top_campaigns = []

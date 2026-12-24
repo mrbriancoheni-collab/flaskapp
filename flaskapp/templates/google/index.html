@@ -21,6 +21,11 @@
         <i class="fa-solid fa-rotate text-xs"></i> Refresh
       </a>
       {% if connected.get('ads') %}
+      <button id="backfill-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-indigo-300 text-indigo-700 rounded-lg hover:bg-indigo-50 transition"
+              title="Pull 13 months of historical Google Ads data">
+        <i class="fa-solid fa-clock-rotate-left text-xs"></i> Pull History
+      </button>
       <button id="sync-all-btn"
               class="inline-flex items-center gap-1.5 px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
         <i class="fa-solid fa-rotate"></i> Sync All Data
@@ -507,6 +512,27 @@
   quickBtn?.addEventListener('click', (e) => {
     e.preventDefault();
     doSync(quickBtn, 'Sync now →');
+  });
+
+  const backfillBtn = document.getElementById('backfill-btn');
+  backfillBtn?.addEventListener('click', async () => {
+    const orig = backfillBtn.innerHTML;
+    backfillBtn.disabled = true;
+    backfillBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Starting…';
+    syncStatus?.classList.remove('hidden');
+    if (syncStatus) {
+      syncStatus.className = 'rounded-xl px-4 py-3 text-sm border bg-blue-50 border-blue-200 text-blue-800';
+      syncStatus.textContent = 'Historical backfill started — pulling 13 months in the background. This may take a few minutes. Refresh the page to see updated data.';
+    }
+    try {
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+      await fetch('/account/google/ads/backfill?months=13', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrf },
+      });
+    } catch (_) {}
+    backfillBtn.disabled = false;
+    backfillBtn.innerHTML = orig;
   });
 })();
 </script>

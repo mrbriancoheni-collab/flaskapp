@@ -5,12 +5,17 @@ Blueprint: command_center_bp, url_prefix /account/command-center
 from __future__ import annotations
 
 import datetime as _dt
-from flask import Blueprint, render_template, jsonify, current_app
+from flask import Blueprint, render_template, jsonify, request, current_app
 from flask_login import login_required
 from sqlalchemy import text
 
 from app.auth.utils import current_account_id
 from app.extensions import db
+
+# Issue tracker — imported lazily so startup works even if table not yet created
+def _tracker():
+    from app.services import issue_tracker
+    return issue_tracker
 
 command_center_bp = Blueprint(
     "command_center_bp",
@@ -335,101 +340,127 @@ def _ai_actions_pending(aid: int) -> int:
         return 0
 
 
-def _build_alerts(gads: dict, fb: dict, lsa: dict, gmb: dict, seo: dict, pending_actions: int) -> list:
-    alerts = []
+def _write_issues_to_tracker(
+    aid: int,
+    gads: dict, fb: dict, lsa: dict, gmb: dict, seo: dict, pending_actions: int,
+) -> None:
+    """Persist current findings into the cc_issues table so any tool can add to it."""
+    try:
+        t = _tracker()
 
-    # ── Google Ads ─────────────────────────────────────────────────────────
-    if gads.get("connected"):
-        if gads.get("health") == "critical":
-            alerts.append({
-                "level": "critical", "icon": "fa-triangle-exclamation",
-                "text": f"Google Ads spent ${gads.get('spend', 0):,.0f} with zero conversions in 30 days.",
-                "cta": "Check Conversion Tracking", "url": "pacing_bp.pacing_index",
-            })
+        # ── Google Ads ────────────────────────────────────────────────────
+        if gads.get("connected"):
+            if gads.get("health") == "critical":
+                t.upsert_issue(aid, source="gads", issue_type="zero_conversions",
+                    level="critical", title="Google Ads: zero conversions while spending",
+                    body=f"Google Ads spent ${gads.get('spend',0):,.0f} in 30 days with no conversions. Check conversion tracking immediately.",
+                    cta_label="Check Tracking", cta_url="/account/google/ads/pacing")
+            else:
+                t.resolve_issue(aid, source="gads", issue_type="zero_conversions")
 
-        if gads.get("dead_campaigns", 0) > 0:
-            n = gads["dead_campaigns"]
-            alerts.append({
-                "level": "warning", "icon": "fa-fire",
-                "text": f"{n} campaign{'s' if n > 1 else ''} spent budget with zero conversions — wasted spend.",
-                "cta": "Optimize Budget", "url": "budget_realloc_bp.budget_optimizer_index",
-            })
+            if gads.get("dead_campaigns", 0) > 0:
+                n = gads["dead_campaigns"]
+                t.upsert_issue(aid, source="budget", issue_type="zombie_campaigns",
+                    level="warning", title=f"{n} campaign{'s' if n>1 else ''} burning budget with zero conversions",
+                    body=f"{n} campaign{'s' if n>1 else ''} spent this month with no results. Pause or redirect budget.",
+                    cta_label="Reallocate Budget", cta_url="/account/google/ads/budget-optimizer",
+                    metadata={"count": n})
+            else:
+                t.resolve_issue(aid, source="budget", issue_type="zombie_campaigns")
 
-        if gads.get("pacing_issues", 0) > 0:
-            n = gads["pacing_issues"]
-            alerts.append({
-                "level": "warning", "icon": "fa-gauge-high",
-                "text": f"{n} campaign{'s' if n > 1 else ''} {'are' if n > 1 else 'is'} off budget pace this month.",
-                "cta": "Review Pacing", "url": "pacing_bp.pacing_index",
-            })
+            if gads.get("pacing_issues", 0) > 0:
+                n = gads["pacing_issues"]
+                t.upsert_issue(aid, source="pacing", issue_type="off_pace",
+                    level="warning", title=f"{n} campaign{'s' if n>1 else ''} off budget pace",
+                    body=f"{n} campaign{'s' if n>1 else ''} {'are' if n>1 else 'is'} more than 20% over or under expected spend for this month.",
+                    cta_label="Fix Pacing", cta_url="/account/google/ads/pacing",
+                    metadata={"count": n})
+            else:
+                t.resolve_issue(aid, source="pacing", issue_type="off_pace")
 
-        if gads.get("wasted_spend", 0) > 100:
-            alerts.append({
-                "level": "warning", "icon": "fa-filter",
-                "text": f"${gads['wasted_spend']:,.0f} spent on {gads.get('wasted_terms', 0)} search terms with zero conversions — add as negatives.",
-                "cta": "Block Wasters", "url": "keyword_promotion_bp.keyword_opportunities",
-            })
+            if gads.get("wasted_spend", 0) > 100:
+                t.upsert_issue(aid, source="ngrams", issue_type="wasted_search_terms",
+                    level="warning", title=f"${gads['wasted_spend']:,.0f} wasted on non-converting search terms",
+                    body=f"{gads.get('wasted_terms',0)} search terms cost ${gads['wasted_spend']:,.0f} with zero conversions. Add as negatives to stop the bleed.",
+                    cta_label="Block Wasters", cta_url="/account/google/ads/ngrams",
+                    metadata={"terms": gads.get("wasted_terms", 0), "spend": gads.get("wasted_spend", 0)})
+            else:
+                t.resolve_issue(aid, source="ngrams", issue_type="wasted_search_terms")
 
-        if gads.get("stale_questionnaires", 0) > 0:
-            alerts.append({
-                "level": "info", "icon": "fa-circle-question",
-                "text": "An optimization questionnaire hasn't been answered — some actions are paused.",
-                "cta": "Complete Profile", "url": "account_bp.account_index",
-            })
+            if gads.get("stale_questionnaires", 0) > 0:
+                t.upsert_issue(aid, source="questionnaire", issue_type="stale_q",
+                    level="info", title="Optimization questionnaire unanswered",
+                    body="An optimization questionnaire has been waiting 3+ days. Some AI actions are paused until it's completed.",
+                    cta_label="Complete Now", cta_url="/account/profile")
+            else:
+                t.resolve_issue(aid, source="questionnaire", issue_type="stale_q")
 
-    # ── Pending AI actions ─────────────────────────────────────────────────
-    if pending_actions > 0:
-        alerts.append({
-            "level": "info", "icon": "fa-bolt",
-            "text": f"{pending_actions} AI recommendation{'s' if pending_actions > 1 else ''} waiting for your approval.",
-            "cta": "Review Now", "url": "mobile_actions_bp.review_index",
-        })
+        # ── Pending AI actions ────────────────────────────────────────────
+        if pending_actions > 0:
+            t.upsert_issue(aid, source="ai_actions", issue_type="pending_actions",
+                level="info", title=f"{pending_actions} AI action{'s' if pending_actions>1 else ''} waiting for review",
+                body=f"{pending_actions} AI-generated recommendation{'s' if pending_actions>1 else ''} need your approval before they run.",
+                cta_label="Review Now", cta_url="/account/google/ads/review",
+                metadata={"count": pending_actions})
+        else:
+            t.resolve_issue(aid, source="ai_actions", issue_type="pending_actions")
 
-    # ── Google Business Profile ────────────────────────────────────────────
-    if gmb.get("connected"):
-        if gmb.get("unanswered", 0) > 0:
-            n = gmb["unanswered"]
-            alerts.append({
-                "level": "critical" if n >= 5 else "warning", "icon": "fa-star-half-stroke",
-                "text": f"{n} Google review{'s' if n > 1 else ''} need{'s' if n == 1 else ''} a reply.",
-                "cta": "Reply Now", "url": "gmb_bp.reviews",
-            })
-        if gmb.get("days_since_post") and gmb["days_since_post"] > 14:
-            alerts.append({
-                "level": "warning", "icon": "fa-calendar-xmark",
-                "text": f"No Google Business post in {gmb['days_since_post']} days — post weekly to stay active.",
-                "cta": "Create Post", "url": "gmb_bp.posts",
-            })
+        # ── Google Business Profile ───────────────────────────────────────
+        if gmb.get("connected"):
+            if gmb.get("unanswered", 0) > 0:
+                n = gmb["unanswered"]
+                t.upsert_issue(aid, source="gmb", issue_type="unanswered_reviews",
+                    level="critical" if n >= 5 else "warning",
+                    title=f"{n} Google review{'s' if n>1 else ''} without a reply",
+                    body=f"{'Customers are' if n>1 else 'A customer is'} waiting for a response. Unanswered reviews hurt your ranking and reputation.",
+                    cta_label="Reply Now", cta_url="/account/gmb/reviews",
+                    metadata={"count": n})
+            else:
+                t.resolve_issue(aid, source="gmb", issue_type="unanswered_reviews")
 
-    # ── Local Services Ads ─────────────────────────────────────────────────
-    if lsa.get("connected") and lsa.get("disputes", 0) > 0:
-        n = lsa["disputes"]
-        alerts.append({
-            "level": "critical" if n > 2 else "warning", "icon": "fa-gavel",
-            "text": f"{n} LSA lead dispute{'s' if n > 1 else ''} pending — dispute resolution has deadlines.",
-            "cta": "Resolve Disputes", "url": "glsa_bp.index",
-        })
+            if gmb.get("days_since_post") and gmb["days_since_post"] > 14:
+                t.upsert_issue(aid, source="gmb", issue_type="stale_post",
+                    level="warning", title=f"No Google Business post in {gmb['days_since_post']} days",
+                    body="Google rewards active profiles. Post at least weekly — a promotion, photo, or update.",
+                    cta_label="Create Post", cta_url="/account/gmb/posts",
+                    metadata={"days": gmb["days_since_post"]})
+            else:
+                t.resolve_issue(aid, source="gmb", issue_type="stale_post")
 
-    # ── SEO ────────────────────────────────────────────────────────────────
-    if seo.get("connected"):
-        if seo.get("stale_pages", 0) > 5:
-            alerts.append({
-                "level": "warning", "icon": "fa-clock-rotate-left",
-                "text": f"{seo['stale_pages']} pages haven't been updated in 6+ months — Google favors fresh content.",
-                "cta": "Refresh Content", "url": "wp_bp.freshness",
-            })
+        # ── LSA ───────────────────────────────────────────────────────────
+        if lsa.get("connected") and lsa.get("disputes", 0) > 0:
+            n = lsa["disputes"]
+            t.upsert_issue(aid, source="lsa", issue_type="disputes",
+                level="critical" if n > 2 else "warning",
+                title=f"{n} LSA lead dispute{'s' if n>1 else ''} pending",
+                body=f"Dispute{'s' if n>1 else ''} have deadlines — missing them means automatic charges. Resolve now.",
+                cta_label="Resolve", cta_url="/account/glsa/",
+                metadata={"count": n})
+        elif lsa.get("connected"):
+            t.resolve_issue(aid, source="lsa", issue_type="disputes")
 
-    # ── Facebook ───────────────────────────────────────────────────────────
-    if fb.get("connected") and fb.get("spend", 0) > 50 and fb.get("leads", 0) == 0:
-        alerts.append({
-            "level": "warning", "icon": "fa-facebook",
-            "text": f"Facebook Ads spent ${fb['spend']:,.0f} with no recorded leads this month.",
-            "cta": "Review FB Campaigns", "url": "fbads_bp.index",
-        })
+        # ── SEO ───────────────────────────────────────────────────────────
+        if seo.get("connected") and seo.get("stale_pages", 0) > 5:
+            t.upsert_issue(aid, source="seo", issue_type="stale_pages",
+                level="warning", title=f"{seo['stale_pages']} pages not updated in 6+ months",
+                body="Google favors fresh content. Refresh your oldest service pages with updated copy, photos, or new FAQs.",
+                cta_label="Refresh Content", cta_url="/account/wp/seo",
+                metadata={"count": seo["stale_pages"]})
+        elif seo.get("connected"):
+            t.resolve_issue(aid, source="seo", issue_type="stale_pages")
 
-    # Sort: critical → warning → info
-    order = {"critical": 0, "warning": 1, "info": 2}
-    return sorted(alerts, key=lambda a: order.get(a["level"], 3))
+        # ── Facebook ─────────────────────────────────────────────────────
+        if fb.get("connected") and fb.get("spend", 0) > 50 and fb.get("leads", 0) == 0:
+            t.upsert_issue(aid, source="facebook", issue_type="no_leads",
+                level="warning", title=f"Facebook Ads spent ${fb['spend']:,.0f} with no leads",
+                body="Check your lead form, landing page, and audience targeting. Something is blocking conversions.",
+                cta_label="Review Campaigns", cta_url="/account/fbads/",
+                metadata={"spend": fb["spend"]})
+        elif fb.get("connected"):
+            t.resolve_issue(aid, source="facebook", issue_type="no_leads")
+
+    except Exception as exc:
+        current_app.logger.debug("_write_issues_to_tracker error: %s", exc)
 
 
 def _cross_channel_roi(gads: dict, fb: dict, lsa: dict) -> dict:
@@ -471,8 +502,18 @@ def index():
     gmb      = _gmb_summary(aid)
     seo      = _seo_summary(aid)
     pending  = _ai_actions_pending(aid)
-    alerts   = _build_alerts(gads, fb, lsa, gmb, seo, pending)
     roi      = _cross_channel_roi(gads, fb, lsa)
+
+    # Prune stale issues, then write current findings, then read ALL issues
+    # (including any added by route-level tool analysis)
+    try:
+        t = _tracker()
+        t.auto_prune(aid)
+        _write_issues_to_tracker(aid, gads, fb, lsa, gmb, seo, pending)
+        alerts = t.get_active_issues(aid)
+    except Exception as exc:
+        current_app.logger.warning("Command center tracker error: %s", exc)
+        alerts = []
 
     return render_template(
         "account/command_center.html",
@@ -485,3 +526,17 @@ def index():
         alerts=alerts,
         roi=roi,
     )
+
+
+@command_center_bp.route("/dismiss", methods=["POST"], endpoint="dismiss_issue")
+@login_required
+def dismiss_issue():
+    """User taps dismiss on an alert card — resolves it in the tracker."""
+    aid = current_account_id()
+    fp  = request.form.get("fingerprint") or (request.get_json(silent=True) or {}).get("fingerprint")
+    if fp:
+        try:
+            _tracker().dismiss_issue(aid, fp)
+        except Exception as exc:
+            current_app.logger.debug("dismiss error: %s", exc)
+    return jsonify({"ok": True})

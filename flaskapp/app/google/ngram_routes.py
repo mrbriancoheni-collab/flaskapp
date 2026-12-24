@@ -21,6 +21,7 @@ from sqlalchemy import text
 
 from app import db
 from app.auth.utils import current_account_id, login_required
+from app.services.issue_tracker import upsert_issue, resolve_issue
 
 ngram_bp = Blueprint("ngram_bp", __name__, url_prefix="/account/google/ads/ngrams")
 
@@ -339,11 +340,37 @@ def mine_search_term_ngrams(aid: int) -> dict:
 # Routes
 # ---------------------------------------------------------------------------
 
+def _track_ngram_issues(aid: int, patterns: list) -> None:
+    """Write wasted-spend issues from n-gram analysis to the command center."""
+    try:
+        negative_patterns = [p for p in patterns if p.get("suggested_action") == "negative"]
+        wasted_count = len(negative_patterns)
+        wasted_spend = sum(p.get("total_cost", 0) for p in negative_patterns)
+        if wasted_count > 0 and wasted_spend > 50:
+            upsert_issue(
+                aid, source="ngrams", issue_type="wasted_spend",
+                level="warning",
+                title=f"${wasted_spend:,.0f} spent on {wasted_count} non-converting search term pattern{'s' if wasted_count > 1 else ''}",
+                body=(
+                    f"{wasted_count} search term pattern{'s' if wasted_count > 1 else ''} cost "
+                    f"${wasted_spend:,.0f} with zero conversions. "
+                    "Adding them as negative keywords will stop this wasted spend immediately."
+                ),
+                cta_label="Block Wasters", cta_url="/account/google/ads/ngrams",
+                metadata={"count": wasted_count, "spend": round(wasted_spend, 2)},
+            )
+        else:
+            resolve_issue(aid, source="ngrams", issue_type="wasted_spend")
+    except Exception:
+        current_app.logger.debug("ngrams: issue tracking skipped")
+
+
 @ngram_bp.get("/", endpoint="ngrams_index")
 @login_required
 def ngrams_index():
     aid = current_account_id()
     data = mine_search_term_ngrams(aid)
+    _track_ngram_issues(aid, data["patterns"])
     return render_template("google/ngrams.html", analysis=data["patterns"], allowlisted=data["allowlisted"])
 
 
@@ -351,7 +378,9 @@ def ngrams_index():
 @login_required
 def ngrams_data():
     aid = current_account_id()
-    return jsonify(mine_search_term_ngrams(aid))
+    data = mine_search_term_ngrams(aid)
+    _track_ngram_issues(aid, data["patterns"])
+    return jsonify(data)
 
 
 @ngram_bp.post("/add-negative-theme", endpoint="ngrams_add_negative")

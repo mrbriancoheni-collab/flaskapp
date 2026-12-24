@@ -4,12 +4,13 @@ import os
 from datetime import date, timedelta
 
 import requests
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, current_app, jsonify, render_template, request
 from flask_login import login_required
 from sqlalchemy import text
 
 from app import db
 from app.auth.utils import current_account_id
+from app.services.issue_tracker import upsert_issue, resolve_issue
 
 budget_realloc_bp = Blueprint("budget_realloc_bp", __name__, url_prefix="/account/google/ads/budget-optimizer")
 
@@ -316,11 +317,55 @@ def _get_campaign_name(aid, campaign_id):
     return row["name"] if row else str(campaign_id)
 
 
+def _track_budget_issues(aid: int, analysis: dict) -> None:
+    """Write zombie-campaign and reallocation issues to the command center."""
+    try:
+        zombies = analysis.get("zombie_campaigns", [])
+        zombie_count = len(zombies)
+        zombie_spend = sum(z.get("cost", 0) for z in zombies)
+        if zombie_count > 0:
+            upsert_issue(
+                aid, source="budget", issue_type="zombie_campaigns",
+                level="warning",
+                title=f"{zombie_count} zombie campaign{'s' if zombie_count > 1 else ''} burning budget",
+                body=(
+                    f"{zombie_count} campaign{'s' if zombie_count > 1 else ''} spent "
+                    f"${zombie_spend:,.0f} with zero conversions this month. "
+                    "Pause or reallocate that budget to your best-performing campaigns."
+                ),
+                cta_label="Reallocate Budget", cta_url="/account/google/ads/budget-optimizer",
+                metadata={"count": zombie_count, "spend": round(zombie_spend, 2),
+                          "names": [z["name"] for z in zombies[:3]]},
+            )
+        else:
+            resolve_issue(aid, source="budget", issue_type="zombie_campaigns")
+
+        recs = analysis.get("reallocation_recs", [])
+        if recs:
+            gain = analysis.get("total_estimated_gain", 0)
+            upsert_issue(
+                aid, source="budget", issue_type="reallocation_opportunity",
+                level="info",
+                title=f"{len(recs)} budget reallocation{'s' if len(recs) > 1 else ''} could add {gain:.0f} leads/month",
+                body=(
+                    f"Shifting budget from low-efficiency to high-efficiency campaigns could "
+                    f"generate approximately {gain:.0f} more leads per month at no extra spend."
+                ),
+                cta_label="See Recommendations", cta_url="/account/google/ads/budget-optimizer",
+                metadata={"recs": len(recs), "estimated_gain": gain},
+            )
+        else:
+            resolve_issue(aid, source="budget", issue_type="reallocation_opportunity")
+    except Exception:
+        current_app.logger.debug("budget_realloc: issue tracking skipped")
+
+
 @budget_realloc_bp.get("/", endpoint="budget_optimizer_index")
 @login_required
 def budget_optimizer_page():
     aid = current_account_id()
     analysis = compute_budget_reallocation(aid)
+    _track_budget_issues(aid, analysis)
     return render_template("google/budget_optimizer.html", analysis=analysis)
 
 
@@ -328,7 +373,9 @@ def budget_optimizer_page():
 @login_required
 def budget_optimizer_json():
     aid = current_account_id()
-    return jsonify(compute_budget_reallocation(aid))
+    analysis = compute_budget_reallocation(aid)
+    _track_budget_issues(aid, analysis)
+    return jsonify(analysis)
 
 
 @budget_realloc_bp.post("/create-action", endpoint="budget_optimizer_create_action")

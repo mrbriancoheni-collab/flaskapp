@@ -15,6 +15,7 @@ from sqlalchemy import text
 
 from app import db
 from app.auth.utils import current_account_id, login_required
+from app.services.issue_tracker import upsert_issue, resolve_issue
 
 pacing_bp = Blueprint("pacing_bp", __name__, url_prefix="/account/google/ads/pacing")
 
@@ -212,11 +213,50 @@ def check_conversion_health(aid: int) -> Dict[str, Any]:
 # Routes
 # ---------------------------------------------------------------------------
 
+def _track_pacing_issues(aid: int, campaigns: list) -> None:
+    """Write pacing issues to the command center issue tracker."""
+    try:
+        over = [c for c in campaigns if c.get("pacing_status") == "overpacing"]
+        under = [c for c in campaigns if c.get("pacing_status") == "underpacing"]
+        if over:
+            upsert_issue(
+                aid, source="pacing", issue_type="overpacing",
+                level="warning",
+                title=f"{len(over)} campaign{'s' if len(over) > 1 else ''} overpacing budget",
+                body=(
+                    f"{len(over)} campaign{'s' if len(over) > 1 else ''} "
+                    f"{'are' if len(over) > 1 else 'is'} on track to exceed monthly budget. "
+                    "Review and reduce daily bids or pause to avoid overspend."
+                ),
+                cta_label="Fix Pacing", cta_url="/account/google/ads/pacing",
+                metadata={"count": len(over), "names": [c["name"] for c in over[:3]]},
+            )
+        else:
+            resolve_issue(aid, source="pacing", issue_type="overpacing")
+        if under:
+            upsert_issue(
+                aid, source="pacing", issue_type="underpacing",
+                level="info",
+                title=f"{len(under)} campaign{'s' if len(under) > 1 else ''} underpacing",
+                body=(
+                    f"{len(under)} campaign{'s' if len(under) > 1 else ''} spending well below "
+                    "expected pace — check if paused or bids are too low."
+                ),
+                cta_label="Review Pacing", cta_url="/account/google/ads/pacing",
+                metadata={"count": len(under), "names": [c["name"] for c in under[:3]]},
+            )
+        else:
+            resolve_issue(aid, source="pacing", issue_type="underpacing")
+    except Exception:
+        current_app.logger.debug("pacing: issue tracking skipped")
+
+
 @pacing_bp.get("/", endpoint="pacing_index")
 @login_required
 def pacing_index():
     aid = current_account_id()
     campaigns = compute_budget_pacing(aid)
+    _track_pacing_issues(aid, campaigns)
     return render_template("google/pacing.html", campaigns=campaigns)
 
 
@@ -224,7 +264,9 @@ def pacing_index():
 @login_required
 def pacing_json():
     aid = current_account_id()
-    return jsonify(campaigns=compute_budget_pacing(aid))
+    campaigns = compute_budget_pacing(aid)
+    _track_pacing_issues(aid, campaigns)
+    return jsonify(campaigns=campaigns)
 
 
 @pacing_bp.get("/conversion-health.json", endpoint="conversion_health_json")

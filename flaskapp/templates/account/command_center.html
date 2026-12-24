@@ -18,27 +18,67 @@
 
   {# ── Priority alerts ────────────────────────────────────────────────── #}
   {% if alerts %}
-  <div class="space-y-2">
+  <div id="alert-feed" class="space-y-2">
     {% for alert in alerts %}
-    <div class="flex items-start gap-3 p-3 rounded-xl border
-      {% if alert.level == 'critical' %}bg-red-50 border-red-200{% elif alert.level == 'warning' %}bg-amber-50 border-amber-200{% else %}bg-blue-50 border-blue-100{% endif %}">
+    <div class="flex items-start gap-3 p-3 rounded-xl border alert-card
+      {% if alert.level == 'critical' %}bg-red-50 border-red-200{% elif alert.level == 'warning' %}bg-amber-50 border-amber-200{% else %}bg-blue-50 border-blue-100{% endif %}"
+      data-fp="{{ alert.fingerprint }}">
       <i class="fa-solid {{ alert.icon }} mt-0.5 flex-shrink-0
         {% if alert.level == 'critical' %}text-red-600{% elif alert.level == 'warning' %}text-amber-600{% else %}text-blue-600{% endif %}"></i>
-      <p class="text-sm flex-1
-        {% if alert.level == 'critical' %}text-red-800{% elif alert.level == 'warning' %}text-amber-800{% else %}text-blue-800{% endif %}">
-        {{ alert.text }}
-      </p>
-      {% if alert.url and has_endpoint(alert.url) %}
-      <a href="{{ url_for(alert.url) }}"
-         class="flex-shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-lg min-h-8 touch-target
-           {% if alert.level == 'critical' %}bg-red-600 text-white{% elif alert.level == 'warning' %}bg-amber-600 text-white{% else %}bg-blue-600 text-white{% endif %}">
-        {{ alert.cta }}
-      </a>
-      {% endif %}
+      <div class="flex-1 min-w-0">
+        {% if alert.title %}
+        <p class="text-xs font-bold mb-0.5
+          {% if alert.level == 'critical' %}text-red-700{% elif alert.level == 'warning' %}text-amber-700{% else %}text-blue-700{% endif %}">
+          {{ alert.title }}
+        </p>
+        {% endif %}
+        <p class="text-sm
+          {% if alert.level == 'critical' %}text-red-800{% elif alert.level == 'warning' %}text-amber-800{% else %}text-blue-800{% endif %}">
+          {{ alert.text }}
+        </p>
+      </div>
+      <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+        {% if alert.url %}
+        <a href="{{ alert.url }}"
+           class="text-xs font-semibold px-2.5 py-1.5 rounded-lg min-h-8 touch-target whitespace-nowrap
+             {% if alert.level == 'critical' %}bg-red-600 text-white{% elif alert.level == 'warning' %}bg-amber-600 text-white{% else %}bg-blue-600 text-white{% endif %}">
+          {{ alert.cta }}
+        </a>
+        {% endif %}
+        <button type="button" onclick="dismissAlert(this)"
+          class="text-xs text-gray-400 hover:text-gray-600 leading-none">
+          dismiss
+        </button>
+      </div>
     </div>
     {% endfor %}
   </div>
+  {% else %}
+  <div class="flex items-center gap-2 p-3 rounded-xl bg-green-50 border border-green-200">
+    <i class="fa-solid fa-circle-check text-green-600"></i>
+    <p class="text-sm text-green-800 font-medium">No issues found — everything looks good.</p>
+  </div>
   {% endif %}
+
+  <script>
+  async function dismissAlert(btn) {
+    const card = btn.closest('.alert-card');
+    const fp = card.dataset.fp;
+    card.style.opacity = '0.4';
+    card.style.pointerEvents = 'none';
+    try {
+      const fd = new FormData();
+      fd.append('fingerprint', fp);
+      fd.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
+      await fetch('/account/command-center/dismiss', { method: 'POST', body: fd });
+    } catch(e) {}
+    card.remove();
+    if (!document.querySelectorAll('.alert-card').length) {
+      document.getElementById('alert-feed').outerHTML =
+        '<div class="flex items-center gap-2 p-3 rounded-xl bg-green-50 border border-green-200"><i class="fa-solid fa-circle-check text-green-600"></i><p class="text-sm text-green-800 font-medium">No issues found — everything looks good.</p></div>';
+    }
+  }
+  </script>
 
   {# ── Cross-channel ROI row ───────────────────────────────────────────── #}
   <section>

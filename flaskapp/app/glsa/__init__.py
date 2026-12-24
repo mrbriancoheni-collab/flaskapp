@@ -25,6 +25,25 @@ from app.google.utils_ads import resolve_ads_context
 
 glsa_bp = Blueprint("glsa_bp", __name__, url_prefix="/account/glsa")
 
+
+def _questionnaire_gate(context_type: str, aid: int, email=None):
+    """Return (json_response, 202) if profile gaps exist. Returns None if OK to proceed."""
+    try:
+        from flask_login import current_user
+        from flask import jsonify, url_for, current_app
+        from app.services.questionnaire_service import needs_questionnaire_before, create_questionnaire, alert_admin
+        if not needs_questionnaire_before(context_type, aid):
+            return None
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(aid, "glsa", context_type, email=to_email, pending_action=context_type)
+        alert_admin(aid, "optimization_blocked", f"LSA {context_type} blocked — profile incomplete", tool="glsa")
+        profile_url = url_for("account_bp.questionnaire_respond", token=q.token if q else "", _external=False)
+        return jsonify({"needs_info": True, "message": "A few quick questions will help us optimize your Local Services Ads.", "questionnaire_token": q.token if q else None, "profile_url": profile_url}), 202
+    except Exception:
+        current_app.logger.exception("glsa _questionnaire_gate failed for context=%s", context_type)
+        return None
+
+
 API_BASE = "https://localservices.googleapis.com/v1"
 
 SAMPLE_LEADS = [
@@ -348,6 +367,10 @@ def optimize():
 @login_required
 def optimize_assist():
     """Accepts profile + answers and returns optimization recommendations for LSA profile/budget/categories."""
+    aid = current_account_id()
+    gate = _questionnaire_gate("bid_opt", aid)
+    if gate:
+        return gate
     try:
         payload = request.get_json(force=True) or {}
     except Exception:

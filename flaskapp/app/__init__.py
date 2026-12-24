@@ -1212,6 +1212,16 @@ def create_app():
     except Exception:
         app.logger.exception("Failed to register social_listen_bp")
 
+    # ---- Ensure universal questionnaire + profile tables exist ---------------
+    try:
+        from app.models import AccountProfile, AccountQuestionnaire
+        with app.app_context():
+            AccountProfile.ensure_table()
+            AccountQuestionnaire.ensure_table()
+        app.logger.info("AccountProfile / AccountQuestionnaire tables ensured")
+    except Exception:
+        app.logger.exception("Failed to ensure AccountProfile/AccountQuestionnaire tables")
+
     # ---- Apply CSRF exemptions AFTER blueprints are registered -------------
     try:
         for ep in (

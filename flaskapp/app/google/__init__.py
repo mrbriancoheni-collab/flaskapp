@@ -32,6 +32,23 @@ from enum import Enum
 
 google_bp = Blueprint("google_bp", __name__, url_prefix="/account/google")
 
+
+def _questionnaire_gate(context_type: str, aid: int, email=None):
+    """Return (json_response, 202) if profile gaps exist. Returns None if OK to proceed."""
+    try:
+        from app.services.questionnaire_service import needs_questionnaire_before, create_questionnaire, alert_admin
+        if not needs_questionnaire_before(context_type, aid):
+            return None
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(aid, "google_ads", context_type, email=to_email, pending_action=context_type)
+        alert_admin(aid, "optimization_blocked", f"Google Ads {context_type} blocked — profile incomplete", tool="google_ads")
+        profile_url = url_for("account_bp.questionnaire_respond", token=q.token if q else "", _external=False)
+        return jsonify({"needs_info": True, "message": "A few quick questions will help us create better recommendations for your business.", "questionnaire_token": q.token if q else None, "profile_url": profile_url}), 202
+    except Exception:
+        current_app.logger.exception("google _questionnaire_gate failed for context=%s", context_type)
+        return None
+
+
 import time as _time
 _ads_perf_cache: dict = {}  # in-process TTL cache keyed by account_id
 
@@ -4494,6 +4511,10 @@ def _generate_ads_suggestions(aid: int, scope: str = "all", regenerate: bool = F
 @login_required
 def ads_optimize_json():
     aid = current_account_id()
+    if request.method == "POST":
+        gate = _questionnaire_gate("campaign_creation", aid)
+        if gate:
+            return gate
     if request.is_json:
         scope = (request.json or {}).get("scope", "all")
         regenerate = bool((request.json or {}).get("regenerate", False))

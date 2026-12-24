@@ -1469,3 +1469,121 @@ class ServiceTitanSyncLog(db.Model):
 
     def __repr__(self) -> str:
         return f"<ServiceTitanSyncLog id={self.id} type={self.sync_type} status={self.status}>"
+
+
+# -------------------------
+# AccountProfile
+# -------------------------
+class AccountProfile(db.Model):
+    __tablename__ = "account_profiles"
+
+    id = db.Column(Integer, primary_key=True)
+    account_id = db.Column(Integer, db.ForeignKey("accounts.id"), nullable=False, unique=True)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    updated_at = db.Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Business identity
+    business_name = db.Column(String(255))
+    industry = db.Column(String(100))
+    business_type = db.Column(String(100))
+    city = db.Column(String(100))
+    state = db.Column(String(100))
+    country = db.Column(String(100), default="US")
+    service_areas = db.Column(Text)
+    primary_services = db.Column(Text)
+    unique_value_prop = db.Column(Text)
+    target_audience = db.Column(Text)
+
+    # Goals and conversion
+    primary_goal = db.Column(String(100))
+    conversion_actions = db.Column(Text)
+    avg_job_value = db.Column(db.Numeric(10, 2))
+    target_cpa = db.Column(db.Numeric(10, 2))
+    monthly_budget = db.Column(db.Numeric(10, 2))
+
+    # Competitive intelligence
+    top_competitors = db.Column(Text)
+    seed_keywords = db.Column(Text)
+    excluded_topics = db.Column(Text)
+
+    # Content and tone
+    content_tone = db.Column(String(100))
+    brand_voice = db.Column(Text)
+    brand_avoid = db.Column(Text)
+
+    # Google Ads specifics
+    gads_match_types = db.Column(String(100))
+    gads_seasonal_peaks = db.Column(Text)
+    gads_best_hours = db.Column(Text)
+    gads_negative_themes = db.Column(Text)
+
+    # Facebook Ads specifics
+    fb_audience_age_min = db.Column(Integer)
+    fb_audience_age_max = db.Column(Integer)
+    fb_creative_style = db.Column(String(100))
+    fb_offer_type = db.Column(String(100))
+    fb_funnel_goal = db.Column(String(100))
+
+    # GMB / Local
+    gmb_hours = db.Column(Text)
+    gmb_attributes = db.Column(Text)
+    gmb_response_time = db.Column(String(100))
+
+    # LSA specifics
+    lsa_license_numbers = db.Column(Text)
+    lsa_background_checked = db.Column(Boolean)
+    lsa_avg_response_minutes = db.Column(Integer)
+
+    @classmethod
+    def ensure_table(cls):
+        try:
+            from app import db as _db
+            cls.__table__.create(_db.engine, checkfirst=True)
+        except Exception:
+            pass
+
+    @property
+    def completeness_pct(self) -> int:
+        key_fields = [
+            "business_name", "industry", "business_type", "primary_services",
+            "primary_goal", "target_audience", "unique_value_prop",
+            "top_competitors", "seed_keywords", "content_tone",
+        ]
+        filled = sum(1 for f in key_fields if getattr(self, f))
+        return int(filled / len(key_fields) * 100)
+
+    def __repr__(self) -> str:
+        return f"<AccountProfile id={self.id} account_id={self.account_id}>"
+
+
+# -------------------------
+# AccountQuestionnaire
+# -------------------------
+class AccountQuestionnaire(db.Model):
+    __tablename__ = "account_questionnaires"
+
+    id = db.Column(Integer, primary_key=True)
+    account_id = db.Column(Integer, db.ForeignKey("accounts.id"), nullable=False)
+    tool = db.Column(String(50), nullable=False)
+    context_type = db.Column(String(100), nullable=False)
+    questions = db.Column(Text)
+    answers = db.Column(Text)
+    status = db.Column(String(20), default="pending")
+    token = db.Column(String(64), unique=True, nullable=False)
+    email_to = db.Column(String(255))
+    email_sent_at = db.Column(DateTime)
+    answered_at = db.Column(DateTime)
+    created_at = db.Column(DateTime, default=datetime.utcnow)
+    pending_action = db.Column(String(100))
+    pending_action_data = db.Column(Text)
+
+    @classmethod
+    def ensure_table(cls):
+        try:
+            from app import db as _db
+            cls.__table__.create(_db.engine, checkfirst=True)
+        except Exception:
+            pass
+
+    def __repr__(self) -> str:
+        return f"<AccountQuestionnaire id={self.id} tool={self.tool} status={self.status}>"

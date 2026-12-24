@@ -1422,15 +1422,19 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
     from collections import defaultdict
 
     # Check if we have synced data
-    glsa_account = GLSAAccount.query.filter_by(account_id=aid).first()
     thirty_days_ago = datetime.utcnow() - timedelta(days=30)
-
-    if glsa_account:
-        total_leads_db = GLSALead.query.filter(
-            GLSALead.glsa_account_id == glsa_account.id,
-            GLSALead.lead_ts >= thirty_days_ago
-        ).count()
-    else:
+    try:
+        glsa_account = GLSAAccount.query.filter_by(account_id=aid).first()
+        total_leads_db = (
+            GLSALead.query.filter(
+                GLSALead.glsa_account_id == glsa_account.id,
+                GLSALead.lead_ts >= thirty_days_ago,
+            ).count()
+            if glsa_account
+            else 0
+        )
+    except Exception:
+        glsa_account = None
         total_leads_db = 0
 
     # If we have real synced data, use it

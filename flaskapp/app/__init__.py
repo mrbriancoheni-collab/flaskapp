@@ -816,6 +816,13 @@ def create_app():
         app.logger.exception("Failed to register mobile_actions_bp")
 
     try:
+        from app.google.negative_audit_routes import negative_audit_bp
+        app.register_blueprint(negative_audit_bp)
+        app.logger.info("negative_audit_bp registered at /account/google/ads/negative-audit")
+    except Exception:
+        app.logger.exception("Failed to register negative_audit_bp")
+
+    try:
         from app.google.weekly_briefing_routes import weekly_briefing_bp
         app.register_blueprint(weekly_briefing_bp)
         app.logger.info("weekly_briefing_bp registered")

@@ -150,6 +150,14 @@
       </a>
       {% endif %}
 
+      {% if has_endpoint('negative_audit_bp.audit_index') %}
+      <a href="{{ url_for('negative_audit_bp.audit_index') }}"
+         class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition
+                {{ 'bg-indigo-50 text-indigo-700' if _active == 'negative_audit' else 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+        <i class="fas fa-ban text-xs"></i> Negative Audit
+      </a>
+      {% endif %}
+
       {% if has_endpoint('mobile_actions_bp.review_index') %}
       <a href="{{ url_for('mobile_actions_bp.review_index') }}"
          class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition

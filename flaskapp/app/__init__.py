@@ -837,6 +837,13 @@ def create_app():
         app.logger.exception("Failed to register command_center_bp")
 
     try:
+        from app.account.cc_actions_routes import cc_actions_bp
+        app.register_blueprint(cc_actions_bp)
+        app.logger.info("cc_actions_bp registered at /account/command-center/actions")
+    except Exception:
+        app.logger.exception("Failed to register cc_actions_bp")
+
+    try:
         from app.glsa import glsa_bp
         app.register_blueprint(glsa_bp, url_prefix="/account/glsa")
         app.logger.info("glsa_bp registered at /account/glsa")

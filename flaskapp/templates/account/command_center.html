@@ -45,6 +45,23 @@
           {{ alert.cta }}
         </a>
         {% endif %}
+        {# One-tap fix buttons for specific actionable issue types #}
+        {% if alert.source == 'ngrams' and alert.issue_type == 'wasted_search_terms' %}
+        <button type="button" onclick="openBlockTermModal(this)"
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-lg min-h-8 touch-target whitespace-nowrap bg-rose-700 text-white hover:bg-rose-800">
+          Block Top Waster
+        </button>
+        {% elif alert.source == 'budget' and alert.issue_type == 'zombie_campaigns' %}
+        <button type="button" onclick="openPauseModal(this)"
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-lg min-h-8 touch-target whitespace-nowrap bg-orange-700 text-white hover:bg-orange-800">
+          Pause Worst
+        </button>
+        {% elif alert.source == 'gmb' and alert.issue_type == 'stale_post' %}
+        <button type="button" onclick="openGmbPostModal()"
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-lg min-h-8 touch-target whitespace-nowrap bg-blue-700 text-white hover:bg-blue-800">
+          Post Update
+        </button>
+        {% endif %}
         <button type="button" onclick="dismissAlert(this)"
           class="text-xs text-gray-400 hover:text-gray-600 leading-none">
           dismiss
@@ -60,7 +77,200 @@
   </div>
   {% endif %}
 
+  <!-- Block Term Modal -->
+  <div id="blockTermModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+      <h3 class="font-bold text-base mb-1">Block Wasted Search Term</h3>
+      <div id="blockTermLoading" class="text-sm text-gray-500 py-4 text-center">
+        <i class="fa-solid fa-spinner fa-spin mr-2"></i>Finding top wasted term…
+      </div>
+      <div id="blockTermContent" class="hidden">
+        <p class="text-sm text-gray-600 mb-1">Add this as a negative keyword?</p>
+        <p class="text-sm font-mono bg-gray-100 rounded-lg px-3 py-2 mb-1"><strong id="blockTermName"></strong></p>
+        <p class="text-xs text-gray-400 mb-4" id="blockTermMeta"></p>
+      </div>
+      <div id="blockTermError" class="hidden text-sm text-red-600 mb-4"></div>
+      <div class="flex gap-3 mt-2">
+        <button id="blockTermConfirm" onclick="confirmBlockTerm()" class="hidden flex-1 bg-rose-700 text-white font-semibold py-2.5 rounded-xl hover:bg-rose-800 min-h-11">Block it</button>
+        <button onclick="closeModal('blockTermModal')" class="flex-1 bg-gray-100 text-gray-700 font-semibold py-2.5 rounded-xl hover:bg-gray-200 min-h-11">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Campaign Modal -->
+  <div id="pauseModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+      <h3 class="font-bold text-base mb-1">Pause Zero-Conversion Campaign</h3>
+      <div id="pauseLoading" class="text-sm text-gray-500 py-4 text-center">
+        <i class="fa-solid fa-spinner fa-spin mr-2"></i>Finding worst campaign…
+      </div>
+      <div id="pauseContent" class="hidden">
+        <p class="text-sm text-gray-600 mb-1">Pause this campaign? No new spend until you re-enable it.</p>
+        <p class="text-sm font-semibold bg-orange-50 rounded-lg px-3 py-2 mb-1" id="pauseCampaignName"></p>
+        <p class="text-xs text-gray-400 mb-4" id="pauseCampaignMeta"></p>
+      </div>
+      <div id="pauseError" class="hidden text-sm text-red-600 mb-4"></div>
+      <div class="flex gap-3 mt-2">
+        <button id="pauseConfirm" onclick="confirmPause()" class="hidden flex-1 bg-orange-700 text-white font-semibold py-2.5 rounded-xl hover:bg-orange-800 min-h-11">Pause it</button>
+        <button onclick="closeModal('pauseModal')" class="flex-1 bg-gray-100 text-gray-700 font-semibold py-2.5 rounded-xl hover:bg-gray-200 min-h-11">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GMB Post Modal -->
+  <div id="gmbPostModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+      <h3 class="font-bold text-base mb-1">Post a Quick Update</h3>
+      <p class="text-xs text-gray-500 mb-3">Posts directly to your Google Business Profile.</p>
+      <textarea id="gmbPostText" rows="4" maxlength="1500"
+        class="w-full border border-gray-300 rounded-xl p-3 text-sm mb-1 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+        placeholder="Share a quick update, offer, or seasonal message…"></textarea>
+      <p class="text-xs text-gray-400 mb-4">Keep it under 1500 characters.</p>
+      <div id="gmbPostError" class="hidden text-sm text-red-600 mb-4"></div>
+      <div class="flex gap-3">
+        <button onclick="confirmGmbPost()" class="flex-1 bg-blue-700 text-white font-semibold py-2.5 rounded-xl hover:bg-blue-800 min-h-11">Post Now</button>
+        <button onclick="closeModal('gmbPostModal')" class="flex-1 bg-gray-100 text-gray-700 font-semibold py-2.5 rounded-xl hover:bg-gray-200 min-h-11">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+  const _csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+  let _blockTermPayload = null, _pausePayload = null;
+
+  function showModal(id) {
+    const el = document.getElementById(id);
+    el.style.display = 'flex';
+    el.classList.remove('hidden');
+  }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    el.style.display = 'none';
+    el.classList.add('hidden');
+  }
+
+  async function openBlockTermModal() {
+    _blockTermPayload = null;
+    document.getElementById('blockTermLoading').classList.remove('hidden');
+    document.getElementById('blockTermContent').classList.add('hidden');
+    document.getElementById('blockTermError').classList.add('hidden');
+    document.getElementById('blockTermConfirm').classList.add('hidden');
+    showModal('blockTermModal');
+    try {
+      const r = await fetch('/account/command-center/actions/top-wasted-term');
+      const d = await r.json();
+      document.getElementById('blockTermLoading').classList.add('hidden');
+      if (d.ok) {
+        _blockTermPayload = d;
+        document.getElementById('blockTermName').textContent = d.term;
+        document.getElementById('blockTermMeta').textContent = `$${d.spend.toFixed(2)} wasted · ${d.campaign_name || 'Unknown campaign'}`;
+        document.getElementById('blockTermContent').classList.remove('hidden');
+        document.getElementById('blockTermConfirm').classList.remove('hidden');
+      } else {
+        document.getElementById('blockTermError').textContent = d.error;
+        document.getElementById('blockTermError').classList.remove('hidden');
+      }
+    } catch(e) {
+      document.getElementById('blockTermLoading').classList.add('hidden');
+      document.getElementById('blockTermError').textContent = 'Could not load data. Try again.';
+      document.getElementById('blockTermError').classList.remove('hidden');
+    }
+  }
+
+  async function openPauseModal() {
+    _pausePayload = null;
+    document.getElementById('pauseLoading').classList.remove('hidden');
+    document.getElementById('pauseContent').classList.add('hidden');
+    document.getElementById('pauseError').classList.add('hidden');
+    document.getElementById('pauseConfirm').classList.add('hidden');
+    showModal('pauseModal');
+    try {
+      const r = await fetch('/account/command-center/actions/top-zombie-campaign');
+      const d = await r.json();
+      document.getElementById('pauseLoading').classList.add('hidden');
+      if (d.ok) {
+        _pausePayload = d;
+        document.getElementById('pauseCampaignName').textContent = d.campaign_name;
+        document.getElementById('pauseCampaignMeta').textContent = `$${d.spend.toFixed(2)} spent, 0 conversions in 30 days`;
+        document.getElementById('pauseContent').classList.remove('hidden');
+        document.getElementById('pauseConfirm').classList.remove('hidden');
+      } else {
+        document.getElementById('pauseError').textContent = d.error;
+        document.getElementById('pauseError').classList.remove('hidden');
+      }
+    } catch(e) {
+      document.getElementById('pauseLoading').classList.add('hidden');
+      document.getElementById('pauseError').textContent = 'Could not load data. Try again.';
+      document.getElementById('pauseError').classList.remove('hidden');
+    }
+  }
+
+  function openGmbPostModal() {
+    document.getElementById('gmbPostText').value = '';
+    document.getElementById('gmbPostError').classList.add('hidden');
+    showModal('gmbPostModal');
+  }
+
+  async function quickAction(url, body, modalId) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf()},
+      body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      closeModal(modalId);
+      showToast(d.message, 'success');
+    }
+    return d;
+  }
+
+  async function confirmBlockTerm() {
+    if (!_blockTermPayload) return;
+    const btn = document.getElementById('blockTermConfirm');
+    btn.disabled = true; btn.textContent = 'Blocking…';
+    const d = await quickAction('/account/command-center/actions/block-search-term',
+      {term: _blockTermPayload.term, campaign_ext_id: _blockTermPayload.campaign_ext_id},
+      'blockTermModal');
+    if (!d.ok) {
+      btn.disabled = false; btn.textContent = 'Block it';
+      document.getElementById('blockTermError').textContent = d.error;
+      document.getElementById('blockTermError').classList.remove('hidden');
+    }
+  }
+
+  async function confirmPause() {
+    if (!_pausePayload) return;
+    const btn = document.getElementById('pauseConfirm');
+    btn.disabled = true; btn.textContent = 'Pausing…';
+    const d = await quickAction('/account/command-center/actions/pause-campaign',
+      {campaign_ext_id: _pausePayload.campaign_ext_id, campaign_name: _pausePayload.campaign_name},
+      'pauseModal');
+    if (!d.ok) {
+      btn.disabled = false; btn.textContent = 'Pause it';
+      document.getElementById('pauseError').textContent = d.error;
+      document.getElementById('pauseError').classList.remove('hidden');
+    }
+  }
+
+  async function confirmGmbPost() {
+    const text = document.getElementById('gmbPostText').value.trim();
+    if (!text) { document.getElementById('gmbPostError').textContent = 'Please enter post text.'; document.getElementById('gmbPostError').classList.remove('hidden'); return; }
+    const d = await quickAction('/account/command-center/actions/draft-gmb-post', {post_text: text}, 'gmbPostModal');
+    if (!d.ok) {
+      document.getElementById('gmbPostError').textContent = d.error;
+      document.getElementById('gmbPostError').classList.remove('hidden');
+    }
+  }
+
+  function showToast(msg, type) {
+    const t = document.createElement('div');
+    t.className = `fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium ${type === 'success' ? 'bg-green-700' : 'bg-red-700'}`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 5000);
+  }
+
   async function dismissAlert(btn) {
     const card = btn.closest('.alert-card');
     const fp = card.dataset.fp;
@@ -69,7 +279,7 @@
     try {
       const fd = new FormData();
       fd.append('fingerprint', fp);
-      fd.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
+      fd.append('csrf_token', _csrf());
       await fetch('/account/command-center/dismiss', { method: 'POST', body: fd });
     } catch(e) {}
     card.remove();

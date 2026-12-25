@@ -140,7 +140,7 @@ def get_active_issues(account_id: int) -> list[dict]:
     _ensure_table()
     try:
         rows = db.session.execute(text("""
-            SELECT fingerprint, source, level, title, body, cta_label, cta_url,
+            SELECT fingerprint, source, issue_type, level, title, body, cta_label, cta_url,
                    metadata, discovered_at, last_seen_at
             FROM cc_issues
             WHERE account_id = :aid AND resolved_at IS NULL
@@ -150,17 +150,18 @@ def get_active_issues(account_id: int) -> list[dict]:
         """), {"aid": account_id}).fetchall()
         return [
             {
-                "fingerprint": r[0],
-                "source":      r[1],
-                "level":       r[2],
-                "icon":        _source_icon(r[1]),
-                "title":       r[3],
-                "text":        r[4],
-                "cta":         r[5],
-                "url":         r[6],
-                "metadata":    json.loads(r[7]) if r[7] else None,
-                "discovered_at": r[8],
-                "last_seen_at":  r[9],
+                "fingerprint":   r[0],
+                "source":        r[1],
+                "issue_type":    r[2],
+                "level":         r[3],
+                "icon":          _source_icon(r[1]),
+                "title":         r[4],
+                "text":          r[5],
+                "cta":           r[6],
+                "url":           r[7],
+                "metadata":      json.loads(r[8]) if r[8] else None,
+                "discovered_at": r[9],
+                "last_seen_at":  r[10],
             }
             for r in rows
         ]

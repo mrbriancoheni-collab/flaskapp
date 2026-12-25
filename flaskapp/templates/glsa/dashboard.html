@@ -91,8 +91,8 @@
       <div class="text-center md:w-1/4">
         <div class="text-sm text-emerald-100 uppercase font-semibold mb-2">Overall Grade</div>
         {% set grade_colors = {'A': 'text-green-300', 'B': 'text-green-400', 'C': 'text-yellow-400', 'D': 'text-orange-400', 'F': 'text-red-400'} %}
-        <div class="text-5xl font-black {{ grade_colors.get(m.performance.grade, 'text-yellow-400') }} mb-1">{{ m.performance.grade }}</div>
-        <div class="text-sm text-emerald-200">{{ m.performance.score }}/100 score</div>
+        <div class="text-5xl font-black {{ grade_colors.get(m.performance.grade, 'text-gray-400') }} mb-1">{{ m.performance.grade or '—' }}</div>
+        <div class="text-sm text-emerald-200">{% if m.performance.score is not none %}{{ m.performance.score }}/100 score{% else %}No data yet{% endif %}</div>
       </div>
 
       <!-- Quick Stats -->
@@ -188,10 +188,10 @@
       <div class="mt-3">
         <div class="flex justify-between text-xs mb-1">
           <span class="text-gray-500">Response score</span>
-          <span class="font-medium">{{ m.performance.response_time_score }}/100</span>
+          <span class="font-medium">{% if m.performance.response_time_score is not none %}{{ m.performance.response_time_score }}/100{% else %}—{% endif %}</span>
         </div>
         <div class="w-full bg-gray-200 rounded-full h-2">
-          <div class="bg-purple-600 h-2 rounded-full" style="width: {{ m.performance.response_time_score }}%"></div>
+          <div class="bg-purple-600 h-2 rounded-full" style="width: {{ m.performance.response_time_score or 0 }}%"></div>
         </div>
       </div>
     </div>

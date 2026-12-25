@@ -1521,23 +1521,27 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
         if profile and profile.suggestions:
             weekly_budget = profile.suggestions.get("weekly_budget", 500)
 
-        # Calculate grade
-        score = 50
-        if booking_rate >= 60:
-            score += 20
-        elif booking_rate >= 40:
-            score += 10
-        if cpl <= 40:
-            score += 15
-        elif cpl <= 60:
-            score += 8
-        if profile and profile.rating and profile.rating >= 4.5:
-            score += 15
-        elif profile and profile.rating and profile.rating >= 4.0:
-            score += 8
-
-        grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
-        grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
+        # Calculate grade — only meaningful when there is real activity
+        if total_leads == 0 and total_spend == 0:
+            grade = None
+            score = None
+            grade_color = "gray"
+        else:
+            score = 50
+            if booking_rate >= 60:
+                score += 20
+            elif booking_rate >= 40:
+                score += 10
+            if total_leads > 0 and cpl <= 40:
+                score += 15
+            elif total_leads > 0 and cpl <= 60:
+                score += 8
+            if profile and profile.rating and profile.rating >= 4.5:
+                score += 15
+            elif profile and profile.rating and profile.rating >= 4.0:
+                score += 8
+            grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
+            grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
 
         # Build lead types breakdown
         lead_types_list = []
@@ -1718,23 +1722,27 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
 
         weekly_budget = profile.suggestions.get('weekly_budget', 500) if profile and profile.suggestions else 500
 
-        # Calculate grade
-        score = 50
-        if booking_rate >= 60:
-            score += 20
-        elif booking_rate >= 40:
-            score += 10
-        if cpl <= 40:
-            score += 15
-        elif cpl <= 60:
-            score += 8
-        if profile and profile.rating and profile.rating >= 4.5:
-            score += 15
-        elif profile and profile.rating and profile.rating >= 4.0:
-            score += 8
-
-        grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
-        grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
+        # Calculate grade — only meaningful when there is real activity
+        if total_leads == 0 and total_spend == 0:
+            grade = None
+            score = None
+            grade_color = "gray"
+        else:
+            score = 50
+            if booking_rate >= 60:
+                score += 20
+            elif booking_rate >= 40:
+                score += 10
+            if total_leads > 0 and cpl <= 40:
+                score += 15
+            elif total_leads > 0 and cpl <= 60:
+                score += 8
+            if profile and profile.rating and profile.rating >= 4.5:
+                score += 15
+            elif profile and profile.rating and profile.rating >= 4.0:
+                score += 8
+            grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
+            grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
 
         return {
             "is_demo": False,
@@ -1758,7 +1766,7 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
                 "grade_color": grade_color,
                 "score": score,
                 "response_time_avg": "N/A",
-                "response_time_score": 70,
+                "response_time_score": None if total_leads == 0 else 70,
                 "review_rating": profile.rating if profile else 0,
                 "review_count": profile.review_count if profile else 0,
                 "review_score": int((profile.rating / 5 * 100)) if profile and profile.rating else 0,

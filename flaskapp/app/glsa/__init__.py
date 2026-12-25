@@ -626,15 +626,23 @@ def sync_data():
             "message": "No account ID found. Enter your Google Ads Manager Account ID (MCC), or your direct customer ID if you don't have an MCC.",
         }), 400
 
-    result = _sync_leads_from_api(
-        aid=aid,
-        access_token=access_token,
-        manager_id=mgr,   # may be empty — handled inside
-        customer_id=cust,
-        start_date=start_date,
-        end_date=today,
-        force_full=force_full
-    )
+    try:
+        result = _sync_leads_from_api(
+            aid=aid,
+            access_token=access_token,
+            manager_id=mgr,   # may be empty — handled inside
+            customer_id=cust,
+            start_date=start_date,
+            end_date=today,
+            force_full=force_full
+        )
+    except Exception as exc:
+        current_app.logger.exception("Unhandled error in _sync_leads_from_api")
+        return jsonify({"ok": False, "error": f"sync_error: {exc}"}), 500
+
+    # _sync_leads_from_api can return an error dict directly (e.g. missing MCC)
+    if not result.get("ok") and result.get("error") == "missing_manager_customer_id":
+        return jsonify(result), 400
 
     return jsonify(result)
 

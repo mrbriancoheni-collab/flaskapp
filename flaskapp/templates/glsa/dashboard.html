@@ -501,7 +501,16 @@ async function syncLSAData() {
       credentials: 'same-origin'
     });
 
-    const data = await response.json();
+    let data;
+    const ct = response.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      console.error('Non-JSON sync response (HTTP ' + response.status + '):', text.slice(0, 400));
+      showToast('Sync error (HTTP ' + response.status + ') — check server logs', 'error');
+      return;
+    }
 
     if (data.ok) {
       const message = `Synced ${data.total_fetched} leads (${data.new_leads} new, ${data.updated_leads} updated)`;
@@ -510,12 +519,13 @@ async function syncLSAData() {
     } else if (data.error === 'missing_manager_customer_id') {
       showMccPanel(data.message || 'Manager Account ID required to sync LSA leads.');
     } else {
-      showToast('Sync failed: ' + (data.error || 'Unknown error'), 'error');
+      const errMsg = data.error || (data.errors && data.errors[0]) || 'Unknown error';
+      showToast('Sync failed: ' + errMsg, 'error');
       console.error('Sync error:', data);
     }
   } catch (err) {
-    showToast('Network error during sync', 'error');
-    console.error('Sync network error:', err);
+    showToast('Sync error — check browser console for details', 'error');
+    console.error('Sync exception:', err);
   } finally {
     // Reset button state
     syncBtn.disabled = false;

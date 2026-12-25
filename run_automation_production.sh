@@ -7,9 +7,9 @@
 set -e
 
 # Production paths
-ENV_FILE="/home/fieldsprout/.env"
-APP_DIR="/home/fieldsprout/flaskapp"
-VENV_DIR="/home/fieldsprout/virtualenv/flaskapp/3.9"
+ENV_FILE="/home/gritrmnc/.env"
+APP_DIR="/home/gritrmnc/flaskapp"
+VENV_DIR="/home/gritrmnc/virtualenv/flaskapp/3.9"
 
 echo "========================================================================"
 echo "PRODUCTION LEAD AUTOMATION RUNNER"

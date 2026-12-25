@@ -790,13 +790,32 @@ def _sync_leads_from_api(
 
         try:
             r = requests.get(url, headers=headers, params=params, timeout=60)
-            if r.status_code == 400 and not manager_id:
-                # Standalone customer_id query rejected — account is under an MCC
-                return {
-                    "ok": False,
-                    "error": "missing_manager_customer_id",
-                    "message": "This LSA account is managed under a Google Ads Manager account (MCC). Please enter your Manager Account ID to sync.",
-                }
+            if r.status_code == 400 and not manager_id and customer_id:
+                # customer_id-only query rejected — retry using customer_id as the
+                # manager_customer_id (works for accounts that ARE their own manager)
+                retry_params = dict(params)
+                retry_params["query"] = f"manager_customer_id:{customer_id};customer_id:{customer_id}"
+                r2 = requests.get(url, headers=headers, params=retry_params, timeout=60)
+                if r2.status_code == 200:
+                    # Save customer_id as the login_customer_id so future syncs skip this
+                    try:
+                        glsa_acct = _get_selected_glsa_account(aid)
+                        _save_selected_glsa_account(
+                            aid,
+                            glsa_acct.get("customer_id") or customer_id,
+                            glsa_acct.get("customer_name") or "",
+                            customer_id,
+                        )
+                    except Exception:
+                        pass
+                    r = r2
+                else:
+                    return {
+                        "ok": False,
+                        "error": "missing_manager_customer_id",
+                        "suggested_id": customer_id,
+                        "message": "A Manager Account ID is required. If you manage LSA directly (no agency), try entering your own customer ID below.",
+                    }
             r.raise_for_status()
             data = r.json()
         except requests.HTTPError as e:

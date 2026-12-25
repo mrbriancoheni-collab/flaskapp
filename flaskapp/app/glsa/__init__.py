@@ -588,14 +588,33 @@ def sync_data():
     mgr = (ctx.get("login_customer_id") or "").strip()
     cust = (ctx.get("customer_id") or "").strip()
 
-    if not mgr:
-        return jsonify({"ok": False, "error": "missing_manager_customer_id"}), 400
-
-    # Get sync parameters
+    # Get sync parameters first so body can supply manager_customer_id
     try:
         payload = request.get_json(force=True) or {}
     except Exception:
         payload = {}
+
+    # Allow body to supply/override the MCC ID and persist it for future syncs
+    body_mgr = str(payload.get("manager_customer_id") or "").replace("-", "").strip()
+    if body_mgr and body_mgr.isdigit():
+        mgr = body_mgr
+        try:
+            glsa_acct = _get_selected_glsa_account(aid)
+            _save_selected_glsa_account(
+                aid,
+                glsa_acct.get("customer_id") or cust,
+                glsa_acct.get("customer_name") or "",
+                mgr,
+            )
+        except Exception as _e:
+            current_app.logger.warning("Could not save MCC ID: %s", _e)
+
+    if not mgr:
+        return jsonify({
+            "ok": False,
+            "error": "missing_manager_customer_id",
+            "message": "Manager Account ID (MCC) is required to sync LSA leads. Enter your 10-digit Google Ads Manager Account ID.",
+        }), 400
 
     months_back = int(payload.get("months", 12))  # Default 12 months (1 year)
     force_full = payload.get("force_full", False)

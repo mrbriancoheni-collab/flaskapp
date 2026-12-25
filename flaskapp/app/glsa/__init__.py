@@ -609,13 +609,6 @@ def sync_data():
         except Exception as _e:
             current_app.logger.warning("Could not save MCC ID: %s", _e)
 
-    if not mgr:
-        return jsonify({
-            "ok": False,
-            "error": "missing_manager_customer_id",
-            "message": "Manager Account ID (MCC) is required to sync LSA leads. Enter your 10-digit Google Ads Manager Account ID.",
-        }), 400
-
     months_back = int(payload.get("months", 12))  # Default 12 months (1 year)
     force_full = payload.get("force_full", False)
 
@@ -623,10 +616,20 @@ def sync_data():
     today = date.today()
     start_date = today - timedelta(days=months_back * 30)
 
+    # Standalone LSA accounts (no MCC) are queried with customer_id only.
+    # Try that path when mgr is absent; fall back to prompting for MCC only
+    # if the API itself rejects the request.
+    if not mgr and not cust:
+        return jsonify({
+            "ok": False,
+            "error": "missing_manager_customer_id",
+            "message": "No account ID found. Enter your Google Ads Manager Account ID (MCC), or your direct customer ID if you don't have an MCC.",
+        }), 400
+
     result = _sync_leads_from_api(
         aid=aid,
         access_token=access_token,
-        manager_id=mgr,
+        manager_id=mgr,   # may be empty — handled inside
         customer_id=cust,
         start_date=start_date,
         end_date=today,
@@ -745,10 +748,13 @@ def _sync_leads_from_api(
     total_updated = 0
     errors = []
 
-    # Build query
-    q = f"manager_customer_id:{manager_id}"
-    if customer_id:
-        q += f";customer_id:{customer_id}"
+    # Build query — standalone accounts (no MCC) use customer_id only
+    if manager_id:
+        q = f"manager_customer_id:{manager_id}"
+        if customer_id:
+            q += f";customer_id:{customer_id}"
+    else:
+        q = f"customer_id:{customer_id}"
 
     page_token = None
     page_count = 0
@@ -776,6 +782,13 @@ def _sync_leads_from_api(
 
         try:
             r = requests.get(url, headers=headers, params=params, timeout=60)
+            if r.status_code == 400 and not manager_id:
+                # Standalone customer_id query rejected — account is under an MCC
+                return {
+                    "ok": False,
+                    "error": "missing_manager_customer_id",
+                    "message": "This LSA account is managed under a Google Ads Manager account (MCC). Please enter your Manager Account ID to sync.",
+                }
             r.raise_for_status()
             data = r.json()
         except requests.HTTPError as e:

@@ -648,45 +648,38 @@ def new_campaign():
                                service_options=service_options,
                                city_options=city_options)
 
-    # Validate inputs
-    industry_service = request.form.get('industry_service', '').strip()
-    location = request.form.get('location', '').strip()
+    name = request.form.get('name', '').strip()
+    audience_type = request.form.get('audience_type', 'all').strip()
 
-    # Validation checks
-    errors = []
+    # Derive industry_service and location from audience_type
+    if audience_type == 'all':
+        industry_service = 'all'
+        location = 'all'
+    elif audience_type == 'location':
+        industry_service = 'all'
+        location = request.form.get('location', '').strip() or 'all'
+    elif audience_type == 'industry':
+        industry_service = request.form.get('industry_service', '').strip() or 'all'
+        location = 'all'
+    else:  # custom
+        industry_service = request.form.get('industry_service', '').strip() or 'all'
+        location = request.form.get('location', '').strip() or 'all'
 
-    if not industry_service or len(industry_service) < 3:
-        errors.append('Service/Industry must be at least 3 characters (e.g., "plumber", "hvac repair")')
-
-    if industry_service.lower() in ['all', 'all us', 'us', 'usa', 'united states']:
-        errors.append('Service/Industry cannot be "All" or "US" - must be a specific service (e.g., "plumber", "hvac")')
-
-    if not location or len(location) < 3:
-        errors.append('Location must be at least 3 characters (e.g., "New York, NY")')
-
-    if location.lower() in ['us', 'usa', 'united states', 'all']:
-        errors.append('Location must be a specific city and state, not just "US" (e.g., "Dallas, TX")')
-
-    if ',' not in location:
-        errors.append('Location should include city and state separated by comma (e.g., "Austin, TX")')
-
-    if errors:
-        for error in errors:
-            flash(error, 'error')
+    if not name or len(name) < 2:
+        flash('Campaign name is required.', 'error')
         return render_template('admin/lead_campaigns/new.html',
                                service_options=service_options,
                                city_options=city_options)
 
-    # Create campaign
     campaign = LeadCampaign(
-        name=request.form['name'],
+        name=name,
         industry_service=industry_service,
         location=location,
-        scrape_ads=request.form.get('scrape_ads') == 'on',
-        scrape_maps=request.form.get('scrape_maps') == 'on',
-        scrape_lsa=request.form.get('scrape_lsa') == 'on',
-        scrape_organic=request.form.get('scrape_organic') == 'on',
-        max_organic_results=int(request.form.get('max_organic_results', 5)),
+        scrape_ads=False,
+        scrape_maps=False,
+        scrape_lsa=False,
+        scrape_organic=False,
+        max_organic_results=0,
         daily_email_limit=int(request.form.get('daily_email_limit', 250)),
         sequence_delay_days=int(request.form.get('sequence_delay_days', 3)),
         status='draft'

@@ -1,182 +1,148 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Campaign - Lead Campaigns</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
-            color: #333;
-            line-height: 1.6;
-        }
-        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-        header {
-            background: white;
-            padding: 20px;
-            margin-bottom: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        h1 { color: #2c3e50; margin-bottom: 10px; }
-        .breadcrumb {
-            color: #666;
-            margin-bottom: 15px;
-        }
-        .breadcrumb a {
-            color: #2196F3;
-            text-decoration: none;
-        }
-        .form-section {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #495057;
-        }
-        input[type="text"],
-        input[type="number"],
-        select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 1em;
-        }
-        input[type="checkbox"] {
-            margin-right: 8px;
-        }
-        .checkbox-label {
-            font-weight: normal;
-            display: inline;
-        }
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 1em;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.2s;
-        }
-        .btn-primary {
-            background: #4CAF50;
-            color: white;
-        }
-        .btn-primary:hover {
-            background: #45a049;
-        }
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-            margin-left: 10px;
-        }
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
-        .help-text {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <header>
-            <div class="breadcrumb">
-                <a href="{{ url_for('lead_campaigns_bp.index') }}">Campaigns</a> / New Campaign
-            </div>
-            <h1>Create New Campaign</h1>
-        </header>
+{% extends "base_app.html" %}
+{% block title %}New Campaign{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-6">
 
-        <div class="form-section">
-            <form method="POST">
-                <div class="form-group">
-                    <label for="name">Campaign Name</label>
-                    <input type="text" id="name" name="name" required>
-                    <div class="help-text">E.g., "Plumbers in Austin TX"</div>
-                </div>
+  <!-- Header -->
+  <div class="mb-6">
+    <a href="{{ url_for('lead_campaigns_bp.index') }}" class="text-sm text-blue-600 hover:underline">&larr; Campaigns</a>
+    <h1 class="text-2xl font-bold text-gray-900 mt-1">New Campaign</h1>
+    <p class="text-sm text-gray-500 mt-1">Name it whatever you want and choose who gets it.</p>
+  </div>
 
-                <div class="form-group">
-                    <label for="industry_service">Service/Industry</label>
-                    <input type="text" id="industry_service" name="industry_service" required
-                           list="service-options" autocomplete="off"
-                           placeholder="E.g., plumber, hvac repair, electrician">
-                    <datalist id="service-options">
-                        {% for service in service_options %}
-                        <option value="{{ service }}">
-                        {% endfor %}
-                    </datalist>
-                    <div class="help-text">E.g., "plumber", "hvac repair", "electrician"</div>
-                </div>
-
-                <div class="form-group">
-                    <label for="location">Location</label>
-                    <input type="text" id="location" name="location" required
-                           list="city-options" autocomplete="off"
-                           placeholder="E.g., Austin, TX">
-                    <datalist id="city-options">
-                        {% for city in city_options %}
-                        <option value="{{ city }}">
-                        {% endfor %}
-                    </datalist>
-                    <div class="help-text">E.g., "Austin, TX", "New York, NY"</div>
-                </div>
-
-                <div class="form-group">
-                    <label>Scraping Options</label>
-                    <div>
-                        <input type="checkbox" id="scrape_ads" name="scrape_ads" checked>
-                        <label for="scrape_ads" class="checkbox-label">Scrape Google Ads</label>
-                    </div>
-                    <div>
-                        <input type="checkbox" id="scrape_maps" name="scrape_maps" checked>
-                        <label for="scrape_maps" class="checkbox-label">Scrape Google Maps</label>
-                    </div>
-                    <div>
-                        <input type="checkbox" id="scrape_lsa" name="scrape_lsa" checked>
-                        <label for="scrape_lsa" class="checkbox-label">Scrape Local Service Ads</label>
-                    </div>
-                    <div>
-                        <input type="checkbox" id="scrape_organic" name="scrape_organic">
-                        <label for="scrape_organic" class="checkbox-label">Scrape Organic Results</label>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="max_organic_results">Max Organic Results</label>
-                    <input type="number" id="max_organic_results" name="max_organic_results" value="5" min="0" max="20">
-                </div>
-
-                <div class="form-group">
-                    <label for="daily_email_limit">Daily Email Limit</label>
-                    <input type="number" id="daily_email_limit" name="daily_email_limit" value="250" min="1" max="1000">
-                </div>
-
-                <div class="form-group">
-                    <label for="sequence_delay_days">Sequence Delay (days)</label>
-                    <input type="number" id="sequence_delay_days" name="sequence_delay_days" value="3" min="1" max="30">
-                    <div class="help-text">Days between follow-up emails</div>
-                </div>
-
-                <div style="margin-top: 30px;">
-                    <button type="submit" class="btn btn-primary">Create Campaign</button>
-                    <a href="{{ url_for('lead_campaigns_bp.index') }}" class="btn btn-secondary">Cancel</a>
-                </div>
-            </form>
-        </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="mb-4 px-4 py-3 rounded-lg text-sm font-medium
+      {% if cat == 'error' %}bg-red-50 text-red-700 border border-red-200
+      {% else %}bg-green-50 text-green-700 border border-green-200{% endif %}">
+      {{ msg }}
     </div>
-</body>
-</html>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" class="space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Campaign Name -->
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1" for="name">Campaign Name</label>
+      <input type="text" id="name" name="name" required
+             autocomplete="off"
+             placeholder="e.g. Boston HVAC Outreach, All Contacts Q1"
+             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+
+    <!-- Audience -->
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-2">Who gets this campaign?</label>
+      <div class="space-y-2">
+
+        <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+          <input type="radio" name="audience_type" value="all" checked class="accent-blue-600">
+          <div>
+            <div class="text-sm font-medium text-gray-900">All Contacts</div>
+            <div class="text-xs text-gray-500">Every prospect in the system</div>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+          <input type="radio" name="audience_type" value="location" class="accent-blue-600">
+          <div>
+            <div class="text-sm font-medium text-gray-900">By Location</div>
+            <div class="text-xs text-gray-500">Filter to a specific city or region</div>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+          <input type="radio" name="audience_type" value="industry" class="accent-blue-600">
+          <div>
+            <div class="text-sm font-medium text-gray-900">By Industry / Service</div>
+            <div class="text-xs text-gray-500">Filter to a specific trade or service type</div>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+          <input type="radio" name="audience_type" value="custom" class="accent-blue-600">
+          <div>
+            <div class="text-sm font-medium text-gray-900">Location + Industry</div>
+            <div class="text-xs text-gray-500">Filter by both city and service type</div>
+          </div>
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Location field (shown when location or custom) -->
+    <div id="location-field" class="hidden">
+      <label class="block text-sm font-semibold text-gray-700 mb-1" for="location">Location</label>
+      <input type="text" id="location" name="location"
+             autocomplete="off"
+             list="city-options"
+             placeholder="e.g. Boston, New York, TX"
+             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <datalist id="city-options">
+        {% for city in city_options %}<option value="{{ city }}">{% endfor %}
+      </datalist>
+    </div>
+
+    <!-- Industry field (shown when industry or custom) -->
+    <div id="industry-field" class="hidden">
+      <label class="block text-sm font-semibold text-gray-700 mb-1" for="industry_service">Industry / Service</label>
+      <input type="text" id="industry_service" name="industry_service"
+             autocomplete="off"
+             list="service-options"
+             placeholder="e.g. HVAC, plumber, electrician"
+             class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <datalist id="service-options">
+        {% for svc in service_options %}<option value="{{ svc }}">{% endfor %}
+      </datalist>
+    </div>
+
+    <!-- Email settings (collapsed / advanced) -->
+    <details class="border border-gray-200 rounded-lg">
+      <summary class="px-4 py-3 text-sm font-medium text-gray-700 cursor-pointer select-none">
+        Email settings (optional)
+      </summary>
+      <div class="px-4 pb-4 pt-2 space-y-4 border-t border-gray-100">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="daily_email_limit">Daily email limit</label>
+          <input type="number" id="daily_email_limit" name="daily_email_limit" value="250" min="1" max="1000"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="sequence_delay_days">Days between follow-ups</label>
+          <input type="number" id="sequence_delay_days" name="sequence_delay_days" value="3" min="1" max="30"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+    </details>
+
+    <!-- Submit -->
+    <div class="flex gap-3 pt-2">
+      <button type="submit"
+              class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg text-base transition-colors min-h-11">
+        Create Campaign
+      </button>
+      <a href="{{ url_for('lead_campaigns_bp.index') }}"
+         class="flex-1 text-center border border-gray-300 text-gray-700 font-medium py-3 px-4 rounded-lg text-base hover:bg-gray-50 transition-colors min-h-11">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<script>
+  const radios = document.querySelectorAll('input[name="audience_type"]');
+  const locField = document.getElementById('location-field');
+  const indField = document.getElementById('industry-field');
+
+  function updateFields() {
+    const val = document.querySelector('input[name="audience_type"]:checked').value;
+    locField.classList.toggle('hidden', val !== 'location' && val !== 'custom');
+    indField.classList.toggle('hidden', val !== 'industry' && val !== 'custom');
+  }
+
+  radios.forEach(r => r.addEventListener('change', updateFields));
+  updateFields();
+</script>
+{% endblock %}

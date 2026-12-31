@@ -3201,22 +3201,10 @@ def email_blast():
         flash(f"Error loading email blast page: {e}", "error")
         return redirect(url_for('lead_campaigns_bp.index'))
 
-    total_campaigns = LeadCampaign.query.count()
-
-    # Recent sends (last 10)
-    recent_sends = (
-        LeadContactEmail.query
-        .filter(LeadContactEmail.sent_at.isnot(None))
-        .order_by(LeadContactEmail.sent_at.desc())
-        .limit(10).all()
-    )
-
     return render_template(
         'admin/lead_campaigns/email_blast.html',
         total_contacts_with_email=total_contacts_with_email,
         pending_contacts=pending_contacts,
-        completed_contacts=completed_contacts,
-        unsubscribed_contacts=unsubscribed_contacts,
         sent_today=sent_today,
         remaining_today=remaining_today,
         daily_limit=daily_limit,

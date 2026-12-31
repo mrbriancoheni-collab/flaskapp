@@ -3121,6 +3121,156 @@ def purge_nonbusiness_emails():
     return redirect(url_for('lead_campaigns_bp.index'))
 
 
+@lead_campaigns_bp.route('/email-blast', methods=['GET'])
+@require_admin
+def email_blast():
+    """Email-only blast to all existing prospects — no scraping or enrichment."""
+    from app.models import CompanyContact
+
+    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+
+    # Contacts ready to receive their next sequence step
+    total_contacts_with_email = (
+        LeadContact.query
+        .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
+        .filter(CompanyContact.email.isnot(None), CompanyContact.email != '')
+        .count()
+    )
+    pending_contacts = (
+        LeadContact.query
+        .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
+        .filter(
+            CompanyContact.email.isnot(None),
+            CompanyContact.email != '',
+            LeadContact.email_status.in_(['pending', 'sent'])
+        )
+        .count()
+    )
+    completed_contacts = (
+        LeadContact.query
+        .filter(LeadContact.email_status == 'sent')
+        .count()
+    )
+    unsubscribed_contacts = (
+        LeadContact.query
+        .filter(LeadContact.email_status == 'unsubscribed')
+        .count()
+    )
+
+    # Emails sent today
+    sent_today = (
+        LeadContactEmail.query.filter(LeadContactEmail.sent_at >= today_start).count()
+        + LeadEmail.query.filter(LeadEmail.sent_at >= today_start).count()
+    )
+    daily_limit = 250
+    remaining_today = max(0, daily_limit - sent_today)
+
+    # Global sequences (campaign_id = NULL — apply to all campaigns)
+    global_sequences = (
+        EmailSequence.query
+        .filter_by(campaign_id=None)
+        .order_by(EmailSequence.step_number)
+        .all()
+    )
+
+    # Campaigns that have their own sequences
+    campaigns_with_sequences = (
+        db.session.query(LeadCampaign)
+        .join(EmailSequence, EmailSequence.campaign_id == LeadCampaign.id)
+        .filter(EmailSequence.is_active == True)
+        .distinct()
+        .count()
+    )
+    total_campaigns = LeadCampaign.query.count()
+
+    # Recent sends (last 10)
+    recent_sends = (
+        LeadContactEmail.query
+        .filter(LeadContactEmail.sent_at.isnot(None))
+        .order_by(LeadContactEmail.sent_at.desc())
+        .limit(10).all()
+    )
+
+    return render_template(
+        'admin/lead_campaigns/email_blast.html',
+        total_contacts_with_email=total_contacts_with_email,
+        pending_contacts=pending_contacts,
+        completed_contacts=completed_contacts,
+        unsubscribed_contacts=unsubscribed_contacts,
+        sent_today=sent_today,
+        remaining_today=remaining_today,
+        daily_limit=daily_limit,
+        global_sequences=global_sequences,
+        campaigns_with_sequences=campaigns_with_sequences,
+        total_campaigns=total_campaigns,
+        recent_sends=recent_sends,
+    )
+
+
+@lead_campaigns_bp.route('/email-blast/global-sequence/create', methods=['POST'])
+@require_admin
+def email_blast_create_sequence():
+    """Create a global email sequence (applies to all campaigns)."""
+    name = request.form.get('name', '').strip()
+    subject = request.form.get('subject', '').strip()
+    body_text = request.form.get('body_text', '').strip()
+    delay_days = int(request.form.get('delay_days', 0))
+    is_active = request.form.get('is_active') == 'on'
+
+    if not name or not subject or not body_text:
+        flash('Name, subject, and body are required.', 'error')
+        return redirect(url_for('lead_campaigns_bp.email_blast'))
+
+    max_step = db.session.query(func.max(EmailSequence.step_number)).filter_by(campaign_id=None).scalar() or 0
+
+    seq = EmailSequence(
+        campaign_id=None,
+        step_number=max_step + 1,
+        name=name,
+        subject=subject,
+        body_html=text_to_html(body_text),
+        body_text=body_text,
+        delay_days=delay_days,
+        is_active=is_active,
+    )
+    db.session.add(seq)
+    db.session.commit()
+    flash(f'Sequence step "{name}" created (step {seq.step_number}).', 'success')
+    return redirect(url_for('lead_campaigns_bp.email_blast'))
+
+
+@lead_campaigns_bp.route('/email-blast/global-sequence/<int:seq_id>/edit', methods=['POST'])
+@require_admin
+def email_blast_edit_sequence(seq_id: int):
+    """Edit a global email sequence step."""
+    seq = EmailSequence.query.get_or_404(seq_id)
+    seq.name = request.form.get('name', seq.name).strip()
+    seq.subject = request.form.get('subject', seq.subject).strip()
+    body_text = request.form.get('body_text', '').strip()
+    seq.body_text = body_text
+    seq.body_html = text_to_html(body_text)
+    seq.delay_days = int(request.form.get('delay_days', seq.delay_days))
+    seq.is_active = request.form.get('is_active') == 'on'
+    db.session.commit()
+    flash(f'Sequence step "{seq.name}" updated.', 'success')
+    return redirect(url_for('lead_campaigns_bp.email_blast'))
+
+
+@lead_campaigns_bp.route('/email-blast/global-sequence/<int:seq_id>/delete', methods=['POST'])
+@require_admin
+def email_blast_delete_sequence(seq_id: int):
+    """Delete a global sequence step and renumber remaining."""
+    seq = EmailSequence.query.get_or_404(seq_id)
+    name = seq.name
+    db.session.delete(seq)
+    remaining = EmailSequence.query.filter_by(campaign_id=None).order_by(EmailSequence.step_number).all()
+    for i, s in enumerate(remaining, 1):
+        s.step_number = i
+    db.session.commit()
+    flash(f'Sequence step "{name}" deleted.', 'success')
+    return redirect(url_for('lead_campaigns_bp.email_blast'))
+
+
 @lead_campaigns_bp.route('/reset-all-campaigns', methods=['POST'])
 @require_admin
 def reset_all_campaigns():

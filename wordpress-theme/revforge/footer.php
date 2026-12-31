@@ -63,6 +63,12 @@
     </div>
 </footer>
 
+<!-- Sticky CTA bar — mobile only -->
+<div class="mobile-cta-bar" aria-hidden="true">
+    <a href="<?php echo revforge_app_url(); ?>login" class="mobile-cta-bar__login">Log in</a>
+    <a href="<?php echo revforge_app_url(); ?>register" class="btn btn-primary mobile-cta-bar__signup">Get Started Free</a>
+</div>
+
 <?php wp_footer(); ?>
 </body>
 </html>

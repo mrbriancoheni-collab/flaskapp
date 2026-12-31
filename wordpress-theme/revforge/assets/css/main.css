@@ -2207,3 +2207,195 @@ a { color: var(--orange); }
   background: var(--orange);
   transform: scale(1.4);
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBILE-FIRST IMPROVEMENTS
+   These rules come last so they override desktop defaults where needed.
+   Design target: 390px (iPhone 15 / average Android flagship).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Safe-area aware container ──────────────────────────────────────────── */
+.container {
+  padding-left: max(20px, env(safe-area-inset-left, 20px));
+  padding-right: max(20px, env(safe-area-inset-right, 20px));
+}
+
+/* ── Core section padding — mobile base ────────────────────────────────── */
+@media (max-width: 767px) {
+  .section { padding: 48px 0; }
+
+  /* Hero sections */
+  .hero          { padding: 56px 0 40px; }
+  .product-hero  { padding: 56px 0 44px; }
+  .seo-hero      { padding: 56px 0 44px; }
+  .pricing-hero  { padding: 56px 0 40px; }
+
+  /* Hero text scale */
+  .hero h1,
+  .hero__headline { font-size: clamp(1.875rem, 8vw, 2.5rem); }
+  .hero-sub,
+  .hero__sub      { font-size: 1rem; margin-bottom: 28px; }
+
+  .product-hero h1 { font-size: clamp(1.875rem, 8vw, 3rem); }
+  .seo-hero h1     { font-size: clamp(1.75rem, 7.5vw, 3rem); }
+
+  /* Section sub-headings */
+  .section-header h2 { font-size: clamp(1.5rem, 7vw, 2rem); }
+
+  /* Stats rows */
+  .product-stats { padding: 36px 0; }
+  .seo-stats     { padding: 36px 0; }
+  .product-stat,
+  .seo-stat      { padding: 24px 20px; }
+  .product-stat__val,
+  .seo-stat__val { font-size: 2rem; }
+
+  /* How-steps */
+  .product-how .section-header { margin-bottom: 36px; }
+  .how-step { padding: 28px 22px; }
+  .how-step__num { font-size: 2.25rem; }
+
+  /* Product feature items */
+  .product-feature-item { padding: 20px; gap: 12px; }
+  .product-feature-item__icon { width: 36px; height: 36px; border-radius: 8px; }
+
+  /* CTA sections */
+  .product-cta { padding: 56px 0; }
+  .seo-cta     { padding: 56px 0; }
+  .features-section { padding: 48px 0; }
+  .agents-section   { padding: 48px 0; }
+  .testimonials-section { padding: 48px 0; }
+
+  /* Pricing */
+  .pricing-plans { padding: 48px 0; }
+  .plan-card     { padding: 28px 24px; }
+
+  /* FAQ */
+  .faq-q {
+    padding: 16px 20px;
+    font-size: .9375rem;
+    min-height: 52px;
+  }
+  .faq-a { padding: 0 20px 16px; }
+
+  /* Footer */
+  .footer-top { padding: 44px 0 32px; }
+  .footer-links      { gap: 14px; }
+  .footer-links a    { font-size: .9375rem; }
+
+  /* Tools upgrade inner */
+  .tools-upgrade__inner { padding: 36px 24px; }
+
+  /* Feature rows */
+  .f-row { padding: 44px 0; }
+}
+
+/* ── Hamburger — minimum 44 × 44 touch target ───────────────────────────── */
+.hamburger {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Mobile nav — bigger tap targets ───────────────────────────────────── */
+@media (max-width: 860px) {
+  .mobile-nav-list a {
+    padding: 15px 16px;
+    font-size: 1.0625rem;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+  }
+  .mobile-nav-cta .btn {
+    min-height: 52px;
+    font-size: 1rem;
+    justify-content: center;
+  }
+  .mobile-nav { padding: 20px 20px; }
+  .mobile-nav-cta { padding-top: 20px; gap: 12px; }
+}
+
+/* ── Hero actions — stack vertically on small screens ───────────────────── */
+@media (max-width: 480px) {
+  .hero-actions,
+  .hero__actions,
+  .product-hero__actions,
+  .seo-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn,
+  .hero__actions .btn,
+  .product-hero__actions .btn,
+  .seo-hero__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── Sticky mobile CTA bar ──────────────────────────────────────────────── */
+.mobile-cta-bar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mobile-cta-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 95;
+    background: var(--charcoal);
+    border-top: 1px solid rgba(255,255,255,.12);
+    padding: 12px max(16px, env(safe-area-inset-left, 16px));
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    box-shadow: 0 -4px 20px rgba(0,0,0,.35);
+  }
+
+  /* Offset the page so the last section isn't clipped */
+  #page-wrap { padding-bottom: 80px; }
+}
+
+.mobile-cta-bar__login {
+  color: rgba(255,255,255,.75);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: border-color .15s, color .15s;
+}
+.mobile-cta-bar__login:hover { border-color: var(--orange); color: var(--orange); }
+
+.mobile-cta-bar .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 46px;
+  font-size: .9375rem;
+}
+
+/* ── Utility: responsive table wrapper (for any inline tables) ──────────── */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -20px;
+  padding: 0 20px 2px;
+}
+
+/* ── Smooth focus rings for all interactive elements ───────────────────── */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

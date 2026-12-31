@@ -3125,62 +3125,82 @@ def purge_nonbusiness_emails():
 @require_admin
 def email_blast():
     """Email-only blast to all existing prospects — no scraping or enrichment."""
-    from app.models import CompanyContact
+    try:
+        from app.models import CompanyContact
 
-    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
 
-    # Contacts ready to receive their next sequence step
-    total_contacts_with_email = (
-        LeadContact.query
-        .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
-        .filter(CompanyContact.email.isnot(None), CompanyContact.email != '')
-        .count()
-    )
-    pending_contacts = (
-        LeadContact.query
-        .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
-        .filter(
-            CompanyContact.email.isnot(None),
-            CompanyContact.email != '',
-            LeadContact.email_status.in_(['pending', 'sent'])
+        # Contacts ready to receive their next sequence step
+        try:
+            total_contacts_with_email = (
+                LeadContact.query
+                .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
+                .filter(CompanyContact.email.isnot(None), CompanyContact.email != '')
+                .count()
+            )
+            pending_contacts = (
+                LeadContact.query
+                .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
+                .filter(
+                    CompanyContact.email.isnot(None),
+                    CompanyContact.email != '',
+                    LeadContact.email_status.in_(['pending', 'sent'])
+                )
+                .count()
+            )
+        except Exception:
+            total_contacts_with_email = LeadContact.query.count()
+            pending_contacts = LeadContact.query.filter(LeadContact.email_status.in_(['pending', 'sent'])).count()
+
+        # Emails sent today
+        try:
+            sent_today = (
+                (db.session.query(func.count(LeadContactEmail.id))
+                 .filter(LeadContactEmail.sent_at >= today_start).scalar() or 0)
+                + (db.session.query(func.count(LeadEmail.id))
+                   .filter(LeadEmail.sent_at >= today_start).scalar() or 0)
+            )
+        except Exception:
+            sent_today = 0
+
+        daily_limit = 250
+        remaining_today = max(0, daily_limit - sent_today)
+
+        # Global sequences (campaign_id = NULL — apply to all campaigns)
+        global_sequences = (
+            EmailSequence.query
+            .filter(EmailSequence.campaign_id.is_(None))
+            .order_by(EmailSequence.step_number)
+            .all()
         )
-        .count()
-    )
-    completed_contacts = (
-        LeadContact.query
-        .filter(LeadContact.email_status == 'sent')
-        .count()
-    )
-    unsubscribed_contacts = (
-        LeadContact.query
-        .filter(LeadContact.email_status == 'unsubscribed')
-        .count()
-    )
 
-    # Emails sent today
-    sent_today = (
-        LeadContactEmail.query.filter(LeadContactEmail.sent_at >= today_start).count()
-        + LeadEmail.query.filter(LeadEmail.sent_at >= today_start).count()
-    )
-    daily_limit = 250
-    remaining_today = max(0, daily_limit - sent_today)
+        # Campaigns that have their own sequences — count distinct campaign IDs
+        campaigns_with_sequences = (
+            db.session.query(func.count(func.distinct(EmailSequence.campaign_id)))
+            .filter(
+                EmailSequence.campaign_id.isnot(None),
+                EmailSequence.is_active.is_(True)
+            )
+            .scalar() or 0
+        )
+        total_campaigns = LeadCampaign.query.count()
 
-    # Global sequences (campaign_id = NULL — apply to all campaigns)
-    global_sequences = (
-        EmailSequence.query
-        .filter_by(campaign_id=None)
-        .order_by(EmailSequence.step_number)
-        .all()
-    )
+        # Recent sends (last 10)
+        try:
+            recent_sends = (
+                LeadContactEmail.query
+                .filter(LeadContactEmail.sent_at.isnot(None))
+                .order_by(LeadContactEmail.sent_at.desc())
+                .limit(10).all()
+            )
+        except Exception:
+            recent_sends = []
 
-    # Campaigns that have their own sequences
-    campaigns_with_sequences = (
-        db.session.query(LeadCampaign)
-        .join(EmailSequence, EmailSequence.campaign_id == LeadCampaign.id)
-        .filter(EmailSequence.is_active == True)
-        .distinct()
-        .count()
-    )
+    except Exception as e:
+        logger.exception("email_blast route failed")
+        flash(f"Error loading email blast page: {e}", "error")
+        return redirect(url_for('lead_campaigns_bp.index'))
+
     total_campaigns = LeadCampaign.query.count()
 
     # Recent sends (last 10)

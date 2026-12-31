@@ -3197,22 +3197,26 @@ def email_blast():
             recent_sends = []
 
     except Exception as e:
-        logger.exception("email_blast route failed")
-        flash(f"Error loading email blast page: {e}", "error")
+        logger.exception("email_blast route failed: %s", e)
+        flash(f"Error loading page: {e}", "error")
         return redirect(url_for('lead_campaigns_bp.index'))
 
-    return render_template(
-        'admin/lead_campaigns/email_blast.html',
-        total_contacts_with_email=total_contacts_with_email,
-        pending_contacts=pending_contacts,
-        sent_today=sent_today,
-        remaining_today=remaining_today,
-        daily_limit=daily_limit,
-        global_sequences=global_sequences,
-        campaigns_with_sequences=campaigns_with_sequences,
-        total_campaigns=total_campaigns,
-        recent_sends=recent_sends,
-    )
+    try:
+        return render_template(
+            'admin/lead_campaigns/email_blast.html',
+            total_contacts_with_email=total_contacts_with_email,
+            pending_contacts=pending_contacts,
+            sent_today=sent_today,
+            remaining_today=remaining_today,
+            daily_limit=daily_limit,
+            global_sequences=global_sequences,
+            campaigns_with_sequences=campaigns_with_sequences,
+            total_campaigns=total_campaigns,
+            recent_sends=recent_sends,
+        )
+    except Exception as e:
+        logger.exception("email_blast template error: %s", e)
+        return f"<h2>Template error — check server log</h2><pre>{e}</pre>", 500
 
 
 @lead_campaigns_bp.route('/email-blast/global-sequence/create', methods=['POST'])

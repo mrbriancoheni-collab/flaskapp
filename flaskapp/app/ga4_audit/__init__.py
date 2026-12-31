@@ -107,16 +107,17 @@ def analyze():
             return redirect(url_for("ga4_audit_bp.analyze"))
 
     # GET — list properties
+    api_error = None
     try:
-        from app.ga4_audit.analyzer import list_properties
+        from app.ga4_audit.analyzer import list_properties, last_api_error
         properties = list_properties(access_token)
-    except Exception:
+        api_error = last_api_error.get("message")
+    except Exception as exc:
+        current_app.logger.exception("list_properties call failed")
         properties = []
+        api_error = str(exc)
 
-    if not properties:
-        flash("No GA4 properties found. Make sure your Google account has access to at least one GA4 property.", "warning")
-
-    return render_template("ga4_audit/analyze.html", properties=properties)
+    return render_template("ga4_audit/analyze.html", properties=properties, api_error=api_error)
 
 
 @ga4_audit_bp.route("/report/<report_id>", endpoint="report")
@@ -160,3 +161,26 @@ def demo():
         report_id="demo",
         is_demo=True,
     )
+
+
+@ga4_audit_bp.route("/debug-token", endpoint="debug_token")
+@login_required
+def debug_token():
+    """Diagnostic: show token status and raw Admin API response."""
+    from flask import jsonify
+    access_token, err = _get_access_token()
+    if not access_token:
+        return jsonify({"error": err, "has_token": False})
+
+    import requests
+    url = "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=10"
+    try:
+        r = requests.get(url, headers={"Authorization": f"Bearer {access_token}"}, timeout=10)
+        return jsonify({
+            "has_token": True,
+            "token_prefix": access_token[:12] + "…",
+            "api_status": r.status_code,
+            "api_response": r.json() if r.headers.get("content-type","").startswith("application/json") else r.text[:500],
+        })
+    except Exception as exc:
+        return jsonify({"has_token": True, "error": str(exc)})

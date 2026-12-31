@@ -109,8 +109,7 @@ def sync_call_view(account_id: int, days: int = 30) -> Dict[str, Any]:
     """
     from flask import current_app
     from app import db
-    from app.google.utils_ads import resolve_ads_context, google_ads_search
-    from app.google.token_utils import ensure_access_token
+    from app.google.utils_ads import google_ads_query_grpc
     from app.models_skimmer import PhoneGclidMap
 
     PhoneGclidMap.ensure_columns()
@@ -122,28 +121,8 @@ def sync_call_view(account_id: int, days: int = 30) -> Dict[str, Any]:
         "errors": [],
     }
 
-    # ── Resolve credentials ──────────────────────────────────────────────────
-    try:
-        ctx = resolve_ads_context(account_id)
-        customer_id = ctx.get("customer_id")
-        login_customer_id = ctx.get("login_customer_id")
-        if not customer_id:
-            result["errors"].append("No Google Ads customer_id configured for account.")
-            return result
-
-        access_token, _ = ensure_access_token(account_id, ("ads", "lsa"))
-    except Exception as exc:
-        result["errors"].append(f"Credential error: {exc}")
-        return result
-
     def _search(query: str) -> List[dict]:
-        return google_ads_search(
-            access_token=access_token,
-            customer_id=customer_id,
-            query=query,
-            login_customer_id=login_customer_id,
-            stream=True,
-        )
+        return google_ads_query_grpc(account_id, query)
 
     # ── Attempt call_detail_view first (has full caller phone when available) ─
     rows: List[dict] = []

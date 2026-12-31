@@ -311,17 +311,11 @@ def _try_real_competitors(account_id: int, customer_id_param: str) -> list[dict]
     Returns None if Google Ads is not connected or the query fails.
     """
     try:
-        from app.google.utils_ads import resolve_ads_context, google_ads_search
+        from app.google.utils_ads import google_ads_query_grpc
     except ImportError:
         return None
 
     try:
-        ctx = resolve_ads_context(account_id) or {}
-        cid = customer_id_param or ctx.get("customer_id")
-        if not cid:
-            return None
-
-        # Basic auction insights GAQL query
         query = """
             SELECT
               auction_insight_competitor.domain,
@@ -332,11 +326,7 @@ def _try_real_competitors(account_id: int, customer_id_param: str) -> list[dict]
             FROM auction_insight_competitor
             WHERE segments.date DURING LAST_30_DAYS
         """
-        results = google_ads_search(
-            account_id=account_id,
-            customer_id=cid,
-            query=query,
-        )
+        results = google_ads_query_grpc(account_id, query)
         if not results:
             return None
 

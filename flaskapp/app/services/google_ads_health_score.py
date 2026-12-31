@@ -127,6 +127,7 @@ def compute_health_score(account_id: int, aid_goals=None) -> dict:
     waste_pct          = 20.0   # pessimistic default
     wasted_spend_score = 50.0
     waste_detail       = "No search term data synced yet."
+    waste_from_real_data = False  # only True when real search_term rows exist
 
     try:
         st_rows = _rows(
@@ -148,6 +149,7 @@ def compute_health_score(account_id: int, aid_goals=None) -> dict:
 
             waste_pct = (waste_spend / total_spend * 100) if total_spend > 0 else 0.0
             wasted_spend_score = max(0.0, 100.0 - waste_pct * 2.5)
+            waste_from_real_data = True
 
             if waste_count == 0:
                 waste_detail = "No irrelevant search terms found in the last 90 days — solid negative keyword coverage."
@@ -565,9 +567,8 @@ def compute_health_score(account_id: int, aid_goals=None) -> dict:
 
     overall = sum(scores_map[k] * DIMENSION_WEIGHTS[k] for k in DIMENSION_WEIGHTS)
 
-    # Extra waste penalty (same as analyzer.py)
-    # waste_pct already computed above; apply: -(waste_pct - 10) * 2 when waste > 10%
-    if waste_pct > 10:
+    # Extra waste penalty — only when we have real search_term data, not an estimate
+    if waste_from_real_data and waste_pct > 10:
         overall = max(0.0, overall - (waste_pct - 10) * 2.0)
 
     overall = round(max(0.0, min(100.0, overall)), 1)

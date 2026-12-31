@@ -444,6 +444,20 @@
     .animation-delay-200 { animation-delay: 0.2s; }
     .animation-delay-400 { animation-delay: 0.4s; }
     .animation-delay-600 { animation-delay: 0.6s; }
+
+    /* Mobile: prevent tables from breaking page layout */
+    article table,
+    .prose table,
+    .content table,
+    .blog-content table,
+    .container table,
+    .container-lg table,
+    section table {
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
   </style>
 
   {% block head_extra %}{% endblock %}

@@ -753,26 +753,9 @@ def _get_location_historical_cvr(account_id: int, location: str) -> Optional[flo
 
 
 def _ads_gaql(account_id: int, query: str) -> List[dict]:
-    """
-    Execute a GAQL query for an account and return raw result rows.
-    Uses resolve_ads_context + token_utils for credentials.
-    """
-    from app.google.utils_ads import resolve_ads_context, google_ads_search
-    from app.google.token_utils import ensure_access_token
-
-    ctx = resolve_ads_context(account_id)
-    customer_id = ctx.get("customer_id")
-    if not customer_id:
-        raise ValueError(f"No Google Ads customer_id for account {account_id}")
-
-    access_token, _ = ensure_access_token(account_id, ("ads",))
-    return google_ads_search(
-        access_token=access_token,
-        customer_id=customer_id,
-        query=query,
-        login_customer_id=ctx.get("login_customer_id"),
-        stream=True,
-    )
+    """Execute a GAQL query for an account via the gRPC client."""
+    from app.google.utils_ads import google_ads_query_grpc
+    return google_ads_query_grpc(account_id, query)
 
 
 # =============================================================================

@@ -32,6 +32,23 @@ from enum import Enum
 
 google_bp = Blueprint("google_bp", __name__, url_prefix="/account/google")
 
+
+def _questionnaire_gate(context_type: str, aid: int, email=None):
+    """Return (json_response, 202) if profile gaps exist. Returns None if OK to proceed."""
+    try:
+        from app.services.questionnaire_service import needs_questionnaire_before, create_questionnaire, alert_admin
+        if not needs_questionnaire_before(context_type, aid):
+            return None
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(aid, "google_ads", context_type, email=to_email, pending_action=context_type)
+        alert_admin(aid, "optimization_blocked", f"Google Ads {context_type} blocked — profile incomplete", tool="google_ads")
+        profile_url = url_for("account_bp.questionnaire_respond", token=q.token if q else "", _external=False)
+        return jsonify({"needs_info": True, "message": "A few quick questions will help us create better recommendations for your business.", "questionnaire_token": q.token if q else None, "profile_url": profile_url}), 202
+    except Exception:
+        current_app.logger.exception("google _questionnaire_gate failed for context=%s", context_type)
+        return None
+
+
 import time as _time
 _ads_perf_cache: dict = {}  # in-process TTL cache keyed by account_id
 
@@ -947,7 +964,7 @@ def _format_gsc_insights(text: str) -> str:
             raise ValueError
     except Exception:
         import html
-        return f'<p class="whitespace-pre-line text-gray-700">{html.escape(text)}</p>'
+        return _md_to_html(text)
 
     severity_color = {1: "red", 2: "yellow", 3: "blue"}
     severity_label = {1: "High priority", 2: "Medium priority", 3: "Low priority"}
@@ -1134,7 +1151,15 @@ def _fetch_ga_report(property_name: str, start_date: str, end_date: str) -> dict
         }
         r_kpi = _post(kpi_payload)
         if not r_kpi.ok:
-            current_app.logger.warning("GA KPI request failed: %s %s", r_kpi.status_code, r_kpi.text[:200])
+            body = r_kpi.text[:400]
+            hint = ""
+            if r_kpi.status_code == 403 and "not been used" in body:
+                hint = " — Google Analytics Data API likely not enabled in Cloud Console"
+            elif r_kpi.status_code == 403:
+                hint = " — permission denied; check OAuth scope and Data API enablement"
+            elif r_kpi.status_code == 400:
+                hint = " — invalid property ID or bad request"
+            current_app.logger.warning("GA KPI request failed: %s%s | %s", r_kpi.status_code, hint, body)
             return None
         kpi = r_kpi.json()
 
@@ -3654,20 +3679,9 @@ def ads_performance():
         current_app.logger.info(f"[ads_performance] daily_performance from cache ({len(daily_performance)} rows)")
     elif connected:
         try:
-            from app.google.utils_ads import (
-                google_ads_search, resolve_ads_context
-            )
-            from app.google.token_utils import ensure_access_token
-            tok, _prod = ensure_access_token(aid, ("ads", "lsa"))
-            if tok:
-                ctx = resolve_ads_context(aid)
-                cid = ctx.get("customer_id")
-                login_cid = ctx.get("login_customer_id")
-                if cid:
-                    daily_rows = google_ads_search(
-                        access_token=tok,
-                        customer_id=cid,
-                        query="""
+            from app.google.utils_ads import google_ads_query_grpc
+            if True:
+                daily_rows = google_ads_query_grpc(aid, """
                             SELECT
                                 segments.date,
                                 metrics.cost_micros,
@@ -3677,25 +3691,22 @@ def ads_performance():
                             FROM customer
                             WHERE segments.date DURING LAST_30_DAYS
                             ORDER BY segments.date ASC
-                        """,
-                        login_customer_id=login_cid,
-                        stream=True,
-                    )
-                    for row in daily_rows:
-                        seg = row.get("segments", {})
-                        m = row.get("metrics", {})
-                        daily_performance.append({
-                            "date": seg.get("date", ""),
-                            "cost": round(int(m.get("costMicros", 0)) / 1_000_000, 2),
-                            "conversions": round(float(m.get("conversions", 0)), 1),
-                            "clicks": int(m.get("clicks", 0)),
-                            "impressions": int(m.get("impressions", 0)),
-                        })
-                    if daily_performance:
-                        if aid not in _ads_perf_cache:
-                            _ads_perf_cache[aid] = {}
-                        _ads_perf_cache[aid]['daily'] = daily_performance
-                        _ads_perf_cache[aid]['daily_ts'] = _time.time()
+                        """)
+                for row in daily_rows:
+                    seg = row.get("segments", {})
+                    m = row.get("metrics", {})
+                    daily_performance.append({
+                        "date": seg.get("date", ""),
+                        "cost": round(int(m.get("cost_micros", 0)) / 1_000_000, 2),
+                        "conversions": round(float(m.get("conversions", 0)), 1),
+                        "clicks": int(m.get("clicks", 0)),
+                        "impressions": int(m.get("impressions", 0)),
+                    })
+                if daily_performance:
+                    if aid not in _ads_perf_cache:
+                        _ads_perf_cache[aid] = {}
+                    _ads_perf_cache[aid]['daily'] = daily_performance
+                    _ads_perf_cache[aid]['daily_ts'] = _time.time()
         except Exception as e:
             current_app.logger.warning(f"Could not fetch daily performance from API: {e}")
             daily_performance_error = "Live data unavailable — showing cached data"
@@ -3831,80 +3842,64 @@ def ads_performance():
     daypart_data = []
     try:
         if connected:
-            from app.google.utils_ads import google_ads_search, resolve_ads_context
-            from app.google.token_utils import ensure_access_token
-            _seg_tok, _seg_prod = ensure_access_token(aid, ("ads", "lsa"))
-            if _seg_tok:
-                _seg_ctx = resolve_ads_context(aid)
-                cid = _seg_ctx.get("customer_id")
-                login_cid = _seg_ctx.get("login_customer_id")
-                if cid:
-                    # Device performance
-                    dev_rows = google_ads_search(
-                        access_token=_seg_tok,
-                        customer_id=cid,
-                        query="""
+            from app.google.utils_ads import google_ads_query_grpc
+            if True:
+                # Device performance
+                dev_rows = google_ads_query_grpc(aid, """
                         SELECT segments.device,
                                metrics.impressions, metrics.clicks,
                                metrics.cost_micros, metrics.conversions
                         FROM campaign
                         WHERE segments.date DURING LAST_30_DAYS
-                    """,
-                        login_customer_id=login_cid,
-                    ) or []
-                    dev_agg = {}
-                    for r in dev_rows:
-                        seg = r.get("segments", {})
-                        m = r.get("metrics", {})
-                        dev = seg.get("device", "UNKNOWN")
-                        dev_agg.setdefault(dev, {"device": dev, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
-                        dev_agg[dev]["impressions"] += int(m.get("impressions", 0) or 0)
-                        dev_agg[dev]["clicks"] += int(m.get("clicks", 0) or 0)
-                        dev_agg[dev]["cost"] += int(m.get("costMicros", 0) or 0) / 1e6
-                        dev_agg[dev]["conversions"] += float(m.get("conversions", 0) or 0)
-                    for v in dev_agg.values():
-                        v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
-                        v["cpa"] = round(v["cost"] / v["conversions"], 2) if v["conversions"] else None
-                        v["cost"] = round(v["cost"], 2)
-                    device_data = sorted(dev_agg.values(), key=lambda x: x["cost"], reverse=True)
+                    """) or []
+                dev_agg = {}
+                for r in dev_rows:
+                    seg = r.get("segments", {})
+                    m = r.get("metrics", {})
+                    dev = seg.get("device", "UNKNOWN")
+                    dev_agg.setdefault(dev, {"device": dev, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
+                    dev_agg[dev]["impressions"] += int(m.get("impressions", 0) or 0)
+                    dev_agg[dev]["clicks"] += int(m.get("clicks", 0) or 0)
+                    dev_agg[dev]["cost"] += int(m.get("cost_micros", 0) or 0) / 1e6
+                    dev_agg[dev]["conversions"] += float(m.get("conversions", 0) or 0)
+                for v in dev_agg.values():
+                    v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
+                    v["cpa"] = round(v["cost"] / v["conversions"], 2) if v["conversions"] else None
+                    v["cost"] = round(v["cost"], 2)
+                device_data = sorted(dev_agg.values(), key=lambda x: x["cost"], reverse=True)
 
-                    # Daypart (by hour) performance
-                    hour_rows = google_ads_search(
-                        access_token=_seg_tok,
-                        customer_id=cid,
-                        query="""
+                # Daypart (by hour) performance
+                hour_rows = google_ads_query_grpc(aid, """
                         SELECT segments.hour, segments.day_of_week,
                                metrics.impressions, metrics.clicks,
                                metrics.cost_micros, metrics.conversions
                         FROM campaign
                         WHERE segments.date DURING LAST_30_DAYS
-                    """,
-                        login_customer_id=login_cid,
-                    ) or []
-                    hour_agg = {}
-                    dow_agg = {}
-                    for r in hour_rows:
-                        seg = r.get("segments", {})
-                        m = r.get("metrics", {})
-                        h = int(seg.get("hour", 0) or 0)
-                        dow = seg.get("dayOfWeek", "UNKNOWN")
-                        impr = int(m.get("impressions", 0) or 0)
-                        clks = int(m.get("clicks", 0) or 0)
-                        cost = int(m.get("costMicros", 0) or 0) / 1e6
-                        conv = float(m.get("conversions", 0) or 0)
-                        hour_agg.setdefault(h, {"hour": h, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
-                        hour_agg[h]["impressions"] += impr; hour_agg[h]["clicks"] += clks
-                        hour_agg[h]["cost"] += cost; hour_agg[h]["conversions"] += conv
-                        dow_agg.setdefault(dow, {"dow": dow, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
-                        dow_agg[dow]["impressions"] += impr; dow_agg[dow]["clicks"] += clks
-                        dow_agg[dow]["cost"] += cost; dow_agg[dow]["conversions"] += conv
-                    for v in list(hour_agg.values()) + list(dow_agg.values()):
-                        v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
-                        v["cost"] = round(v["cost"], 2)
-                    daypart_data = {
-                        "hours": [hour_agg[h] for h in range(24) if h in hour_agg],
-                        "days": sorted(dow_agg.values(), key=lambda x: ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"].index(x["dow"]) if x["dow"] in ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"] else 99),
-                    }
+                    """) or []
+                hour_agg = {}
+                dow_agg = {}
+                for r in hour_rows:
+                    seg = r.get("segments", {})
+                    m = r.get("metrics", {})
+                    h = int(seg.get("hour", 0) or 0)
+                    dow = seg.get("day_of_week", "UNKNOWN")
+                    impr = int(m.get("impressions", 0) or 0)
+                    clks = int(m.get("clicks", 0) or 0)
+                    cost = int(m.get("cost_micros", 0) or 0) / 1e6
+                    conv = float(m.get("conversions", 0) or 0)
+                    hour_agg.setdefault(h, {"hour": h, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
+                    hour_agg[h]["impressions"] += impr; hour_agg[h]["clicks"] += clks
+                    hour_agg[h]["cost"] += cost; hour_agg[h]["conversions"] += conv
+                    dow_agg.setdefault(dow, {"dow": dow, "impressions": 0, "clicks": 0, "cost": 0.0, "conversions": 0.0})
+                    dow_agg[dow]["impressions"] += impr; dow_agg[dow]["clicks"] += clks
+                    dow_agg[dow]["cost"] += cost; dow_agg[dow]["conversions"] += conv
+                for v in list(hour_agg.values()) + list(dow_agg.values()):
+                    v["ctr"] = round(v["clicks"] / v["impressions"] * 100, 2) if v["impressions"] else 0
+                    v["cost"] = round(v["cost"], 2)
+                daypart_data = {
+                    "hours": [hour_agg[h] for h in range(24) if h in hour_agg],
+                    "days": sorted(dow_agg.values(), key=lambda x: ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"].index(x["dow"]) if x["dow"] in ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"] else 99),
+                }
     except Exception:
         current_app.logger.debug("Device/daypart GAQL query skipped")
 
@@ -4015,9 +4010,16 @@ def ga_data():
         }
     else:
         ga["is_demo"] = False
+        if ga.get("sessions", 0) == 0 and ga.get("users", 0) == 0:
+            ga["no_data"] = True
+            ga["no_data_hint"] = (
+                "This property has no recorded sessions for the selected period. "
+                "Make sure the GA4 tracking code is installed on your site, "
+                "or select a different property."
+            )
 
     return jsonify(ga), 200
-    
+
 @google_bp.get("/analytics/diag.json", endpoint="ga_diag")
 @login_required
 def ga_diag():
@@ -4063,6 +4065,39 @@ def ga_diag():
         "has_refresh_token": bool(rt),
         "admin_name_probe": name,
         "issues": issues
+    })
+
+
+@google_bp.get("/analytics/data-diag.json", endpoint="ga_data_diag")
+@login_required
+def ga_data_diag():
+    """Raw Data API probe — shows exactly what the API returns for the selected property."""
+    from flask import jsonify
+    aid = current_account_id()
+    prop_id, prop_name = _get_ga_selected_property(aid)
+    at = _ga_user_access_token(aid)
+    if not at:
+        return jsonify({"error": "No access token", "property": prop_id})
+    if not prop_id:
+        return jsonify({"error": "No property selected", "hint": "Pick a property from the GA page first"})
+
+    import requests as _req
+    from datetime import date, timedelta
+    end = date.today()
+    start = end - timedelta(days=28)
+    url = f"https://analyticsdata.googleapis.com/v1beta/{prop_id}:runReport"
+    payload = {
+        "dateRanges": [{"startDate": start.isoformat(), "endDate": end.isoformat()}],
+        "metrics": [{"name": "sessions"}, {"name": "totalUsers"}],
+    }
+    r = _req.post(url, headers={"Authorization": f"Bearer {at}", "Content-Type": "application/json"},
+                  json=payload, timeout=15)
+    return jsonify({
+        "property_id": prop_id,
+        "property_name": prop_name,
+        "api_url": url,
+        "http_status": r.status_code,
+        "response": r.json() if "application/json" in r.headers.get("content-type", "") else r.text[:600],
     })
 
 
@@ -4476,6 +4511,10 @@ def _generate_ads_suggestions(aid: int, scope: str = "all", regenerate: bool = F
 @login_required
 def ads_optimize_json():
     aid = current_account_id()
+    if request.method == "POST":
+        gate = _questionnaire_gate("campaign_creation", aid)
+        if gate:
+            return gate
     if request.is_json:
         scope = (request.json or {}).get("scope", "all")
         regenerate = bool((request.json or {}).get("regenerate", False))
@@ -10857,7 +10896,7 @@ def gsc_ui():
         }
 
         has_real = clicks > 0 or impressions > 0
-        insights = _md_to_html(get_gsc_insights(gsc)) if has_real else ""
+        insights = get_gsc_insights(gsc) if has_real else ""
 
     return render_template(
         "google/gsc.html",
@@ -11721,6 +11760,26 @@ def oauth_callback():
             current_app.logger.exception("Listing accessible Ads customers failed")
 
     flash(f"Connected Google {product.upper()} successfully.", "success")
+
+    # Auto-backfill 13 months of historical data on first Ads connect
+    if product == "ads":
+        try:
+            import threading as _threading
+            from app.services.google_ads_sync import backfill_account as _backfill
+            _aid = aid
+            _fapp = current_app._get_current_object()
+            def _do_backfill():
+                with _fapp.app_context():
+                    try:
+                        from app import db as _db
+                        _db.engine.dispose()
+                        _backfill(_aid, months=13)
+                        _fapp.logger.info("Auto-backfill complete for account %s", _aid)
+                    except Exception:
+                        _fapp.logger.exception("Auto-backfill failed for account %s", _aid)
+            _threading.Thread(target=_do_backfill, daemon=True).start()
+        except Exception:
+            current_app.logger.exception("Could not start auto-backfill for account %s", aid)
 
     nxt = session.pop("google_oauth_next", None)
     if nxt:

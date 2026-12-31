@@ -59,8 +59,6 @@ SELECT
   ad_group_criterion.keyword.match_type,
   ad_group_criterion.status,
   ad_group_criterion.quality_info.quality_score,
-  ad_group_criterion.quality_info.ad_relevance,
-  ad_group_criterion.quality_info.landing_page_experience,
   ad_group_criterion.quality_info.creative_quality_score,
   metrics.impressions,
   metrics.clicks,
@@ -208,14 +206,10 @@ SELECT
   conversion_action.status,
   conversion_action.counting_type,
   conversion_action.value_settings.default_value,
-  conversion_action.value_settings.currency_code,
   conversion_action.include_in_conversions_metric,
   conversion_action.click_through_lookback_window_days,
-  conversion_action.view_through_lookback_window_days,
-  metrics.conversions,
-  metrics.conversions_value
+  conversion_action.view_through_lookback_window_days
 FROM conversion_action
-WHERE segments.date DURING LAST_30_DAYS
-  AND conversion_action.status != 'REMOVED'
+WHERE conversion_action.status != 'REMOVED'
 """
 

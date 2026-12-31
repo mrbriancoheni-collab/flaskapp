@@ -1,0 +1,264 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'opportunities' %}
+{% block title %}Keyword Opportunities — Grittie{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-safe">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Keyword Opportunities</h1>
+    <p class="mt-1 text-sm text-gray-500">Terms worth promoting to exact match — and budget wasters to block.</p>
+  </div>
+
+  <!-- SECTION 1: PROMOTE WINNERS -->
+  <div class="mb-8">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-green-500 flex-shrink-0"></span>
+      <h2 class="text-lg font-semibold text-gray-900">Promote These Winners</h2>
+      <span class="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+        {{ promotable|length }} term{{ 's' if promotable|length != 1 }}
+      </span>
+    </div>
+    <p class="text-sm text-gray-500 mb-4">
+      These search terms are converting well. Promoting them to exact match keywords gives you more control and typically reduces CPA by 10–20%.
+    </p>
+
+    {% if promotable %}
+    <!-- Desktop table -->
+    <div class="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-3 text-left font-medium text-gray-500">Search Term</th>
+            <th class="px-4 py-3 text-left font-medium text-gray-500">Campaign</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">Spend</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">Conv.</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">CPA</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">Action</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-100" id="promotable-table-body">
+          {% for t in promotable %}
+          <tr id="promo-row-{{ t.id }}" class="hover:bg-green-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-gray-900 max-w-xs">
+              <span class="break-words">{{ t.search_term }}</span>
+            </td>
+            <td class="px-4 py-3 text-gray-500 max-w-xs truncate">{{ t.campaign_name }}</td>
+            <td class="px-4 py-3 text-right text-gray-900">${{ "%.2f"|format(t.cost) }}</td>
+            <td class="px-4 py-3 text-right text-green-700 font-semibold">{{ t.conversions|int }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">
+              {% if t.cpa %}${{ "%.2f"|format(t.cpa) }}{% else %}—{% endif %}
+            </td>
+            <td class="px-4 py-3 text-right">
+              <button
+                onclick="promoteExact({{ t.id }}, this)"
+                data-id="{{ t.id }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-semibold transition-colors min-h-11">
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                Promote to Exact
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="sm:hidden space-y-3" id="promotable-cards">
+      {% for t in promotable %}
+      <div id="promo-card-{{ t.id }}" class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="font-medium text-gray-900 mb-1">{{ t.search_term }}</div>
+        <div class="text-xs text-gray-500 mb-3">{{ t.campaign_name }}</div>
+        <div class="grid grid-cols-3 gap-2 text-center mb-3">
+          <div class="bg-gray-50 rounded-lg p-2">
+            <div class="text-xs text-gray-400">Spend</div>
+            <div class="font-semibold text-sm">${{ "%.2f"|format(t.cost) }}</div>
+          </div>
+          <div class="bg-green-50 rounded-lg p-2">
+            <div class="text-xs text-gray-400">Conv.</div>
+            <div class="font-semibold text-sm text-green-700">{{ t.conversions|int }}</div>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-2">
+            <div class="text-xs text-gray-400">CPA</div>
+            <div class="font-semibold text-sm">{% if t.cpa %}${{ "%.2f"|format(t.cpa) }}{% else %}—{% endif %}</div>
+          </div>
+        </div>
+        <button
+          onclick="promoteExact({{ t.id }}, this)"
+          data-id="{{ t.id }}"
+          class="w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition-colors">
+          <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>Promote to Exact Match
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="bg-green-50 border border-green-200 rounded-xl p-6 text-center">
+      <i class="fa-solid fa-trophy text-green-400 text-2xl mb-2"></i>
+      <p class="font-medium text-green-800">No promotable terms yet.</p>
+      <p class="text-sm text-green-600 mt-1">Search terms need at least 1 conversion and $5 spend to show up here. Keep your campaigns running and check back.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- SECTION 2: BLOCK WASTERS -->
+  <div class="mb-8">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0"></span>
+      <h2 class="text-lg font-semibold text-gray-900">Block These Wasters</h2>
+      <span class="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+        {{ negatives|length }} term{{ 's' if negatives|length != 1 }}
+      </span>
+    </div>
+    <p class="text-sm text-gray-500 mb-4">
+      These search terms have spent your budget without producing a single conversion. Block them to stop the waste.
+    </p>
+
+    {% if negatives %}
+    <!-- Desktop table -->
+    <div class="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-3 text-left font-medium text-gray-500">Search Term</th>
+            <th class="px-4 py-3 text-left font-medium text-gray-500">Campaign</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">Wasted Spend</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">Clicks</th>
+            <th class="px-4 py-3 text-right font-medium text-gray-500">Action</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-100" id="negatives-table-body">
+          {% for t in negatives %}
+          <tr id="neg-row-{{ t.id }}" class="hover:bg-red-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-gray-900 max-w-xs">
+              <span class="break-words">{{ t.search_term }}</span>
+            </td>
+            <td class="px-4 py-3 text-gray-500 max-w-xs truncate">{{ t.campaign_name }}</td>
+            <td class="px-4 py-3 text-right text-red-600 font-semibold">${{ "%.2f"|format(t.cost) }}</td>
+            <td class="px-4 py-3 text-right text-gray-700">{{ t.clicks }}</td>
+            <td class="px-4 py-3 text-right">
+              <button
+                onclick="addNegative({{ t.id }}, this)"
+                data-id="{{ t.id }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors min-h-11">
+                <i class="fa-solid fa-ban text-xs"></i>
+                Block It
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="sm:hidden space-y-3" id="negatives-cards">
+      {% for t in negatives %}
+      <div id="neg-card-{{ t.id }}" class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="font-medium text-gray-900 mb-1">{{ t.search_term }}</div>
+        <div class="text-xs text-gray-500 mb-3">{{ t.campaign_name }}</div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm">
+            <span class="text-red-600 font-semibold">${{ "%.2f"|format(t.cost) }}</span>
+            <span class="text-gray-400 ml-1">wasted · {{ t.clicks }} clicks</span>
+          </div>
+        </div>
+        <button
+          onclick="addNegative({{ t.id }}, this)"
+          data-id="{{ t.id }}"
+          class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors">
+          <i class="fa-solid fa-ban mr-1.5"></i>Block This Term
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 text-center">
+      <i class="fa-solid fa-shield-halved text-gray-400 text-2xl mb-2"></i>
+      <p class="font-medium text-gray-700">No obvious wasters found.</p>
+      <p class="text-sm text-gray-500 mt-1">Search terms need at least $5 spent with zero conversions to appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg text-white max-w-sm text-center"></div>
+
+<script>
+const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || "";
+
+function showToast(msg, type = "success") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg text-white max-w-sm text-center ${type === "success" ? "bg-green-600" : "bg-red-600"}`;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 3500);
+}
+
+async function promoteExact(id, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Queuing…';
+  try {
+    const r = await fetch("{{ url_for('keyword_promotion_bp.promote_term') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+      body: JSON.stringify({ search_term_id: id, match_type: "EXACT" }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      // Remove row/card from DOM
+      const row = document.getElementById(`promo-row-${id}`);
+      const card = document.getElementById(`promo-card-${id}`);
+      if (row) row.remove();
+      if (card) card.remove();
+      showToast("✓ Queued as AI action — approve it in AI Actions.", "success");
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Promote to Exact';
+      showToast(d.error || "Something went wrong.", "error");
+    }
+  } catch {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Promote to Exact';
+    showToast("Network error — try again.", "error");
+  }
+}
+
+async function addNegative(id, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Blocking…';
+  try {
+    const r = await fetch("{{ url_for('keyword_promotion_bp.add_negative_from_opportunities') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+      body: JSON.stringify({ search_term_id: id }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      const row = document.getElementById(`neg-row-${id}`);
+      const card = document.getElementById(`neg-card-${id}`);
+      if (row) row.remove();
+      if (card) card.remove();
+      showToast("✓ Added as negative keyword.", "success");
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-ban text-xs"></i> Block It';
+      showToast(d.error || "Something went wrong.", "error");
+    }
+  } catch {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-ban text-xs"></i> Block It';
+    showToast("Network error — try again.", "error");
+  }
+}
+</script>
+{% endblock %}

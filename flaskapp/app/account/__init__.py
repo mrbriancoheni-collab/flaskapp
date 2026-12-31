@@ -1,6 +1,7 @@
 # app/account/__init__.py
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from typing import Any, Dict, Optional, Tuple
 
@@ -1160,6 +1161,35 @@ def billing_checkout_plan(plan: str):
             return redirect(direct_link)
         flash("An unexpected error occurred. Please try again.", "error")
         return redirect(url_for("main_bp.pricing"))
+
+
+@account_bp.route("/questionnaire/<token>", methods=["GET"], endpoint="questionnaire_respond")
+def questionnaire_respond(token: str):
+    from app.models import AccountQuestionnaire
+    try:
+        AccountQuestionnaire.ensure_table()
+        q = AccountQuestionnaire.query.filter_by(token=token).first()
+    except Exception:
+        q = None
+    if not q or q.status == "answered":
+        return render_template("questionnaire_done.html", q=q)
+    questions = json.loads(q.questions or "[]")
+    return render_template("questionnaire_respond.html", q=q, token=token, questions=questions)
+
+
+@account_bp.route("/questionnaire/<token>/submit", methods=["POST"], endpoint="questionnaire_submit")
+def questionnaire_submit(token: str):
+    from app.models import AccountQuestionnaire
+    from app.services.questionnaire_service import save_answers
+    q = None
+    try:
+        AccountQuestionnaire.ensure_table()
+        q = AccountQuestionnaire.query.filter_by(token=token).first()
+        if q and q.status == "pending":
+            save_answers(q.id, dict(request.form))
+    except Exception:
+        current_app.logger.exception("questionnaire_submit failed token=%s", token)
+    return render_template("questionnaire_done.html", q=q)
 
 
 @account_bp.route("/billing/portal", methods=["GET", "POST"], endpoint="billing_portal")

@@ -71,6 +71,7 @@
   <h2 class="text-lg font-semibold mb-3">Recently logged</h2>
   {% if recent %}
   <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
     <table class="min-w-full text-sm">
       <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
         <tr>
@@ -119,6 +120,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
   </div>
   {% else %}
   <p class="text-sm text-slate-400">No jobs logged yet. Use the form above to get started.</p>

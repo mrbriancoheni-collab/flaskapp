@@ -2,7 +2,7 @@
 {% block title %}Facebook Ad Sets{% endblock %}
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-wrap justify-between items-start gap-3 mb-6">
         <div>
             <h1 class="text-3xl font-bold">Ad Sets</h1>
             {% if selected %}
@@ -17,6 +17,7 @@
     </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
@@ -58,6 +59,7 @@
                 {% endfor %}
             </tbody>
         </table>
+      </div>
     </div>
 </div>
 {% endblock %}

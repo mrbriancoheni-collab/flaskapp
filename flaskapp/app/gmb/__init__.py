@@ -31,6 +31,25 @@ from app.auth.utils import login_required, current_account_id
 # -----------------------------------------------------------------------------
 gmb_bp = Blueprint("gmb_bp", __name__, url_prefix="/account/gmb")
 
+
+def _questionnaire_gate(context_type: str, aid: int, email=None):
+    """Return (json_response, 202) if profile gaps exist. Returns None if OK to proceed."""
+    try:
+        from flask_login import current_user
+        from flask import jsonify, url_for, current_app
+        from app.services.questionnaire_service import needs_questionnaire_before, create_questionnaire, alert_admin
+        if not needs_questionnaire_before(context_type, aid):
+            return None
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(aid, "gmb", context_type, email=to_email, pending_action=context_type)
+        alert_admin(aid, "optimization_blocked", f"GMB {context_type} blocked — profile incomplete", tool="gmb")
+        profile_url = url_for("account_bp.questionnaire_respond", token=q.token if q else "", _external=False)
+        return jsonify({"needs_info": True, "message": "A few quick questions will help us write better content for your business.", "questionnaire_token": q.token if q else None, "profile_url": profile_url}), 202
+    except Exception:
+        current_app.logger.exception("gmb _questionnaire_gate failed for context=%s", context_type)
+        return None
+
+
 # Google OAuth / API endpoints
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -950,6 +969,9 @@ def optimize_profile():
 @login_required
 def optimize_profile_json():
     aid = current_account_id()
+    gate = _questionnaire_gate("post_creation", aid)
+    if gate:
+        return gate
     base = _optimizer_base_profile(aid, request.args.get("location", ""))
     try:
         suggestions = _ai_optimize_profile(base)
@@ -1103,6 +1125,10 @@ def reviews_ai_draft():
     }
     -> { "ok": true, "draft": "..." }
     """
+    aid = current_account_id()
+    gate = _questionnaire_gate("review_response", aid)
+    if gate:
+        return gate
     try:
         payload = request.get_json(force=True, silent=False) or {}
         review_text = (payload.get("text") or "").strip()

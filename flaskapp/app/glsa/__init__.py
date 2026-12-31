@@ -1,7 +1,7 @@
 # app/glsa/__init__.py
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Sequence
 
 import requests
@@ -24,6 +24,25 @@ from app.google.token_utils import ensure_access_token
 from app.google.utils_ads import resolve_ads_context
 
 glsa_bp = Blueprint("glsa_bp", __name__, url_prefix="/account/glsa")
+
+
+def _questionnaire_gate(context_type: str, aid: int, email=None):
+    """Return (json_response, 202) if profile gaps exist. Returns None if OK to proceed."""
+    try:
+        from flask_login import current_user
+        from flask import jsonify, url_for, current_app
+        from app.services.questionnaire_service import needs_questionnaire_before, create_questionnaire, alert_admin
+        if not needs_questionnaire_before(context_type, aid):
+            return None
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(aid, "glsa", context_type, email=to_email, pending_action=context_type)
+        alert_admin(aid, "optimization_blocked", f"LSA {context_type} blocked — profile incomplete", tool="glsa")
+        profile_url = url_for("account_bp.questionnaire_respond", token=q.token if q else "", _external=False)
+        return jsonify({"needs_info": True, "message": "A few quick questions will help us optimize your Local Services Ads.", "questionnaire_token": q.token if q else None, "profile_url": profile_url}), 202
+    except Exception:
+        current_app.logger.exception("glsa _questionnaire_gate failed for context=%s", context_type)
+        return None
+
 
 API_BASE = "https://localservices.googleapis.com/v1"
 
@@ -348,6 +367,10 @@ def optimize():
 @login_required
 def optimize_assist():
     """Accepts profile + answers and returns optimization recommendations for LSA profile/budget/categories."""
+    aid = current_account_id()
+    gate = _questionnaire_gate("bid_opt", aid)
+    if gate:
+        return gate
     try:
         payload = request.get_json(force=True) or {}
     except Exception:
@@ -565,14 +588,26 @@ def sync_data():
     mgr = (ctx.get("login_customer_id") or "").strip()
     cust = (ctx.get("customer_id") or "").strip()
 
-    if not mgr:
-        return jsonify({"ok": False, "error": "missing_manager_customer_id"}), 400
-
-    # Get sync parameters
+    # Get sync parameters first so body can supply manager_customer_id
     try:
         payload = request.get_json(force=True) or {}
     except Exception:
         payload = {}
+
+    # Allow body to supply/override the MCC ID and persist it for future syncs
+    body_mgr = str(payload.get("manager_customer_id") or "").replace("-", "").strip()
+    if body_mgr and body_mgr.isdigit():
+        mgr = body_mgr
+        try:
+            glsa_acct = _get_selected_glsa_account(aid)
+            _save_selected_glsa_account(
+                aid,
+                glsa_acct.get("customer_id") or cust,
+                glsa_acct.get("customer_name") or "",
+                mgr,
+            )
+        except Exception as _e:
+            current_app.logger.warning("Could not save MCC ID: %s", _e)
 
     months_back = int(payload.get("months", 12))  # Default 12 months (1 year)
     force_full = payload.get("force_full", False)
@@ -581,15 +616,33 @@ def sync_data():
     today = date.today()
     start_date = today - timedelta(days=months_back * 30)
 
-    result = _sync_leads_from_api(
-        aid=aid,
-        access_token=access_token,
-        manager_id=mgr,
-        customer_id=cust,
-        start_date=start_date,
-        end_date=today,
-        force_full=force_full
-    )
+    # Standalone LSA accounts (no MCC) are queried with customer_id only.
+    # Try that path when mgr is absent; fall back to prompting for MCC only
+    # if the API itself rejects the request.
+    if not mgr and not cust:
+        return jsonify({
+            "ok": False,
+            "error": "missing_manager_customer_id",
+            "message": "No account ID found. Enter your Google Ads Manager Account ID (MCC), or your direct customer ID if you don't have an MCC.",
+        }), 400
+
+    try:
+        result = _sync_leads_from_api(
+            aid=aid,
+            access_token=access_token,
+            manager_id=mgr,   # may be empty — handled inside
+            customer_id=cust,
+            start_date=start_date,
+            end_date=today,
+            force_full=force_full
+        )
+    except Exception as exc:
+        current_app.logger.exception("Unhandled error in _sync_leads_from_api")
+        return jsonify({"ok": False, "error": f"sync_error: {exc}"}), 500
+
+    # _sync_leads_from_api can return an error dict directly (e.g. missing MCC)
+    if not result.get("ok") and result.get("error") == "missing_manager_customer_id":
+        return jsonify(result), 400
 
     return jsonify(result)
 
@@ -703,10 +756,13 @@ def _sync_leads_from_api(
     total_updated = 0
     errors = []
 
-    # Build query
-    q = f"manager_customer_id:{manager_id}"
-    if customer_id:
-        q += f";customer_id:{customer_id}"
+    # Build query — standalone accounts (no MCC) use customer_id only
+    if manager_id:
+        q = f"manager_customer_id:{manager_id}"
+        if customer_id:
+            q += f";customer_id:{customer_id}"
+    else:
+        q = f"customer_id:{customer_id}"
 
     page_token = None
     page_count = 0
@@ -734,6 +790,32 @@ def _sync_leads_from_api(
 
         try:
             r = requests.get(url, headers=headers, params=params, timeout=60)
+            if r.status_code == 400 and not manager_id and customer_id:
+                # customer_id-only query rejected — retry using customer_id as the
+                # manager_customer_id (works for accounts that ARE their own manager)
+                retry_params = dict(params)
+                retry_params["query"] = f"manager_customer_id:{customer_id};customer_id:{customer_id}"
+                r2 = requests.get(url, headers=headers, params=retry_params, timeout=60)
+                if r2.status_code == 200:
+                    # Save customer_id as the login_customer_id so future syncs skip this
+                    try:
+                        glsa_acct = _get_selected_glsa_account(aid)
+                        _save_selected_glsa_account(
+                            aid,
+                            glsa_acct.get("customer_id") or customer_id,
+                            glsa_acct.get("customer_name") or "",
+                            customer_id,
+                        )
+                    except Exception:
+                        pass
+                    r = r2
+                else:
+                    return {
+                        "ok": False,
+                        "error": "missing_manager_customer_id",
+                        "suggested_id": customer_id,
+                        "message": "A Manager Account ID is required. If you manage LSA directly (no agency), try entering your own customer ID below.",
+                    }
             r.raise_for_status()
             data = r.json()
         except requests.HTTPError as e:
@@ -1422,15 +1504,19 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
     from collections import defaultdict
 
     # Check if we have synced data
-    glsa_account = GLSAAccount.query.filter_by(account_id=aid).first()
     thirty_days_ago = datetime.utcnow() - timedelta(days=30)
-
-    if glsa_account:
-        total_leads_db = GLSALead.query.filter(
-            GLSALead.glsa_account_id == glsa_account.id,
-            GLSALead.lead_ts >= thirty_days_ago
-        ).count()
-    else:
+    try:
+        glsa_account = GLSAAccount.query.filter_by(account_id=aid).first()
+        total_leads_db = (
+            GLSALead.query.filter(
+                GLSALead.glsa_account_id == glsa_account.id,
+                GLSALead.lead_ts >= thirty_days_ago,
+            ).count()
+            if glsa_account
+            else 0
+        )
+    except Exception:
+        glsa_account = None
         total_leads_db = 0
 
     # If we have real synced data, use it
@@ -1494,23 +1580,27 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
         if profile and profile.suggestions:
             weekly_budget = profile.suggestions.get("weekly_budget", 500)
 
-        # Calculate grade
-        score = 50
-        if booking_rate >= 60:
-            score += 20
-        elif booking_rate >= 40:
-            score += 10
-        if cpl <= 40:
-            score += 15
-        elif cpl <= 60:
-            score += 8
-        if profile and profile.rating and profile.rating >= 4.5:
-            score += 15
-        elif profile and profile.rating and profile.rating >= 4.0:
-            score += 8
-
-        grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
-        grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
+        # Calculate grade — only meaningful when there is real activity
+        if total_leads == 0 and total_spend == 0:
+            grade = None
+            score = None
+            grade_color = "gray"
+        else:
+            score = 50
+            if booking_rate >= 60:
+                score += 20
+            elif booking_rate >= 40:
+                score += 10
+            if total_leads > 0 and cpl <= 40:
+                score += 15
+            elif total_leads > 0 and cpl <= 60:
+                score += 8
+            if profile and profile.rating and profile.rating >= 4.5:
+                score += 15
+            elif profile and profile.rating and profile.rating >= 4.0:
+                score += 8
+            grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
+            grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
 
         # Build lead types breakdown
         lead_types_list = []
@@ -1580,7 +1670,7 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
                 "score": score,
                 "response_time_avg": "N/A",
                 "response_time_score": 70,
-                "review_rating": profile.rating if profile else 0,
+                "review_rating": (profile.rating or 0) if profile else 0,
                 "review_count": profile.review_count if profile else 0,
                 "review_score": int((profile.rating / 5 * 100)) if profile and profile.rating else 0,
             },
@@ -1691,23 +1781,27 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
 
         weekly_budget = profile.suggestions.get('weekly_budget', 500) if profile and profile.suggestions else 500
 
-        # Calculate grade
-        score = 50
-        if booking_rate >= 60:
-            score += 20
-        elif booking_rate >= 40:
-            score += 10
-        if cpl <= 40:
-            score += 15
-        elif cpl <= 60:
-            score += 8
-        if profile and profile.rating and profile.rating >= 4.5:
-            score += 15
-        elif profile and profile.rating and profile.rating >= 4.0:
-            score += 8
-
-        grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
-        grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
+        # Calculate grade — only meaningful when there is real activity
+        if total_leads == 0 and total_spend == 0:
+            grade = None
+            score = None
+            grade_color = "gray"
+        else:
+            score = 50
+            if booking_rate >= 60:
+                score += 20
+            elif booking_rate >= 40:
+                score += 10
+            if total_leads > 0 and cpl <= 40:
+                score += 15
+            elif total_leads > 0 and cpl <= 60:
+                score += 8
+            if profile and profile.rating and profile.rating >= 4.5:
+                score += 15
+            elif profile and profile.rating and profile.rating >= 4.0:
+                score += 8
+            grade = "A" if score >= 85 else "B" if score >= 70 else "C" if score >= 55 else "D"
+            grade_color = "green" if grade in ("A", "B") else "yellow" if grade == "C" else "red"
 
         return {
             "is_demo": False,
@@ -1731,8 +1825,8 @@ def _get_lsa_metrics(aid: int, connected: bool) -> dict:
                 "grade_color": grade_color,
                 "score": score,
                 "response_time_avg": "N/A",
-                "response_time_score": 70,
-                "review_rating": profile.rating if profile else 0,
+                "response_time_score": None if total_leads == 0 else 70,
+                "review_rating": (profile.rating or 0) if profile else 0,
                 "review_count": profile.review_count if profile else 0,
                 "review_score": int((profile.rating / 5 * 100)) if profile and profile.rating else 0,
             },

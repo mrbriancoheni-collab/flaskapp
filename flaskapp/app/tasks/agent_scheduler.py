@@ -323,25 +323,10 @@ def run_agents_for_account(
 
     # Fetch REAL performance data from Google Ads API (live)
     try:
-        from app.google.utils_ads import (
-            google_ads_search, resolve_ads_context
-        )
-        from app.google.token_utils import ensure_access_token
-
-        # Get a fresh access token (auto-refreshes if expired)
-        access_token, _prod = ensure_access_token(account_id, ("ads", "lsa"))
-
-        ctx = resolve_ads_context(account_id)
-        login_customer_id = ctx.get("login_customer_id")
+        from app.google.utils_ads import google_ads_query_grpc
 
         def _ads_query(query: str):
-            return google_ads_search(
-                access_token=access_token,
-                customer_id=customer_id,
-                query=query,
-                login_customer_id=login_customer_id,
-                stream=True,
-            )
+            return google_ads_query_grpc(account_id, query)
 
         # 1. Account-level aggregate metrics (last 90 days)
         from datetime import date, timedelta

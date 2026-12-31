@@ -1,7 +1,7 @@
 {% extends "account/base.html" %}
 {% block title %}AI Assistant — Grittie{% endblock %}
 {% block content %}
-<div class="max-w-3xl mx-auto px-4 py-8 flex flex-col h-[calc(100vh-120px)]">
+<div class="max-w-3xl mx-auto px-4 py-8 flex flex-col h-[calc(100dvh-120px)]">
 
   <!-- Header -->
   <div class="flex items-center justify-between mb-4">
@@ -55,7 +55,7 @@
     ></textarea>
     <div class="flex items-center justify-between px-4 pb-3">
       <span class="text-xs text-gray-400">Shift+Enter for new line</span>
-      <button id="btnSend" class="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-2 rounded-xl transition disabled:opacity-40" disabled>
+      <button id="btnSend" class="flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-3 rounded-xl transition disabled:opacity-40" disabled>
         <i class="fa-solid fa-paper-plane text-xs"></i> Send
       </button>
     </div>

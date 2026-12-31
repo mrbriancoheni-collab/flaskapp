@@ -43,6 +43,25 @@ except Exception:  # pragma: no cover
 
 fbads_bp = Blueprint("fbads_bp", __name__)  # app registers url_prefix="/account/fbads"
 
+
+def _questionnaire_gate(context_type: str, aid: int, email=None):
+    """Return (json_response, 202) if profile gaps exist. Returns None if OK to proceed."""
+    try:
+        from flask_login import current_user
+        from flask import jsonify, url_for, current_app
+        from app.services.questionnaire_service import needs_questionnaire_before, create_questionnaire, alert_admin
+        if not needs_questionnaire_before(context_type, aid):
+            return None
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(aid, "fbads", context_type, email=to_email, pending_action=context_type)
+        alert_admin(aid, "optimization_blocked", f"Facebook Ads {context_type} blocked — profile incomplete", tool="fbads")
+        profile_url = url_for("account_bp.questionnaire_respond", token=q.token if q else "", _external=False)
+        return jsonify({"needs_info": True, "message": "A few quick questions will help us create better Facebook Ads for your business.", "questionnaire_token": q.token if q else None, "profile_url": profile_url}), 202
+    except Exception:
+        current_app.logger.exception("fbads _questionnaire_gate failed for context=%s", context_type)
+        return None
+
+
 GRAPH = "https://graph.facebook.com/v20.0"
 
 # -----------------------------------------------------------------------------
@@ -610,6 +629,25 @@ def select_account_post():
     _save_selected_account(aid, ad_account_id, ad_account_name, page_id, page_name)
     flash("Account selection saved successfully!", "success")
 
+    # Auto-backfill 13 months of historical Facebook Ads data in background
+    try:
+        import threading as _threading
+        from app.services.fbads_sync import backfill_fb_account as _fb_backfill
+        _fapp = current_app._get_current_object()
+        _aid = aid
+        def _do_fb_backfill():
+            with _fapp.app_context():
+                try:
+                    from app import db as _db
+                    _db.engine.dispose()
+                    _fb_backfill(_aid, months=13)
+                    _fapp.logger.info("FB auto-backfill complete for account %s", _aid)
+                except Exception:
+                    _fapp.logger.exception("FB auto-backfill failed for account %s", _aid)
+        _threading.Thread(target=_do_fb_backfill, daemon=True).start()
+    except Exception:
+        current_app.logger.exception("Could not start FB backfill for account %s", aid)
+
     return redirect(url_for("fbads_bp.index"))
 
 # -----------------------------------------------------------------------------
@@ -877,6 +915,9 @@ def __debug():
 @login_required
 def optimize_profile_json():
     aid = current_account_id()
+    gate = _questionnaire_gate("fb_campaign", aid)
+    if gate:
+        return gate
     tok = _get_fb_token(aid)
     if not tok:
         return jsonify(ok=False, error="Not connected to Facebook."), 401

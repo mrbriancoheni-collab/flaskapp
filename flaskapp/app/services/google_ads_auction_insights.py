@@ -48,18 +48,10 @@ def _ads_search(
     login_customer_id: Optional[str] = None,
 ) -> List[dict]:
     try:
-        from app.google.utils_ads import google_ads_search
-        from app.google.token_utils import ensure_access_token
-        access_token, _ = ensure_access_token(account_id, ("ads", "lsa"))
-        return google_ads_search(
-            access_token=access_token,
-            customer_id=customer_id,
-            query=query,
-            login_customer_id=login_customer_id,
-            stream=True,
-        ) or []
+        from app.google.utils_ads import google_ads_query_grpc
+        return google_ads_query_grpc(account_id, query) or []
     except Exception as exc:
-        logger.warning("google_ads_search failed: %s", exc)
+        logger.warning("google_ads_query_grpc failed: %s", exc)
         return []
 
 

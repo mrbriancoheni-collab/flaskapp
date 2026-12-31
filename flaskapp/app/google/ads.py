@@ -63,7 +63,7 @@ def optimize():
     # Check if user has paid plan
     if not is_paid_account():
         flash("Google Ads Optimizer is available on paid plans. Upgrade to access optimization tools.", "warning")
-        return redirect(url_for("account_bp.pricing"))
+        return redirect(url_for("main_bp.pricing"))
 
     tab = request.args.get("tab", "cockpit")
     days = int(request.args.get("days", 30))
@@ -1403,6 +1403,44 @@ def sync():
 
     status = 200 if not result["errors"] else 207
     return jsonify(result), status
+
+
+@gads_bp.post("/backfill")
+@login_required
+def backfill_sync():
+    """
+    Pull up to 13 months of historical Google Ads stats in 90-day chunks.
+    Runs in a background thread; returns immediately with a job_id.
+    Pass ?months=N (1-36) to control the lookback window.
+    """
+    aid = current_account_id()
+    if not aid:
+        return jsonify({"error": "Not authenticated"}), 401
+
+    months = min(36, max(1, int(request.args.get("months", 13))))
+
+    import threading
+    from app.services.google_ads_sync import backfill_account
+
+    _app = current_app._get_current_object()
+
+    def _run():
+        with _app.app_context():
+            try:
+                from app import db as _db
+                _db.engine.dispose()  # fresh connections for background thread
+                result = backfill_account(aid, months=months)
+                _app.logger.info(
+                    "Backfill complete for account %s: %s chunks, %s campaign rows",
+                    aid, result.get("chunks"), result.get("campaigns_synced"),
+                )
+            except Exception:
+                _app.logger.exception("Backfill failed for account %s", aid)
+
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
+
+    return jsonify({"status": "started", "months": months}), 202
 
 
 @gads_bp.post("/health-check")

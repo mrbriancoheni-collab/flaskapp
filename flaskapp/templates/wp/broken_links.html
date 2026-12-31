@@ -70,7 +70,7 @@
   {% else %}
 
   <!-- Summary bar -->
-  <div class="grid grid-cols-3 gap-4">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
     <div class="bg-white rounded-xl border shadow-sm p-4 text-center">
       <p class="text-2xl font-bold text-gray-800">{{ report.posts_scanned }}</p>
       <p class="text-xs text-gray-500 mt-1">Pages Checked</p>
@@ -102,6 +102,7 @@
         {{ p.broken_count }} broken
       </span>
     </div>
+    <div class="overflow-x-auto">
     <table class="min-w-full text-xs">
       <thead class="bg-gray-50 border-b">
         <tr>
@@ -137,6 +138,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     <div class="px-5 py-3 border-t bg-gray-50 text-right">
       <a href="{{ url_for('wp_bp.edit_post', post_id=p.post_id) }}"
          class="text-xs text-indigo-600 hover:underline">Edit page to fix links →</a>

@@ -1,0 +1,140 @@
+{% extends "base_app.html" %}
+{% block title %}Density Targeting{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Density Targeting</h1>
+      <p class="text-sm text-gray-500 mt-1">Your highest-density zip codes with suggested Google Ads bid adjustments.</p>
+    </div>
+    <a href="{{ url_for('maps_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700">← Maps</a>
+  </div>
+
+  {% if total_points == 0 %}
+  <div class="rounded-xl bg-amber-50 border border-amber-200 px-5 py-4 text-sm text-amber-800">
+    No customer data yet. <a href="{{ url_for('maps_bp.heatmap_ingest') }}" class="font-medium underline">Upload customer data →</a> to see density analysis.
+  </div>
+  {% else %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+    <!-- Table -->
+    <div class="lg:col-span-3">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-gray-800">Top zip codes by customer density</h2>
+          <span class="text-xs text-gray-400">{{ total_points }} total point{{ 's' if total_points != 1 else '' }}</span>
+        </div>
+        {% if density_data %}
+        <div class="overflow-x-auto">
+          <table class="text-sm w-full">
+            <thead><tr class="text-left text-xs text-gray-500 border-b border-gray-100 bg-gray-50">
+              <th class="px-4 py-2">Zip</th>
+              <th class="px-4 py-2">City / State</th>
+              <th class="px-4 py-2 text-right">Customers</th>
+              <th class="px-4 py-2 text-right">Share</th>
+              <th class="px-4 py-2 text-right">Suggested bid adj.</th>
+            </tr></thead>
+            <tbody class="divide-y divide-gray-50">
+              {% for row in density_data %}
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-2.5 font-mono font-medium text-gray-900">{{ row.zip }}</td>
+                <td class="px-4 py-2.5 text-gray-600">{{ row.city }}{% if row.state %}, {{ row.state }}{% endif %}</td>
+                <td class="px-4 py-2.5 text-right text-gray-900">{{ row.count }}</td>
+                <td class="px-4 py-2.5 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <div class="w-16 bg-gray-100 rounded-full h-1.5">
+                      <div class="bg-indigo-500 h-1.5 rounded-full" style="width:{{ [row.pct * 2, 100]|min }}%"></div>
+                    </div>
+                    <span class="text-gray-600 w-10 text-right">{{ row.pct }}%</span>
+                  </div>
+                </td>
+                <td class="px-4 py-2.5 text-right">
+                  <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium
+                    {% if row.suggested_bid_adj.startswith('+') %}bg-green-50 text-green-700{% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {{ row.suggested_bid_adj }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="px-5 py-6 text-sm text-gray-500 text-center">No zip code data — make sure your uploaded points include a <code>zip</code> column.</div>
+        {% endif %}
+      </div>
+
+      <div class="mt-4 rounded-lg bg-indigo-50 border border-indigo-100 px-4 py-3 text-sm text-indigo-800">
+        <strong>How to apply these in Google Ads:</strong> Go to your campaign → Settings → Locations → click a location → Bid adjustment. Enter the suggested percentage above for each high-density zip.
+      </div>
+    </div>
+
+    <!-- Mini map -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+        <h2 class="text-sm font-semibold text-gray-800 mb-3">Density clusters</h2>
+        <div id="map" class="rounded-lg" style="height:380px;"></div>
+      </div>
+    </div>
+
+  </div>
+  {% endif %}
+</div>
+
+{% if total_points > 0 %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script nonce="{{ g.csp_nonce }}">
+(function() {
+  var bizLat = {{ (location.lat | float) if location and location.lat else 39.5 }};
+  var bizLng = {{ (location.lng | float) if location and location.lng else -98.35 }};
+  var hasBiz = {{ 'true' if location and location.lat else 'false' }};
+  var density = {{ density_data | tojson }};
+
+  var map = L.map('map').setView([bizLat, bizLng], hasBiz ? 9 : 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(map);
+
+  if (hasBiz) {
+    var bizIcon = L.divIcon({
+      className: '',
+      html: '<div style="background:#4f46e5;width:12px;height:12px;border-radius:50%;border:2px solid white;box-shadow:0 0 4px rgba(0,0,0,.4)"></div>',
+      iconSize: [12,12], iconAnchor: [6,6]
+    });
+    L.marker([bizLat, bizLng], {icon: bizIcon}).addTo(map);
+  }
+
+  var bounds = hasBiz ? [[bizLat, bizLng]] : [];
+  var delay = 0;
+  density.slice(0, 20).forEach(function(row) {
+    setTimeout(function() {
+      fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&postalcode=' + row.zip + '&countrycodes=us')
+        .then(function(r){ return r.json(); })
+        .then(function(d) {
+          if (!d || !d.length) return;
+          var lat = parseFloat(d[0].lat), lng = parseFloat(d[0].lon);
+          var r = Math.max(6, Math.min(24, row.pct * 1.5));
+          bounds.push([lat, lng]);
+          L.circleMarker([lat, lng], {
+            radius: r,
+            color: row.pct >= 10 ? '#ef4444' : row.pct >= 5 ? '#f59e0b' : '#4f46e5',
+            weight: 2, opacity: 0.8,
+            fillColor: row.pct >= 10 ? '#fca5a5' : row.pct >= 5 ? '#fde68a' : '#a5b4fc',
+            fillOpacity: 0.5
+          })
+          .addTo(map)
+          .bindTooltip(row.zip + ': ' + row.count + ' (' + row.pct + '%)', { direction: 'top' });
+          if (bounds.length > 1) {
+            map.fitBounds(L.latLngBounds(bounds), { padding: [30, 30] });
+          }
+        }).catch(function(){});
+    }, delay);
+    delay += 150;
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

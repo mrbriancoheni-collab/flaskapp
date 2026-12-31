@@ -1,0 +1,194 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'pacing' %}
+{% block title %}Budget Pacing — Grittie{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-safe">
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Budget Pacing</h1>
+      <p class="mt-1 text-sm text-gray-500">Are your campaigns on pace to hit their monthly budget?</p>
+    </div>
+    <button onclick="refreshPacing()"
+      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition min-h-11">
+      <i class="fa-solid fa-rotate-right"></i>
+      <span>Refresh</span>
+    </button>
+  </div>
+
+  <!-- Conversion health banner -->
+  <div id="conv-banner" class="mb-5 hidden"></div>
+
+  <!-- Legend -->
+  <div class="flex flex-wrap gap-3 mb-5 text-xs text-gray-600">
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span>On track (±15%)</span>
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>Overpacing (&gt;+15%)</span>
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>Underpacing (&lt;-15%)</span>
+  </div>
+
+  <!-- Skeleton loader -->
+  <div id="skeleton" class="space-y-3">
+    {% for _ in range(4) %}
+    <div class="h-16 bg-gray-100 rounded-xl animate-pulse"></div>
+    {% endfor %}
+  </div>
+
+  <!-- Desktop table (hidden on mobile) -->
+  <div id="pacing-table-wrap" class="hidden">
+    <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-200 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <th class="py-3 pr-4">Campaign</th>
+            <th class="py-3 pr-4 text-right">Daily Budget</th>
+            <th class="py-3 pr-4 text-right">Spent This Month</th>
+            <th class="py-3 pr-4 text-right">Expected by Now</th>
+            <th class="py-3 pr-4 text-right">Projected M/E</th>
+            <th class="py-3 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody id="pacing-tbody" class="divide-y divide-gray-100"></tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <div id="pacing-empty" class="hidden py-12 text-center">
+      <i class="fa-solid fa-gauge-high text-3xl text-gray-300 mb-3"></i>
+      <p class="text-gray-500 text-sm">No active campaigns with budgets found.</p>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div id="pacing-cards" class="hidden space-y-3 sm:hidden"></div>
+
+</div>
+
+<script>
+const fmt = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+const fmtPct = n => (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+
+function statusBadge(status, pct) {
+  if (status === 'overpacing') {
+    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+      <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Overpacing ${fmtPct(pct)}</span>`;
+  }
+  if (status === 'underpacing') {
+    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+      <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Underpacing ${fmtPct(pct)}</span>`;
+  }
+  return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>On Track</span>`;
+}
+
+function renderTable(campaigns) {
+  const tbody = document.getElementById('pacing-tbody');
+  tbody.innerHTML = '';
+  campaigns.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-gray-50 transition';
+    tr.innerHTML = `
+      <td class="py-3 pr-4 font-medium text-gray-900 max-w-[180px] truncate">${c.name}</td>
+      <td class="py-3 pr-4 text-right text-gray-600">${fmt(c.daily_budget)}/day</td>
+      <td class="py-3 pr-4 text-right font-semibold text-gray-900">${fmt(c.actual_spend)}</td>
+      <td class="py-3 pr-4 text-right text-gray-500">${fmt(c.expected_spend)}</td>
+      <td class="py-3 pr-4 text-right text-gray-600">${fmt(c.projected_month_end)}</td>
+      <td class="py-3 text-right">${statusBadge(c.pacing_status, c.over_under_pct)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderCards(campaigns) {
+  const container = document.getElementById('pacing-cards');
+  container.innerHTML = '';
+  campaigns.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'bg-white border border-gray-200 rounded-xl p-4 shadow-sm';
+    div.innerHTML = `
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <p class="font-semibold text-gray-900 text-sm leading-tight">${c.name}</p>
+        ${statusBadge(c.pacing_status, c.over_under_pct)}
+      </div>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-gray-500">
+        <div><span class="block font-medium text-gray-700">${fmt(c.actual_spend)}</span>Spent this month</div>
+        <div><span class="block font-medium text-gray-700">${fmt(c.expected_spend)}</span>Expected by now</div>
+        <div><span class="block font-medium text-gray-700">${fmt(c.daily_budget)}/day</span>Daily budget</div>
+        <div><span class="block font-medium text-gray-700">${fmt(c.projected_month_end)}</span>Projected M/E</div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function showConvBanner(data) {
+  const el = document.getElementById('conv-banner');
+  if (!data || data.status === 'healthy' || data.status === 'no_data') {
+    if (data && data.status === 'healthy') {
+      el.className = 'mb-5 flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3';
+      el.innerHTML = `<i class="fa-solid fa-circle-check text-green-500 flex-shrink-0"></i><span>${data.message}</span>`;
+      el.classList.remove('hidden');
+    }
+    return;
+  }
+  const isRed = data.status === 'critical';
+  el.className = `mb-5 flex items-start gap-3 text-sm rounded-xl px-4 py-3 border ${isRed ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`;
+  el.innerHTML = `
+    <i class="fa-solid ${isRed ? 'fa-triangle-exclamation text-red-500' : 'fa-circle-exclamation text-amber-500'} flex-shrink-0 mt-0.5"></i>
+    <div>
+      <p class="font-semibold mb-0.5">${isRed ? 'Conversion Tracking Alert' : 'Conversion Warning'}</p>
+      <p>${data.message}</p>
+      ${data.days_since_conversion ? `<p class="mt-1 text-xs opacity-75">Last conversion: ${data.last_conversion_date} (${data.days_since_conversion} days ago)</p>` : ''}
+    </div>`;
+  el.classList.remove('hidden');
+}
+
+async function loadPacing() {
+  try {
+    const r = await fetch("{{ url_for('pacing_bp.pacing_json') }}");
+    const data = await r.json();
+    document.getElementById('skeleton').classList.add('hidden');
+    document.getElementById('pacing-table-wrap').classList.remove('hidden');
+
+    if (!data.campaigns || data.campaigns.length === 0) {
+      document.getElementById('pacing-empty').classList.remove('hidden');
+      return;
+    }
+
+    renderTable(data.campaigns);
+
+    // Show mobile cards only on small screens
+    if (window.innerWidth < 640) {
+      document.getElementById('pacing-table-wrap').classList.add('hidden');
+      document.getElementById('pacing-cards').classList.remove('hidden');
+      renderCards(data.campaigns);
+    }
+  } catch (e) {
+    document.getElementById('skeleton').innerHTML = `
+      <div class="text-sm text-red-500 py-4 text-center">Failed to load pacing data. Try refreshing.</div>`;
+  }
+}
+
+async function loadConvHealth() {
+  try {
+    const r = await fetch("{{ url_for('pacing_bp.conversion_health_json') }}");
+    const data = await r.json();
+    showConvBanner(data);
+  } catch (_) {}
+}
+
+function refreshPacing() {
+  document.getElementById('skeleton').classList.remove('hidden');
+  document.getElementById('pacing-table-wrap').classList.add('hidden');
+  document.getElementById('pacing-cards').classList.add('hidden');
+  document.getElementById('conv-banner').classList.add('hidden');
+  Promise.all([loadPacing(), loadConvHealth()]);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPacing();
+  loadConvHealth();
+});
+</script>
+{% endblock %}

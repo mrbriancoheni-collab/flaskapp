@@ -1,0 +1,403 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'review' %}
+{% block title %}Review Actions — Grittie{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+  {# Header #}
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Review Actions</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Approve or skip AI recommendations</p>
+    </div>
+    {% if pending_count > 0 %}
+    <span id="badge-count"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold">
+      {{ pending_count }}
+    </span>
+    {% endif %}
+  </div>
+
+  {# Progress bar #}
+  <div id="progress-wrap" class="mb-6 {% if pending_count == 0 %}hidden{% endif %}">
+    <div class="flex justify-between text-xs text-gray-500 mb-1">
+      <span id="progress-label">0 of {{ pending_count }} reviewed</span>
+      <span class="hidden sm:inline text-gray-400">→ approve · ← skip</span>
+    </div>
+    <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+      <div id="progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:0%"></div>
+    </div>
+  </div>
+
+  {# ── Mobile swipe stack (hidden on sm+) ── #}
+  <div id="swipe-area" class="sm:hidden relative mx-auto" style="max-width:360px; height:460px;">
+
+    {# Swipe hint overlay — shown once then dismissed #}
+    <div id="swipe-hint"
+         class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl bg-black/60 text-white hidden">
+      <div class="flex items-center gap-8 text-4xl mb-4">
+        <span class="animate-bounce-left">←</span>
+        <span class="text-2xl">swipe to review</span>
+        <span class="animate-bounce-right">→</span>
+      </div>
+      <p class="text-sm opacity-70">← skip &nbsp;·&nbsp; approve →</p>
+      <button onclick="dismissHint()"
+              class="mt-6 px-4 py-2 bg-white text-gray-900 rounded-full text-sm font-medium">Got it</button>
+    </div>
+
+    {# Feedback overlays #}
+    <div id="feedback-approve"
+         class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-4 border-green-400 bg-green-50/60 opacity-0 transition-opacity">
+      <span class="text-green-600 font-bold text-2xl">✓ Approve</span>
+    </div>
+    <div id="feedback-dismiss"
+         class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-4 border-gray-300 bg-gray-50/60 opacity-0 transition-opacity">
+      <span class="text-gray-500 font-bold text-2xl">✗ Skip</span>
+    </div>
+
+    {# Card container #}
+    <div id="card-container" class="absolute inset-0"></div>
+
+    {# Empty state #}
+    <div id="empty-mobile" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+      <div class="text-5xl mb-4">🎉</div>
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">You're all caught up!</h3>
+      <p class="text-sm text-gray-500 mb-6">No pending actions right now.</p>
+      <a href="{{ url_for('consolidated_bp.ai_control') if has_endpoint('consolidated_bp.ai_control') else '#' }}"
+         class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-medium">
+        View AI Settings
+      </a>
+    </div>
+  </div>
+
+  {# ── Desktop grid (shown on sm+) ── #}
+  <div id="desktop-grid" class="hidden sm:block">
+    <div id="desktop-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <div id="empty-desktop" class="hidden text-center py-16">
+      <div class="text-5xl mb-4">🎉</div>
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">You're all caught up!</h3>
+      <p class="text-sm text-gray-500 mb-6">No pending actions right now.</p>
+      <a href="{{ url_for('consolidated_bp.ai_control') if has_endpoint('consolidated_bp.ai_control') else '#' }}"
+         class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-medium">
+        View AI Settings
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  @keyframes bounceLeft  { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-8px)} }
+  @keyframes bounceRight { 0%,100%{transform:translateX(0)} 50%{transform:translateX( 8px)} }
+  .animate-bounce-left  { animation: bounceLeft  1s infinite; }
+  .animate-bounce-right { animation: bounceRight 1s infinite; }
+
+  .action-card {
+    position: absolute;
+    inset: 0;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 24px rgba(0,0,0,.12);
+    padding: 1.5rem;
+    touch-action: pan-y;
+    user-select: none;
+    will-change: transform;
+    transition: box-shadow .15s;
+    cursor: grab;
+  }
+  .action-card:active { cursor: grabbing; }
+
+  @media (prefers-color-scheme: dark) {
+    .action-card { background: #1e293b; color: #f1f5f9; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+  }
+
+  .desktop-card {
+    background: white;
+    border-radius: .75rem;
+    box-shadow: 0 1px 8px rgba(0,0,0,.08);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (prefers-color-scheme: dark) {
+    .desktop-card { background: #1e293b; }
+  }
+</style>
+
+<script>
+const ACTIONS = {{ actions_json | safe }};
+const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+const ACTION_COLORS = {
+  budget_reallocation:  'bg-blue-100 text-blue-800',
+  pause_campaign:       'bg-red-100 text-red-800',
+  promote_to_keyword:   'bg-green-100 text-green-800',
+  audience_bid_modifier:'bg-purple-100 text-purple-800',
+  negative_keyword:     'bg-orange-100 text-orange-800',
+  pmax_protect:         'bg-yellow-100 text-yellow-800',
+  landing_page:         'bg-teal-100 text-teal-800',
+};
+const DEFAULT_COLOR = 'bg-gray-100 text-gray-800';
+
+const ACTION_ICONS = {
+  budget_reallocation:  '💰',
+  pause_campaign:       '⏸',
+  promote_to_keyword:   '🎯',
+  audience_bid_modifier:'👥',
+  negative_keyword:     '🚫',
+  pmax_protect:         '🛡️',
+  landing_page:         '🏠',
+};
+const DEFAULT_ICON = '⚡';
+
+function colorFor(type) { return ACTION_COLORS[type] || DEFAULT_COLOR; }
+function iconFor(type)  { return ACTION_ICONS[type]  || DEFAULT_ICON; }
+
+function labelFor(type) {
+  return (type || 'general').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function savingsText(s) {
+  if (!s || s <= 0) return '';
+  if (s >= 1) return `Est. $${s.toFixed(0)} savings`;
+  return 'Potential savings';
+}
+
+function timeAgo(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '';
+  const diff = (Date.now() - d) / 1000;
+  if (diff < 60)   return 'just now';
+  if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+  if (diff < 86400)return `${Math.floor(diff/3600)}h ago`;
+  return `${Math.floor(diff/86400)}d ago`;
+}
+
+// ───────────────────────────── Mobile swipe ─────────────────────────────
+const total = ACTIONS.length;
+let reviewed = 0;
+let currentIndex = 0;
+
+const container   = document.getElementById('card-container');
+const fbApprove   = document.getElementById('feedback-approve');
+const fbDismiss   = document.getElementById('feedback-dismiss');
+const progressBar = document.getElementById('progress-bar');
+const progressLbl = document.getElementById('progress-label');
+const badgeCount  = document.getElementById('badge-count');
+const emptyMobile = document.getElementById('empty-mobile');
+const hintEl      = document.getElementById('swipe-hint');
+
+function updateProgress() {
+  const pct = total > 0 ? (reviewed / total * 100) : 0;
+  progressBar.style.width = pct + '%';
+  progressLbl.textContent = `${reviewed} of ${total} reviewed`;
+  if (badgeCount) badgeCount.textContent = Math.max(0, total - reviewed);
+}
+
+function showMobileCard(index) {
+  container.innerHTML = '';
+  if (index >= ACTIONS.length) {
+    emptyMobile.classList.remove('hidden');
+    document.getElementById('progress-wrap').classList.add('hidden');
+    return;
+  }
+  const a = ACTIONS[index];
+  const card = document.createElement('div');
+  card.className = 'action-card';
+  const sv = savingsText(a.potential_savings);
+  card.innerHTML = `
+    <div class="flex items-start justify-between mb-3">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${colorFor(a.action_type)}">
+        ${iconFor(a.action_type)} ${labelFor(a.action_type)}
+      </span>
+      <span class="text-xs text-gray-400">${timeAgo(a.created_at)}</span>
+    </div>
+    <h3 class="text-base font-semibold text-gray-900 mb-2 leading-snug">${escHtml(a.title)}</h3>
+    <p class="text-sm text-gray-600 leading-relaxed mb-4">${escHtml(a.description)}</p>
+    ${sv ? `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium mb-4">💚 ${sv}</div>` : ''}
+    <div class="flex gap-3 mt-auto">
+      <button onclick="cardAction('dismiss', ${a.id})"
+              class="flex-1 py-2.5 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium min-h-11 hover:bg-gray-50 active:bg-gray-100">
+        Skip
+      </button>
+      <button onclick="cardAction('approve', ${a.id})"
+              class="flex-1 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium min-h-11 hover:bg-indigo-700 active:bg-indigo-800">
+        ✓ Approve
+      </button>
+    </div>
+  `;
+  container.appendChild(card);
+  attachSwipe(card, a.id);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function cardAction(type, id) {
+  const url = `/account/google/ads/review/${type}/${id}`;
+  fetch(url, { method:'POST', headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'} })
+    .then(r => r.json())
+    .then(() => { reviewed++; currentIndex++; updateProgress(); showMobileCard(currentIndex); })
+    .catch(() => { reviewed++; currentIndex++; updateProgress(); showMobileCard(currentIndex); });
+}
+
+function attachSwipe(card, id) {
+  let startX = 0, curX = 0, dragging = false;
+
+  function onStart(e) {
+    startX = (e.touches ? e.touches[0].clientX : e.clientX);
+    dragging = true;
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    curX = (e.touches ? e.touches[0].clientX : e.clientX) - startX;
+    const rot = curX * 0.05;
+    card.style.transform = `translateX(${curX}px) rotate(${rot}deg)`;
+    const pct = Math.min(Math.abs(curX) / 120, 1);
+    if (curX > 0) {
+      fbApprove.style.opacity = pct;
+      fbDismiss.style.opacity = 0;
+    } else {
+      fbDismiss.style.opacity = pct;
+      fbApprove.style.opacity = 0;
+    }
+  }
+  function onEnd() {
+    if (!dragging) return;
+    dragging = false;
+    fbApprove.style.opacity = 0;
+    fbDismiss.style.opacity = 0;
+    if (curX > 80) {
+      card.style.transition = 'transform .3s ease';
+      card.style.transform = `translateX(500px) rotate(15deg)`;
+      setTimeout(() => cardAction('approve', id), 250);
+    } else if (curX < -80) {
+      card.style.transition = 'transform .3s ease';
+      card.style.transform = `translateX(-500px) rotate(-15deg)`;
+      setTimeout(() => cardAction('dismiss', id), 250);
+    } else {
+      card.style.transition = 'transform .2s ease';
+      card.style.transform = '';
+      setTimeout(() => card.style.transition = '', 200);
+    }
+    curX = 0;
+  }
+  card.addEventListener('touchstart', onStart, {passive:true});
+  card.addEventListener('touchmove',  onMove,  {passive:true});
+  card.addEventListener('touchend',   onEnd);
+  card.addEventListener('mousedown',  onStart);
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup',   onEnd);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (currentIndex >= ACTIONS.length) return;
+  if (e.key === 'ArrowRight') cardAction('approve',  ACTIONS[currentIndex].id);
+  if (e.key === 'ArrowLeft')  cardAction('dismiss', ACTIONS[currentIndex].id);
+});
+
+// Swipe hint
+function dismissHint() {
+  hintEl.classList.add('hidden');
+  try { localStorage.setItem('gads_swipe_hint_seen','1'); } catch(e){}
+}
+function maybeShowHint() {
+  try {
+    if (!localStorage.getItem('gads_swipe_hint_seen') && ACTIONS.length > 0) {
+      hintEl.classList.remove('hidden');
+      setTimeout(dismissHint, 3500);
+    }
+  } catch(e){}
+}
+
+// ───────────────────────────── Desktop grid ─────────────────────────────
+function buildDesktopCards() {
+  const grid  = document.getElementById('desktop-cards');
+  const empty = document.getElementById('empty-desktop');
+  if (ACTIONS.length === 0) {
+    grid.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+  ACTIONS.forEach(a => {
+    const sv = savingsText(a.potential_savings);
+    const card = document.createElement('div');
+    card.className = 'desktop-card';
+    card.id = `dcard-${a.id}`;
+    card.innerHTML = `
+      <div class="flex items-start justify-between mb-2">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${colorFor(a.action_type)}">
+          ${iconFor(a.action_type)} ${labelFor(a.action_type)}
+        </span>
+        <span class="text-xs text-gray-400">${timeAgo(a.created_at)}</span>
+      </div>
+      <h3 class="text-sm font-semibold text-gray-900 mb-1 leading-snug">${escHtml(a.title)}</h3>
+      <p class="text-xs text-gray-500 leading-relaxed mb-3 flex-1">${escHtml(a.description)}</p>
+      ${sv ? `<p class="text-xs text-green-600 font-medium mb-3">💚 ${sv}</p>` : ''}
+      <div class="flex gap-2 mt-auto">
+        <button data-id="${a.id}" data-action="dismiss"
+                class="flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 text-xs font-medium min-h-11 hover:bg-gray-50">
+          Skip
+        </button>
+        <button data-id="${a.id}" data-action="approve"
+                class="flex-1 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium min-h-11 hover:bg-indigo-700">
+          ✓ Approve
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const id  = btn.dataset.id;
+    const act = btn.dataset.action;
+    const cardEl = document.getElementById(`dcard-${id}`);
+    btn.disabled = true;
+    btn.textContent = '...';
+    fetch(`/account/google/ads/review/${act}/${id}`, {
+      method:'POST', headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'}
+    }).finally(() => {
+      cardEl?.remove();
+      reviewed++;
+      updateProgress();
+      const remaining = document.querySelectorAll('[id^="dcard-"]').length;
+      if (remaining === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        document.getElementById('progress-wrap').classList.add('hidden');
+      }
+    });
+  });
+}
+
+// ───────────────────────────── Init ─────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const isMobile = window.innerWidth < 640;
+  if (isMobile) {
+    document.getElementById('swipe-area').classList.remove('hidden');
+    if (ACTIONS.length === 0) {
+      emptyMobile.classList.remove('hidden');
+      document.getElementById('progress-wrap').classList.add('hidden');
+    } else {
+      showMobileCard(0);
+      updateProgress();
+      maybeShowHint();
+    }
+  } else {
+    document.getElementById('desktop-grid').classList.remove('hidden');
+    document.getElementById('desktop-grid').classList.remove('sm:block');
+    buildDesktopCards();
+    if (ACTIONS.length > 0) updateProgress();
+    else document.getElementById('progress-wrap').classList.add('hidden');
+  }
+});
+</script>
+{% endblock %}

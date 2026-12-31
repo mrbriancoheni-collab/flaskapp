@@ -13,8 +13,8 @@ echo "=================================="
 echo ""
 
 # Detect the correct base directory
-if [ -d "/home/fieldsprout" ]; then
-    BASE_DIR="/home/fieldsprout"
+if [ -d "/home/gritrmnc" ]; then
+    BASE_DIR="/home/gritrmnc"
 elif [ -d "/home/user/flaskapp" ]; then
     BASE_DIR="/home/user/flaskapp"
 else

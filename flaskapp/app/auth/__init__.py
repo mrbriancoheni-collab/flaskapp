@@ -652,6 +652,11 @@ def reset_password(token: str):
     return render_template("auth/reset_password.html", token=token)
 
 
+@auth_bp.route("/auth/logout", methods=["POST", "GET"])
+def logout_redirect():
+    return redirect(url_for("auth_bp.logout"), 301)
+
+
 @auth_bp.route("/logout", methods=["POST", "GET"], endpoint="logout")
 def logout():
     # Clear session-based auth

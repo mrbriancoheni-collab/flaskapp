@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quick Questions · Grittie</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root { --brand: #4f46e5; }
+    body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)); }
+    .radio-btn input:checked + span { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .slide { display: none; }
+    .slide.active { display: block; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-lg mx-auto px-4 py-8">
+
+    {# Logo / branding #}
+    <div class="flex items-center gap-2 mb-8">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">G</div>
+      <span class="font-semibold text-gray-700">Grittie</span>
+    </div>
+
+    {# Progress #}
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-medium text-gray-500">Question <span id="current-num">1</span> of {{ q.questions | length }}</span>
+        <span class="text-xs font-medium text-gray-500" id="pct-label">0%</span>
+      </div>
+      <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('wp_bp.questionnaire_submit', token=token) }}" id="qform">
+
+      {% for question in q.questions %}
+      {% set i = loop.index0 %}
+      <div class="slide {% if i == 0 %}active{% endif %}" data-index="{{ i }}">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-4">
+          <p class="text-xs font-semibold text-indigo-500 uppercase tracking-wider mb-3">
+            {% if question.required %}Required{% else %}Optional{% endif %}
+          </p>
+          <h2 class="text-xl font-bold text-gray-900 mb-5 leading-snug">{{ question.question }}</h2>
+
+          {% if question.type == 'yesno' %}
+          <div class="flex gap-3">
+            {% for opt in ['Yes', 'No'] %}
+            <label class="radio-btn flex-1">
+              <input type="radio" name="{{ question.id }}" value="{{ opt }}" class="sr-only">
+              <span class="block text-center border-2 border-gray-200 rounded-xl py-4 font-semibold text-gray-700 cursor-pointer text-lg transition">{{ opt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+
+          {% elif question.type == 'select' %}
+          <div class="space-y-2">
+            {% for opt in question.options %}
+            <label class="radio-btn flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-indigo-300 transition">
+              <input type="radio" name="{{ question.id }}" value="{{ opt }}" class="sr-only">
+              <span class="flex-1 font-medium text-gray-800 text-sm leading-snug">{{ opt }}</span>
+              <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex-shrink-0"></span>
+            </label>
+            {% endfor %}
+          </div>
+
+          {% elif question.type == 'textarea' %}
+          <textarea name="{{ question.id }}" rows="4"
+                    placeholder="{{ question.placeholder or '' }}"
+                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:ring-0 focus:border-indigo-500 resize-none transition"></textarea>
+
+          {% else %}
+          <input type="text" name="{{ question.id }}"
+                 placeholder="{{ question.placeholder or '' }}"
+                 class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:ring-0 focus:border-indigo-500 transition">
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+
+      {# Navigation #}
+      <div class="flex gap-3 mt-2 safe-bottom">
+        <button type="button" id="btn-back"
+                onclick="goTo(currentIndex - 1)"
+                class="hidden px-5 py-4 border border-gray-300 rounded-xl font-semibold text-gray-700 hover:bg-gray-50 transition">
+          Back
+        </button>
+        <button type="button" id="btn-next"
+                onclick="goNext()"
+                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl text-base transition">
+          Next →
+        </button>
+        <button type="submit" id="btn-submit"
+                class="hidden flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl text-base transition">
+          Submit ✓
+        </button>
+      </div>
+
+      <p id="err-msg" class="text-sm text-red-500 text-center mt-3 hidden">Please answer this question to continue.</p>
+    </form>
+  </div>
+
+<script>
+const total = {{ q.questions | length }};
+let currentIndex = 0;
+
+const slides = document.querySelectorAll('.slide');
+const btnBack = document.getElementById('btn-back');
+const btnNext = document.getElementById('btn-next');
+const btnSubmit = document.getElementById('btn-submit');
+const bar = document.getElementById('progress-bar');
+const numLabel = document.getElementById('current-num');
+const pctLabel = document.getElementById('pct-label');
+const errMsg = document.getElementById('err-msg');
+
+function updateUI() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === currentIndex));
+  btnBack.classList.toggle('hidden', currentIndex === 0);
+  const isLast = currentIndex === total - 1;
+  btnNext.classList.toggle('hidden', isLast);
+  btnSubmit.classList.toggle('hidden', !isLast);
+  const pct = Math.round((currentIndex / total) * 100);
+  bar.style.width = pct + '%';
+  numLabel.textContent = currentIndex + 1;
+  pctLabel.textContent = pct + '%';
+  errMsg.classList.add('hidden');
+  // auto-focus first input
+  const inp = slides[currentIndex].querySelector('input[type=text],input[type=email],textarea');
+  if (inp) setTimeout(() => inp.focus(), 50);
+}
+
+function currentAnswer() {
+  const slide = slides[currentIndex];
+  const inp = slide.querySelector('input[type=text],input[type=email],textarea');
+  if (inp) return inp.value.trim();
+  const radio = slide.querySelector('input[type=radio]:checked');
+  return radio ? radio.value : '';
+}
+
+function isRequired() {
+  const q = {{ q.questions | tojson }};
+  return q[currentIndex]?.required !== false;
+}
+
+function goNext() {
+  if (isRequired() && !currentAnswer()) {
+    errMsg.classList.remove('hidden');
+    return;
+  }
+  if (currentIndex < total - 1) {
+    currentIndex++;
+    updateUI();
+    window.scrollTo(0, 0);
+  }
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= total) return;
+  currentIndex = idx;
+  updateUI();
+  window.scrollTo(0, 0);
+}
+
+// Radio tap = auto-advance for yesno and short selects
+document.querySelectorAll('input[type=radio]').forEach(r => {
+  r.addEventListener('change', () => {
+    setTimeout(() => {
+      const slide = slides[currentIndex];
+      const isYesNo = slide.querySelectorAll('input[type=radio]').length <= 2;
+      if (isYesNo && currentIndex < total - 1) goNext();
+    }, 200);
+  });
+});
+
+updateUI();
+</script>
+</body>
+</html>

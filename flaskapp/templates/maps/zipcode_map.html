@@ -1,0 +1,99 @@
+{% extends "base_app.html" %}
+{% block title %}Service Area Coverage Map{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Service Area Coverage</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Your defined zip codes plotted on the map.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('maps_bp.zipcodes') }}" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">Edit zip codes</a>
+      <a href="{{ url_for('maps_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700">← Maps</a>
+    </div>
+  </div>
+
+  {% if not zipcodes %}
+  <div class="rounded-xl bg-amber-50 border border-amber-200 px-5 py-4 text-sm text-amber-800 mb-5">
+    No zip codes defined yet. <a href="{{ url_for('maps_bp.zipcodes') }}" class="font-medium underline">Add your service area zip codes →</a>
+  </div>
+  {% endif %}
+
+  <div id="map" class="rounded-xl border border-gray-200 shadow-sm w-full" style="height:580px;"></div>
+
+  <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+    <span>{{ zipcodes|length }} zip code{{ 's' if zipcodes|length != 1 else '' }} in service area</span>
+    <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-indigo-500 opacity-50"></span> Service zip</span>
+    {% if location and location.lat %}
+    <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-indigo-700"></span> Business location</span>
+    {% endif %}
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script nonce="{{ g.csp_nonce }}">
+(function() {
+  var bizLat = {{ (location.lat | float) if location and location.lat else 39.5 }};
+  var bizLng = {{ (location.lng | float) if location and location.lng else -98.35 }};
+  var hasBiz = {{ 'true' if location and location.lat else 'false' }};
+  var zipcodes = {{ zipcodes | tojson }};
+
+  var map = L.map('map').setView([bizLat, bizLng], hasBiz ? 10 : 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(map);
+
+  if (hasBiz) {
+    var bizIcon = L.divIcon({
+      className: '',
+      html: '<div style="background:#4f46e5;width:14px;height:14px;border-radius:50%;border:3px solid white;box-shadow:0 0 6px rgba(79,70,229,.6)"></div>',
+      iconSize: [14,14], iconAnchor: [7,7]
+    });
+    L.marker([bizLat, bizLng], {icon: bizIcon})
+      .addTo(map)
+      .bindTooltip('{{ location.place_name or location.city or "Business" }}', {permanent: false});
+
+    {% if location and location.service_radius_miles %}
+    // Service radius circle (approximate: 1 mile ≈ 1609 meters)
+    L.circle([bizLat, bizLng], {
+      radius: {{ location.service_radius_miles }} * 1609,
+      color: '#4f46e5', weight: 1, opacity: 0.4,
+      fillColor: '#4f46e5', fillOpacity: 0.05
+    }).addTo(map);
+    {% endif %}
+  }
+
+  var bounds = [];
+  if (hasBiz) bounds.push([bizLat, bizLng]);
+
+  // Geocode each zip via Nominatim and place a circle marker
+  var delay = 0;
+  zipcodes.forEach(function(zip) {
+    setTimeout(function() {
+      fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&postalcode=' + zip + '&countrycodes=us', {
+        headers: { 'Accept-Language': 'en' }
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(d) {
+        if (!d || !d.length) return;
+        var lat = parseFloat(d[0].lat), lng = parseFloat(d[0].lon);
+        bounds.push([lat, lng]);
+        L.circleMarker([lat, lng], {
+          radius: 10,
+          color: '#4f46e5', weight: 2, opacity: 0.8,
+          fillColor: '#818cf8', fillOpacity: 0.4
+        })
+        .addTo(map)
+        .bindTooltip(zip, { permanent: false, direction: 'top' });
+
+        if (bounds.length > 1) {
+          map.fitBounds(L.latLngBounds(bounds), { padding: [40, 40] });
+        }
+      }).catch(function(){});
+    }, delay);
+    delay += 150; // Nominatim rate limit: 1 req/sec
+  });
+})();
+</script>
+{% endblock %}

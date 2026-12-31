@@ -1,7 +1,13 @@
 """GA4 audit logic — Admin API calls and check scoring."""
+import logging
 import requests
 
+log = logging.getLogger(__name__)
+
 ADMIN_BASE = "https://analyticsadmin.googleapis.com/v1beta"
+
+# Exposed so callers can display the error without reading logs
+last_api_error: dict = {}
 
 
 def _get(access_token, url):
@@ -11,27 +17,50 @@ def _get(access_token, url):
             headers={"Authorization": f"Bearer {access_token}"},
             timeout=10,
         )
-        return r.json() if r.status_code == 200 else None
-    except Exception:
+        if r.status_code == 200:
+            last_api_error.clear()
+            return r.json()
+        body = r.text[:400]
+        msg = f"HTTP {r.status_code}"
+        if r.status_code == 403:
+            msg = "403 Forbidden — check that the Analytics Admin API is enabled in Google Cloud Console and the OAuth token has analytics.readonly scope"
+        elif r.status_code == 401:
+            msg = "401 Unauthorized — the access token may be expired; try re-connecting GA4"
+        log.warning("GA4 Admin API %s → %s: %s", url, r.status_code, body)
+        last_api_error["message"] = msg
+        last_api_error["status"] = r.status_code
+        return None
+    except Exception as exc:
+        log.exception("GA4 Admin API request failed: %s", url)
+        last_api_error["message"] = str(exc)
         return None
 
 
 def list_properties(access_token):
-    """Return list of {account_name, property_id, display_name} dicts."""
-    data = _get(access_token, f"{ADMIN_BASE}/accountSummaries")
-    if not data:
-        return []
+    """Return list of {account_name, property_id, display_name} dicts.
+    Handles pagination via nextPageToken.
+    """
     results = []
-    for acct in data.get("accountSummaries", []):
-        acct_name = acct.get("displayName", "")
-        for prop in acct.get("propertySummaries", []):
-            pid = prop.get("property", "").replace("properties/", "")
-            results.append({
-                "property_id": pid,
-                "display_name": prop.get("displayName", pid),
-                "account_name": acct_name,
-                "resource": prop.get("property", ""),
-            })
+    url = f"{ADMIN_BASE}/accountSummaries?pageSize=200"
+    while url:
+        data = _get(access_token, url)
+        if not data:
+            if not results:
+                log.warning("list_properties: accountSummaries returned None — check Analytics Admin API and token scope")
+            break
+        for acct in data.get("accountSummaries", []):
+            acct_name = acct.get("displayName", "")
+            for prop in acct.get("propertySummaries", []):
+                pid = prop.get("property", "").replace("properties/", "")
+                results.append({
+                    "property_id": pid,
+                    "display_name": prop.get("displayName", pid),
+                    "account_name": acct_name,
+                    "resource": prop.get("property", ""),
+                    "property_type": prop.get("propertyType", ""),
+                })
+        next_token = data.get("nextPageToken")
+        url = f"{ADMIN_BASE}/accountSummaries?pageSize=200&pageToken={next_token}" if next_token else None
     return results
 
 

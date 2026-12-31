@@ -1,0 +1,245 @@
+{% extends "base_app.html" %}
+{% set SECTION = 'google' %}
+{% set gads_active = 'protection' %}
+
+{% block title %}Google Check{% endblock %}
+
+{% block content %}
+{% include "google/components/gads_nav.html" %}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-gray-900">Google Check</h1>
+    <p class="text-sm text-gray-500 mt-1">Review Google's recommendations with an independent lens.</p>
+  </div>
+
+  <!-- ===== Section 1: PMax Impact ===== -->
+  <div class="mb-8">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">Performance Max Impact</h2>
+
+    {% if pmax.verdict == 'no_pmax' %}
+    <div class="flex items-start gap-3 bg-green-50 border border-green-200 rounded-xl p-4">
+      <i class="fas fa-check-circle text-green-600 mt-0.5 flex-shrink-0"></i>
+      <p class="text-sm text-green-800">No PMax campaigns — you have full visibility and control.</p>
+    </div>
+
+    {% elif pmax.verdict == 'pmax_dominant' %}
+    <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+      <div class="flex items-start gap-3 mb-3">
+        <i class="fas fa-triangle-exclamation text-red-600 mt-0.5 flex-shrink-0"></i>
+        <div>
+          <p class="text-sm font-semibold text-red-800">PMax is dominant</p>
+          <p class="text-sm text-red-700 mt-0.5">{{ pmax.recommendation }}</p>
+        </div>
+      </div>
+      <!-- CPA comparison -->
+      {% if pmax.pmax_cpa or pmax.search_cpa %}
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div class="bg-white rounded-lg p-3 text-center border border-red-100">
+          <p class="text-xs text-gray-500 mb-0.5">PMax CPA</p>
+          <p class="text-lg font-bold text-gray-900">{{ "$%.2f"|format(pmax.pmax_cpa) if pmax.pmax_cpa else "—" }}</p>
+        </div>
+        <div class="bg-white rounded-lg p-3 text-center border border-red-100">
+          <p class="text-xs text-gray-500 mb-0.5">Search CPA</p>
+          <p class="text-lg font-bold text-gray-900">{{ "$%.2f"|format(pmax.search_cpa) if pmax.search_cpa else "—" }}</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% elif pmax.verdict == 'balanced' %}
+    <div class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+      <i class="fas fa-circle-exclamation text-amber-600 mt-0.5 flex-shrink-0"></i>
+      <p class="text-sm text-amber-800">{{ pmax.recommendation }}</p>
+    </div>
+
+    {% else %}
+    <div class="flex items-start gap-3 bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+      <i class="fas fa-info-circle text-blue-600 mt-0.5 flex-shrink-0"></i>
+      <p class="text-sm text-blue-800">{{ pmax.recommendation }}</p>
+    </div>
+    {% endif %}
+
+    {% if pmax.has_pmax and (pmax.pmax_spend > 0 or pmax.search_spend > 0) %}
+    <!-- Budget share bar -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4">
+      <p class="text-xs font-medium text-gray-500 mb-2">Budget Share (Last 30 Days)</p>
+      <div class="flex rounded-full overflow-hidden h-4 mb-2">
+        <div class="bg-blue-500 transition-all" style="width: {{ pmax.search_share }}%"></div>
+        <div class="bg-orange-400 transition-all" style="width: {{ pmax.pmax_share }}%"></div>
+      </div>
+      <div class="flex gap-4 text-xs text-gray-600">
+        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-500 mr-1"></span>Search {{ pmax.search_share }}% (${{ "%.0f"|format(pmax.search_spend) }})</span>
+        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-400 mr-1"></span>PMax {{ pmax.pmax_share }}% (${{ "%.0f"|format(pmax.pmax_spend) }})</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== Section 2: Recommendation trust scores ===== -->
+  <div class="mb-8">
+    <h2 class="text-base font-semibold text-gray-800 mb-1">Google's Recommendations — Our Take</h2>
+    <p class="text-sm text-gray-500 mb-4">Google shows you these recommendations. Here's what each one actually means for your business.</p>
+
+    {% if not recommendations.has_data %}
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 text-center">
+      <p class="text-sm text-gray-500">No active recommendations from Google right now.</p>
+    </div>
+
+    {% else %}
+
+    <!-- Summary bar -->
+    <div class="grid grid-cols-3 gap-3 mb-5">
+      <div class="bg-red-50 border border-red-100 rounded-xl p-3 text-center">
+        <p class="text-2xl font-bold text-red-700">{{ recommendations.google_benefits_count }}</p>
+        <p class="text-xs text-red-600 mt-0.5">Google Wins</p>
+      </div>
+      <div class="bg-amber-50 border border-amber-100 rounded-xl p-3 text-center">
+        <p class="text-2xl font-bold text-amber-700">{{ recommendations.review_count }}</p>
+        <p class="text-xs text-amber-600 mt-0.5">Review First</p>
+      </div>
+      <div class="bg-green-50 border border-green-100 rounded-xl p-3 text-center">
+        <p class="text-2xl font-bold text-green-700">{{ recommendations.usually_good_count }}</p>
+        <p class="text-xs text-green-600 mt-0.5">Worth Doing</p>
+      </div>
+    </div>
+
+    <!-- Google Wins section -->
+    {% set google_wins_recs = recommendations.recommendations | selectattr("verdict", "equalto", "google_benefits") | list %}
+    {% if google_wins_recs %}
+    <div class="mb-5">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-700 text-xs font-semibold px-2.5 py-1 rounded-full">
+          <i class="fas fa-triangle-exclamation text-xs"></i> Google Wins, Not You
+        </span>
+        <span class="text-xs text-gray-400">Be very careful with these</span>
+      </div>
+      <div class="space-y-2">
+        {% for rec in google_wins_recs %}
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-gray-900">{{ rec.type | replace("_", " ") | title }}</p>
+              {% if rec.campaign_name %}
+              <p class="text-xs text-gray-400 mt-0.5">Campaign: {{ rec.campaign_name }}</p>
+              {% endif %}
+              <p class="text-sm text-gray-700 mt-1.5">{{ rec.plain_english }}</p>
+              <p class="text-xs text-red-600 mt-1.5 font-medium">
+                <i class="fas fa-circle-info mr-1"></i>Google earns more when you apply this
+              </p>
+            </div>
+            <span class="flex-shrink-0 inline-flex items-center bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">{{ rec.verdict_label }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Review First section -->
+    {% set review_recs = recommendations.recommendations | selectattr("verdict", "equalto", "review") | list %}
+    {% if review_recs %}
+    <div class="mb-5">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full">
+          <i class="fas fa-magnifying-glass text-xs"></i> Review First
+        </span>
+        <span class="text-xs text-gray-400">Can be right depending on your situation</span>
+      </div>
+      <div class="space-y-2">
+        {% for rec in review_recs %}
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-gray-900">{{ rec.type | replace("_", " ") | title }}</p>
+              {% if rec.campaign_name %}
+              <p class="text-xs text-gray-400 mt-0.5">Campaign: {{ rec.campaign_name }}</p>
+              {% endif %}
+              <p class="text-sm text-gray-700 mt-1.5">{{ rec.plain_english }}</p>
+            </div>
+            <span class="flex-shrink-0 inline-flex items-center bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">{{ rec.verdict_label }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Worth Doing section -->
+    {% set good_recs = recommendations.recommendations | selectattr("verdict", "equalto", "usually_good") | list %}
+    {% if good_recs %}
+    <div class="mb-5">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full">
+          <i class="fas fa-check text-xs"></i> Worth Doing
+        </span>
+        <span class="text-xs text-gray-400">These genuinely improve your campaigns</span>
+      </div>
+      <div class="space-y-2">
+        {% for rec in good_recs %}
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-gray-900">{{ rec.type | replace("_", " ") | title }}</p>
+              {% if rec.campaign_name %}
+              <p class="text-xs text-gray-400 mt-0.5">Campaign: {{ rec.campaign_name }}</p>
+              {% endif %}
+              <p class="text-sm text-gray-700 mt-1.5">{{ rec.plain_english }}</p>
+            </div>
+            <span class="flex-shrink-0 inline-flex items-center bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">{{ rec.verdict_label }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% endif %}{# end recommendations.has_data #}
+  </div>
+
+  <!-- ===== Section 3: Brand Protection ===== -->
+  <div class="mb-8">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">Brand Protection</h2>
+
+    {% if not brand.has_data %}
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+      <p class="text-sm text-gray-500">Add your business name in your Business Profile to enable brand protection checks.</p>
+    </div>
+
+    {% elif brand.brand_terms %}
+    <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+      <div class="flex items-start gap-3 mb-3">
+        <i class="fas fa-shield-halved text-red-600 mt-0.5 flex-shrink-0"></i>
+        <div>
+          <p class="text-sm font-semibold text-red-800">PMax is bidding on your brand name "{{ brand.brand_name }}"</p>
+          <p class="text-sm text-red-700 mt-0.5">You may be paying for traffic you'd get organically. Consider adding brand terms as PMax exclusions.</p>
+        </div>
+      </div>
+      <div class="bg-white border border-red-100 rounded-lg p-3">
+        <p class="text-xs font-medium text-gray-500 mb-2">Brand terms found in PMax ({{ brand.brand_impressions_in_pmax | default(0) }} impressions, ${{ "%.2f"|format(brand.brand_spend_in_pmax) }} spent)</p>
+        <div class="space-y-1">
+          {% for bt in brand.brand_terms[:5] %}
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-gray-700 font-mono text-xs">{{ bt.term }}</span>
+            <span class="text-gray-500 text-xs">{{ bt.impressions }} impr · ${{ "%.2f"|format(bt.cost) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="flex items-start gap-3 bg-green-50 border border-green-200 rounded-xl p-4">
+      <i class="fas fa-shield-check text-green-600 mt-0.5 flex-shrink-0"></i>
+      <div>
+        <p class="text-sm font-semibold text-green-800">Brand terms appear clean</p>
+        <p class="text-sm text-green-700 mt-0.5">No PMax campaigns are spending on "{{ brand.brand_name }}" branded searches.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

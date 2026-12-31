@@ -530,7 +530,7 @@ def _add_exact_keyword(account_id: int, campaign_id: int, ad_group_id: int, keyw
 def _add_negative_keyword(account_id: int, keyword_text: str, match_type: str, level: str):
     """Add a negative keyword at campaign or ad-group level via the Google Ads REST API."""
     try:
-        from app.google.utils_ads import resolve_ads_context, ads_headers, _get_ads_api_base, google_ads_search
+        from app.google.utils_ads import resolve_ads_context, ads_headers, _get_ads_api_base, google_ads_query_grpc
         from app.google.token_utils import ensure_access_token
         import requests as _req
 
@@ -545,10 +545,9 @@ def _add_negative_keyword(account_id: int, keyword_text: str, match_type: str, l
         gads_match = match_map.get(match_type.lower(), "BROAD")
 
         if level in ("campaign", "account"):
-            rows = google_ads_search(
-                access_token, customer_id,
+            rows = google_ads_query_grpc(
+                account_id,
                 "SELECT campaign.id FROM campaign WHERE campaign.status = 'ENABLED' LIMIT 50",
-                login_customer_id,
             )
             for row in rows:
                 cid = (row.get("campaign") or {}).get("id")
@@ -562,13 +561,12 @@ def _add_negative_keyword(account_id: int, keyword_text: str, match_type: str, l
                 _req.post(f"{base}/customers/{customer_id}/campaignCriteria:mutate",
                           headers=headers, json=body, timeout=30).raise_for_status()
         else:
-            rows = google_ads_search(
-                access_token, customer_id,
+            rows = google_ads_query_grpc(
+                account_id,
                 "SELECT ad_group.id FROM ad_group WHERE ad_group.status = 'ENABLED' LIMIT 100",
-                login_customer_id,
             )
             for row in rows:
-                agid = (row.get("adGroup") or {}).get("id")
+                agid = (row.get("ad_group") or row.get("adGroup") or {}).get("id")
                 if not agid:
                     continue
                 body = {"operations": [{"create": {

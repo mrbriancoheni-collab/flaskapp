@@ -62,7 +62,7 @@ def _retry_with_backoff(func, max_retries: int = MAX_RETRIES, *args, **kwargs):
 # Google Ads API version management
 # Supported versions in order of preference (newest first)
 # Google typically supports ~3 versions at a time, deprecating oldest every ~12 months
-SUPPORTED_ADS_VERSIONS = ["v21", "v20", "v19"]
+SUPPORTED_ADS_VERSIONS = ["v29", "v28", "v27"]
 
 # Version can be overridden via env; if "auto", will try versions until one works
 _ENV_VERSION = os.getenv("GOOGLE_ADS_API_VERSION", "auto").strip() or "auto"
@@ -432,6 +432,62 @@ def ads_headers(access_token: str, login_customer_id: Optional[str] = None) -> d
     return h
 
 
+def google_ads_query_grpc(account_id: int, query: str) -> List[dict]:
+    """
+    Execute a GAQL query via the gRPC client (google-ads Python library).
+    More reliable than the REST endpoint which changes with API versions.
+    Returns rows as dicts with snake_case keys.
+    """
+    import json as _json
+    from google.ads.googleads.client import GoogleAdsClient
+    from google.protobuf import json_format
+
+    ctx = resolve_ads_context(account_id)
+    customer_id = ctx.get("customer_id")
+    login_cid = ctx.get("login_customer_id", "")
+    if not customer_id:
+        raise RuntimeError("No Google Ads customer_id configured for account")
+
+    with db.engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT credentials_json FROM google_oauth_tokens WHERE account_id=:aid AND product='ads' ORDER BY id DESC LIMIT 1"),
+            {"aid": account_id},
+        ).mappings().first()
+    if not row:
+        raise RuntimeError("No OAuth token found for Google Ads")
+
+    creds = _json.loads(row["credentials_json"] or "{}")
+    if "token" in creds and "access_token" not in creds:
+        creds["access_token"] = creds.pop("token")
+    refresh_token = creds.get("refresh_token")
+    if not refresh_token:
+        raise RuntimeError("No refresh_token in Google Ads credentials")
+
+    client_id = current_app.config.get("GOOGLE_CLIENT_ID") or current_app.config.get("GOOGLE_ADS_CLIENT_ID")
+    client_secret = current_app.config.get("GOOGLE_CLIENT_SECRET") or current_app.config.get("GOOGLE_ADS_CLIENT_SECRET")
+    dev_token = _dev_token()
+
+    cfg: dict = {
+        "developer_token": dev_token,
+        "use_proto_plus": True,
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "refresh_token": refresh_token,
+    }
+    login_cid_clean = _digits_only(login_cid or "")
+    if login_cid_clean and len(login_cid_clean) == 10:
+        cfg["login_customer_id"] = login_cid_clean
+
+    client = GoogleAdsClient.load_from_dict(cfg)
+    svc = client.get_service("GoogleAdsService")
+    response = svc.search(customer_id=_digits_only(customer_id), query=query)
+
+    results = []
+    for r in response:
+        results.append(json_format.MessageToDict(r._pb, preserving_proto_field_name=True))
+    return results
+
+
 def google_ads_search(
     access_token: str,
     customer_id: str | int,
@@ -477,35 +533,32 @@ def google_ads_search(
     headers = ads_headers(access_token, login_customer_id)
 
     def _make_stream_request():
-        """Make a streaming search request, trying fallback versions on 404."""
+        """Use googleAds:search (searchStream was removed in newer API versions)."""
         for version in SUPPORTED_ADS_VERSIONS:
-            url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:searchStream"
+            url = f"https://googleads.googleapis.com/{version}/customers/{cid}/googleAds:search"
             r = requests.post(url, headers=headers, json={"query": query}, timeout=timeout)
 
-            # Check for auth errors (don't retry these)
             if r.status_code == 401:
                 current_app.logger.error("Google Ads API authentication failed (401)")
                 r.raise_for_status()
 
-            # Log 400 errors with response body for debugging
             if r.status_code == 400:
                 body_text = r.text[:2000]
                 current_app.logger.error(f"Google Ads API 400 Bad Request body: {body_text}")
                 raise ValueError(f"Google Ads API 400: {body_text}")
 
-            # Check for rate limiting (should retry)
             if r.status_code == 429:
                 current_app.logger.warning("Google Ads API rate limited (429)")
                 raise RequestException(f"Rate limited: {r.status_code}")
 
-            # If version is deprecated/not found, try next version
             if r.status_code == 404:
-                current_app.logger.warning(f"Google Ads API {version} returned 404, trying next version")
+                current_app.logger.warning(f"Google Ads API {version} returned 404, body: {r.text[:500]}")
                 continue
 
             r.raise_for_status()
             _set_working_version(version)
-            return r.json() or []
+            data = r.json() or {}
+            return [{"results": data.get("results", [])}]
 
         raise RequestException(f"All Google Ads API versions failed: {SUPPORTED_ADS_VERSIONS}")
 

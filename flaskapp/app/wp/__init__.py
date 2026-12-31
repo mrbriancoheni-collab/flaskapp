@@ -108,11 +108,57 @@ def _site_query_for_account(aid: Optional[int]):
         q = q.filter_by(account_id=aid)
     return q
 
+
+def _questionnaire_gate(context_type: str, site, aid, email: Optional[str] = None):
+    """Return a JSON 'needs_info' response if the business profile has gaps that
+    would materially hurt AI quality for this context_type. Returns None if OK to proceed.
+
+    Usage in a route:
+        gate = _questionnaire_gate("content_brief", site, aid)
+        if gate: return gate
+    """
+    if not site:
+        return None
+    try:
+        from app.services.wp_questionnaire_service import (
+            needs_questionnaire_before,
+            create_questionnaire,
+        )
+        if not needs_questionnaire_before(context_type, site.id):
+            return None
+
+        # Send questionnaire email if we have an address
+        to_email = email or (current_user.email if current_user.is_authenticated else None)
+        q = create_questionnaire(
+            site.id, aid, context_type,
+            email=to_email,
+            pending_action=context_type,
+        )
+        from flask import jsonify
+        return jsonify({
+            "needs_info": True,
+            "message": (
+                "We need a bit more info about your business to do this well. "
+                + ("We've sent you a quick questionnaire by email." if to_email else
+                   "Please complete your Business Profile first.")
+            ),
+            "questionnaire_token": q.token if q else None,
+            "profile_url": url_for("wp_bp.profile", _external=False),
+        }), 202
+    except Exception:
+        current_app.logger.debug("_questionnaire_gate failed silently", exc_info=True)
+        return None
+
 def _current_site() -> Optional[WPSite]:
     """Return the WPSite for the current account. Ensures account_id column exists first."""
-    # Ensure the account_id column is present (safe no-op if already there)
     try:
         WPSite.ensure_columns()
+    except Exception:
+        pass
+    try:
+        from app.models_wp import WPSiteProfile, WPQuestionnaire
+        WPSiteProfile.ensure_table()
+        WPQuestionnaire.ensure_table()
     except Exception:
         pass
 
@@ -1997,11 +2043,21 @@ def insights():
         except Exception:
             pass
 
+    # Business profile completeness — drives amber dot on nav
+    profile_completeness = 0
+    if site:
+        try:
+            from app.services.wp_questionnaire_service import get_or_create_profile
+            prof = get_or_create_profile(site.id, aid)
+            profile_completeness = prof.completeness_pct if prof else 0
+        except Exception:
+            pass
+
     return render_template("wp/insights.html", jobs=jobs, ga=ga, gsc=gsc,
                            seo_alerts=seo_alerts, seo_unread=seo_unread,
                            site=site, live_posts=live_posts,
                            autopilot_stats=autopilot_stats, post_gsc=post_gsc,
-                           aid=aid)
+                           aid=aid, profile_completeness=profile_completeness)
 
 # ---------- freshness auto-refresh ----------
 
@@ -2535,6 +2591,11 @@ def content_brief():
 
         try:
             aid = _account_id()
+            site = _current_site()
+            gate = _questionnaire_gate("page_creation", site, aid)
+            if gate:
+                flash("Please complete your Business Profile first so we can write accurate content for your business.", "info")
+                return redirect(url_for("wp_bp.profile"))
             gsc_data: Dict[str, Any] = {}
             related_queries: List[str] = []
 
@@ -2908,6 +2969,11 @@ def freshness_ai_plan():
     import json as _json
     import re as _re
     try:
+        site = _current_site()
+        aid = _account_id()
+        gate = _questionnaire_gate("content_refresh", site, aid)
+        if gate:
+            return gate
         data = request.get_json(force=True) or {}
         posts = data.get("posts", [])
 
@@ -3035,6 +3101,12 @@ def bulk_meta():
                     if not selected_ids:
                         flash("Select at least one post to generate meta for.", "warning")
                         return redirect(url_for("wp_bp.bulk_meta"))
+
+                    gate = _questionnaire_gate("meta_opt", site, _account_id())
+                    if gate:
+                        # For form POST, flash and redirect instead of JSON
+                        flash("Please complete your Business Profile first so we can write accurate meta tags.", "info")
+                        return redirect(url_for("wp_bp.profile"))
 
                     raw = c.list_posts(per_page=100, status="publish")
                     sel_set = set(int(i) for i in selected_ids)
@@ -4099,3 +4171,127 @@ def _save(self):
     db.session.commit()
     return self
 WPLog.save = _save
+
+
+# ---------------------------------------------------------------------------
+# Business Profile
+# ---------------------------------------------------------------------------
+
+@wp_bp.route("/profile", methods=["GET", "POST"], endpoint="profile")
+@login_required
+def site_profile():
+    site = _current_site()
+    if not site:
+        flash("Connect your WordPress site first.", "warning")
+        return redirect(url_for("wp_bp.settings"))
+
+    aid = _account_id()
+    from app.models_wp import WPSiteProfile
+    from app.services.wp_questionnaire_service import ONBOARDING_QUESTIONS
+
+    profile = WPSiteProfile.query.filter_by(site_id=site.id).first()
+    if not profile:
+        profile = WPSiteProfile(site_id=site.id, account_id=aid)
+        db.session.add(profile)
+        db.session.commit()
+
+    if request.method == "POST":
+        for q in ONBOARDING_QUESTIONS:
+            field = q.get("profile_field")
+            if not field:
+                continue
+            raw = request.form.get(q["id"], "").strip()
+            if not raw:
+                setattr(profile, field, None)
+                continue
+            transform = q.get("transform")
+            if transform == "lines_to_list":
+                value = [line.strip() for line in raw.splitlines() if line.strip()]
+            else:
+                value = raw
+            setattr(profile, field, value)
+
+        profile.compute_completeness()
+        db.session.commit()
+        flash("Profile saved.", "success")
+        return redirect(url_for("wp_bp.profile"))
+
+    # Pass profile as a plain dict so templates can use .get()
+    profile_dict = {
+        c.name: getattr(profile, c.name)
+        for c in profile.__table__.columns
+    } if profile else {}
+
+    return render_template(
+        "wp/profile.html",
+        site=site,
+        profile=profile_dict,
+        completeness_pct=profile.completeness_pct if profile else 0,
+        questions=ONBOARDING_QUESTIONS,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Questionnaire (token-based, no login required)
+# ---------------------------------------------------------------------------
+
+@wp_bp.route("/questionnaire/<token>", methods=["GET"], endpoint="questionnaire_respond")
+def questionnaire_respond(token: str):
+    from app.models_wp import WPQuestionnaire
+    q = WPQuestionnaire.query.filter_by(token=token).first_or_404()
+    if q.status == "complete":
+        return render_template("wp/questionnaire_done.html")
+    return render_template("wp/questionnaire.html", q=q, token=token)
+
+
+@wp_bp.route("/questionnaire/<token>/submit", methods=["POST"], endpoint="questionnaire_submit")
+def questionnaire_submit(token: str):
+    from app.models_wp import WPQuestionnaire
+    from app.services.wp_questionnaire_service import save_answers
+    q = WPQuestionnaire.query.filter_by(token=token).first_or_404()
+    if q.status == "complete":
+        return render_template("wp/questionnaire_done.html")
+
+    raw = {k: v.strip() for k, v in request.form.items() if k != "csrf_token" and v.strip()}
+    save_answers(q.id, raw)
+    return render_template("wp/questionnaire_done.html", q=q)
+
+
+@wp_bp.route("/questionnaire-send", methods=["POST"], endpoint="questionnaire_send")
+@login_required
+def questionnaire_send():
+    """Manually trigger a questionnaire for a context type."""
+    from app.services.wp_questionnaire_service import create_questionnaire, needs_questionnaire_before
+    site = _current_site()
+    if not site:
+        return jsonify({"error": "No site connected"}), 400
+
+    aid = _account_id()
+    context_type = request.json.get("context_type", "onboarding") if request.is_json else request.form.get("context_type", "onboarding")
+    email_to = request.json.get("email") if request.is_json else request.form.get("email")
+
+    if not email_to:
+        # fall back to current user's email
+        try:
+            email_to = current_user.email
+        except Exception:
+            return jsonify({"error": "No email address"}), 400
+
+    q = create_questionnaire(
+        site_id=site.id,
+        account_id=aid,
+        context_type=context_type,
+        email_to=email_to,
+        pending_action=request.json.get("pending_action") if request.is_json else None,
+    )
+
+    if not q:
+        return jsonify({"ok": True, "message": "Profile already complete — no questions needed."})
+
+    return jsonify({
+        "ok": True,
+        "questionnaire_id": q.id,
+        "status": q.status,
+        "questions_count": len(q.questions or []),
+        "respond_url": url_for("wp_bp.questionnaire_respond", token=q.token, _external=True),
+    })

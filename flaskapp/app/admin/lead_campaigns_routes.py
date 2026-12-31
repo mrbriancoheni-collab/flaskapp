@@ -1573,6 +1573,15 @@ def send_daily():
     - Tracks every send in lead_contact_emails (unique per contact + step)
     - Respects EmailUnsubscribe list
     """
+    try:
+        return _send_daily_inner()
+    except Exception as e:
+        import traceback
+        logger.error(f"send_daily unhandled error: {e}\n{traceback.format_exc()}")
+        return jsonify({'success': False, 'error': str(e), 'traceback': traceback.format_exc()}), 500
+
+
+def _send_daily_inner():
     from app.models import CompanyContact
 
     today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)

@@ -1,0 +1,237 @@
+{% extends "base_app.html" %}
+{% block title %}Email Blast — Grittie Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-6 space-y-6">
+
+  <!-- Header -->
+  <div>
+    <a href="{{ url_for('lead_campaigns_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700 mb-2 inline-block">&larr; Campaigns</a>
+    <h1 class="text-2xl font-bold text-gray-900">Email Blast</h1>
+    <p class="text-sm text-gray-500 mt-1">Send emails to all existing prospects — no scraping or enrichment required.</p>
+  </div>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="rounded-lg px-4 py-3 text-sm {% if category == 'error' %}bg-red-50 text-red-800 border border-red-200{% else %}bg-green-50 text-green-800 border border-green-200{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Stats row -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
+      <div class="text-2xl font-bold text-gray-900">{{ total_contacts_with_email }}</div>
+      <div class="text-xs text-gray-500 mt-1">Total with email</div>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
+      <div class="text-2xl font-bold text-orange-600">{{ pending_contacts }}</div>
+      <div class="text-xs text-gray-500 mt-1">Pending / active</div>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
+      <div class="text-2xl font-bold text-green-600">{{ sent_today }}</div>
+      <div class="text-xs text-gray-500 mt-1">Sent today</div>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
+      <div class="text-2xl font-bold {% if remaining_today > 50 %}text-blue-600{% else %}text-red-500{% endif %}">{{ remaining_today }}</div>
+      <div class="text-xs text-gray-500 mt-1">Remaining today</div>
+    </div>
+  </div>
+
+  <!-- Coverage note -->
+  <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+    <strong>How it works:</strong> Each send picks up the next unsent sequence step for every eligible contact across
+    {{ total_campaigns }} campaign{{ 's' if total_campaigns != 1 else '' }}.
+    {% if campaigns_with_sequences > 0 %}
+      {{ campaigns_with_sequences }} campaign{{ 's have' if campaigns_with_sequences != 1 else ' has' }} custom sequences.
+    {% endif %}
+    Contacts with no campaign sequence use the global steps below.
+    Unsubscribed contacts are skipped automatically.
+  </div>
+
+  <!-- Send Now -->
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <h2 class="font-semibold text-gray-900 mb-1">Send Next Batch</h2>
+    <p class="text-sm text-gray-500 mb-4">
+      Sends up to {{ remaining_today }} email{{ 's' if remaining_today != 1 else '' }} right now (daily limit: {{ daily_limit }}).
+      Respects per-sequence delay days between steps.
+    </p>
+    {% if remaining_today > 0 and pending_contacts > 0 %}
+      <form action="{{ url_for('lead_campaigns_bp.send_daily') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-xl transition min-h-11">
+          Send {{ [pending_contacts, remaining_today]|min }} Email{{ 's' if [pending_contacts, remaining_today]|min != 1 else '' }} Now
+        </button>
+      </form>
+    {% elif remaining_today == 0 %}
+      <div class="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">Daily limit of {{ daily_limit }} reached. Resets at midnight.</div>
+    {% else %}
+      <div class="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">No contacts pending. Add prospects or <a href="{{ url_for('lead_campaigns_bp.reset_all_campaigns') }}" class="text-orange-500 underline" onclick="return confirm('Reset all send tracking? Every contact will re-receive the full sequence.')">reset all tracking</a> to resend.</div>
+    {% endif %}
+  </div>
+
+  <!-- Global Sequences -->
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="font-semibold text-gray-900">Global Sequence</h2>
+        <p class="text-sm text-gray-500">Applied to contacts in campaigns that have no campaign-specific sequence.</p>
+      </div>
+    </div>
+
+    {% if global_sequences %}
+      <div class="space-y-4 mb-6">
+        {% for seq in global_sequences %}
+          <details class="border border-gray-200 rounded-lg">
+            <summary class="flex items-center justify-between p-4 cursor-pointer select-none">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">{{ seq.step_number }}</span>
+                <div class="min-w-0">
+                  <div class="font-medium text-gray-900 truncate">{{ seq.name }}</div>
+                  <div class="text-xs text-gray-500">
+                    {{ 'Delay: ' + seq.delay_days|string + 'd' if seq.delay_days else 'Sends immediately' }} &nbsp;·&nbsp;
+                    {% if seq.is_active %}<span class="text-green-600">Active</span>{% else %}<span class="text-gray-400">Inactive</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+              <svg class="shrink-0 w-4 h-4 text-gray-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="border-t border-gray-100 p-4 space-y-4">
+              <!-- Edit form -->
+              <form action="{{ url_for('lead_campaigns_bp.email_blast_edit_sequence', seq_id=seq.id) }}" method="POST" class="space-y-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Step name</label>
+                  <input type="text" name="name" value="{{ seq.name }}" required
+                    autocomplete="off"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Subject line</label>
+                  <input type="text" name="subject" value="{{ seq.subject }}" required
+                    autocomplete="off"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                  <p class="text-xs text-gray-400 mt-1">Variables: <code>&#123;&#123;company_name&#125;&#125;</code> <code>&#123;&#123;decision_maker_name&#125;&#125;</code> <code>&#123;&#123;service_type&#125;&#125;</code> <code>&#123;&#123;location&#125;&#125;</code></p>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-700 mb-1">Email body (plain text)</label>
+                  <textarea name="body_text" rows="8" required
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500">{{ seq.body_text or '' }}</textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Delay (days after prior step)</label>
+                    <input type="number" name="delay_days" value="{{ seq.delay_days }}" min="0" max="30"
+                      class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                  </div>
+                  <div class="flex items-end pb-2.5">
+                    <label class="flex items-center gap-2 text-sm cursor-pointer">
+                      <input type="checkbox" name="is_active" {% if seq.is_active %}checked{% endif %} class="w-4 h-4 rounded text-orange-500">
+                      Active
+                    </label>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex-1 sm:flex-none bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition min-h-11">Save changes</button>
+                  <form action="{{ url_for('lead_campaigns_bp.email_blast_delete_sequence', seq_id=seq.id) }}" method="POST" class="flex-none" onsubmit="return confirm('Delete step {{ seq.step_number }}: {{ seq.name }}?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 text-sm py-2.5 px-3 rounded-lg transition min-h-11">Delete</button>
+                  </form>
+                </div>
+              </form>
+            </div>
+          </details>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-8 text-gray-400 border border-dashed border-gray-200 rounded-lg mb-6">
+        <div class="text-sm font-medium mb-1">No global sequence steps yet</div>
+        <div class="text-xs">Add steps below — they'll apply to all campaigns without custom sequences.</div>
+      </div>
+    {% endif %}
+
+    <!-- Add new step -->
+    <details class="border border-dashed border-orange-300 rounded-lg bg-orange-50">
+      <summary class="flex items-center gap-2 p-4 cursor-pointer select-none text-sm font-medium text-orange-700">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Add sequence step
+      </summary>
+      <div class="border-t border-orange-200 p-4">
+        <form action="{{ url_for('lead_campaigns_bp.email_blast_create_sequence') }}" method="POST" class="space-y-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Step name</label>
+            <input type="text" name="name" placeholder="e.g. Step 1 — Intro" required autocomplete="off"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Subject line</label>
+            <input type="text" name="subject" placeholder="e.g. Quick question about {{company_name}}" required autocomplete="off"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <p class="text-xs text-gray-400 mt-1">Variables: <code>&#123;&#123;company_name&#125;&#125;</code> <code>&#123;&#123;decision_maker_name&#125;&#125;</code> <code>&#123;&#123;service_type&#125;&#125;</code> <code>&#123;&#123;location&#125;&#125;</code></p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Email body (plain text)</label>
+            <textarea name="body_text" rows="8" required placeholder="Hi {{decision_maker_name}},&#10;&#10;..."
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Delay (days after prior step)</label>
+              <input type="number" name="delay_days" value="0" min="0" max="30"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            </div>
+            <div class="flex items-end pb-2.5">
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" name="is_active" checked class="w-4 h-4 rounded text-orange-500">
+                Active
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-2.5 px-6 rounded-lg transition min-h-11">
+            Add Step {{ (global_sequences|length) + 1 }}
+          </button>
+        </form>
+      </div>
+    </details>
+  </div>
+
+  <!-- Recent sends -->
+  {% if recent_sends %}
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <h2 class="font-semibold text-gray-900 mb-3">Recent Sends</h2>
+    <div class="overflow-x-auto -mx-5 px-5">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-gray-500 border-b border-gray-100">
+            <th class="pb-2 pr-4 font-medium">To</th>
+            <th class="pb-2 pr-4 font-medium">Subject</th>
+            <th class="pb-2 pr-4 font-medium">Step</th>
+            <th class="pb-2 font-medium">Sent</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for send in recent_sends %}
+          <tr class="text-xs text-gray-700">
+            <td class="py-2 pr-4 max-w-[120px] truncate">{{ send.to_email }}</td>
+            <td class="py-2 pr-4 max-w-[180px] truncate">{{ send.subject }}</td>
+            <td class="py-2 pr-4">{{ send.sequence_step }}</td>
+            <td class="py-2 whitespace-nowrap text-gray-400">
+              {% if send.sent_at %}{{ send.sent_at.strftime('%m/%d %I:%M%p') }}{% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3 text-xs text-gray-400">
+      <a href="{{ url_for('lead_campaigns_bp.email_monitoring') }}" class="text-orange-500 hover:underline">View full email log &rarr;</a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

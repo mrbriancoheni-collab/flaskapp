@@ -1610,7 +1610,7 @@ def _send_daily_inner():
             CompanyContact.email != '',
             LeadContact.email_status.in_(['pending', 'sent'])  # include sent so multi-step works
         )
-        .order_by(LeadContact.last_email_sent_at.asc().nullsfirst())
+        .order_by(db.func.isnull(LeadContact.last_email_sent_at).desc(), LeadContact.last_email_sent_at.asc())
         .limit(remaining + 50)  # fetch a few extra to account for skips
         .all()
     )

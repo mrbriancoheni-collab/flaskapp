@@ -2,223 +2,309 @@
 {% block title %}Email Blast — Grittie Admin{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto px-4 py-6 space-y-6">
+<div class="max-w-2xl mx-auto px-4 py-6 space-y-5">
 
   <!-- Header -->
-  <div>
-    <a href="{{ url_for('lead_campaigns_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700 mb-2 inline-block">&larr; Campaigns</a>
-    <h1 class="text-2xl font-bold text-gray-900">Email Blast</h1>
-    <p class="text-sm text-gray-500 mt-1">Send emails to all existing prospects — no scraping or enrichment required.</p>
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <a href="{{ url_for('lead_campaigns_bp.index') }}" class="text-sm text-gray-500 hover:text-gray-700 mb-1 inline-flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Campaigns
+      </a>
+      <h1 class="text-2xl font-bold text-gray-900">Email Blast</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Email all existing prospects — no scraping or enrichment needed.</p>
+    </div>
   </div>
 
   <!-- Flash messages -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
-      <div class="rounded-lg px-4 py-3 text-sm {% if category == 'error' %}bg-red-50 text-red-800 border border-red-200{% else %}bg-green-50 text-green-800 border border-green-200{% endif %}">
+      <div class="rounded-lg px-4 py-3 text-sm font-medium
+        {% if category == 'error' %}bg-red-50 text-red-800 border border-red-200
+        {% else %}bg-green-50 text-green-800 border border-green-200{% endif %}">
         {{ message }}
       </div>
     {% endfor %}
   {% endwith %}
 
-  <!-- Stats row -->
+  <!-- Stats -->
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
     <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
       <div class="text-2xl font-bold text-gray-900">{{ total_contacts_with_email }}</div>
-      <div class="text-xs text-gray-500 mt-1">Total with email</div>
+      <div class="text-xs text-gray-500 mt-0.5">With email</div>
     </div>
     <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
       <div class="text-2xl font-bold text-orange-600">{{ pending_contacts }}</div>
-      <div class="text-xs text-gray-500 mt-1">Pending / active</div>
+      <div class="text-xs text-gray-500 mt-0.5">Pending</div>
     </div>
     <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
       <div class="text-2xl font-bold text-green-600">{{ sent_today }}</div>
-      <div class="text-xs text-gray-500 mt-1">Sent today</div>
+      <div class="text-xs text-gray-500 mt-0.5">Sent today</div>
     </div>
     <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
-      <div class="text-2xl font-bold {% if remaining_today > 50 %}text-blue-600{% else %}text-red-500{% endif %}">{{ remaining_today }}</div>
-      <div class="text-xs text-gray-500 mt-1">Remaining today</div>
+      <div class="text-2xl font-bold {% if remaining_today > 50 %}text-blue-600{% elif remaining_today > 0 %}text-yellow-600{% else %}text-red-500{% endif %}">{{ remaining_today }}</div>
+      <div class="text-xs text-gray-500 mt-0.5">Remaining</div>
     </div>
-  </div>
-
-  <!-- Coverage note -->
-  <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
-    <strong>How it works:</strong> Each send picks up the next unsent sequence step for every eligible contact across
-    {{ total_campaigns }} campaign{{ 's' if total_campaigns != 1 else '' }}.
-    {% if campaigns_with_sequences > 0 %}
-      {{ campaigns_with_sequences }} campaign{{ 's have' if campaigns_with_sequences != 1 else ' has' }} custom sequences.
-    {% endif %}
-    Contacts with no campaign sequence use the global steps below.
-    Unsubscribed contacts are skipped automatically.
   </div>
 
   <!-- Send Now -->
   <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <h2 class="font-semibold text-gray-900 mb-1">Send Next Batch</h2>
-    <p class="text-sm text-gray-500 mb-4">
-      Sends up to {{ remaining_today }} email{{ 's' if remaining_today != 1 else '' }} right now (daily limit: {{ daily_limit }}).
-      Respects per-sequence delay days between steps.
-    </p>
-    {% if remaining_today > 0 and pending_contacts > 0 %}
-      <form action="{{ url_for('lead_campaigns_bp.send_daily') }}" method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit"
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-xl transition min-h-11">
-          Send {{ [pending_contacts, remaining_today]|min }} Email{{ 's' if [pending_contacts, remaining_today]|min != 1 else '' }} Now
-        </button>
-      </form>
-    {% elif remaining_today == 0 %}
-      <div class="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">Daily limit of {{ daily_limit }} reached. Resets at midnight.</div>
-    {% else %}
-      <div class="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">No contacts pending. Add prospects or <a href="{{ url_for('lead_campaigns_bp.reset_all_campaigns') }}" class="text-orange-500 underline" onclick="return confirm('Reset all send tracking? Every contact will re-receive the full sequence.')">reset all tracking</a> to resend.</div>
-    {% endif %}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="font-semibold text-gray-900">Send Next Batch</h2>
+        <p class="text-sm text-gray-500 mt-0.5">
+          Up to {{ remaining_today }} email{{ 's' if remaining_today != 1 }} today
+          across {{ total_campaigns }} campaign{{ 's' if total_campaigns != 1 }}.
+          {% if campaigns_with_sequences > 0 %}{{ campaigns_with_sequences }} have custom sequences; others use global steps.{% endif %}
+        </p>
+      </div>
+      {% if remaining_today > 0 and pending_contacts > 0 %}
+        <form action="{{ url_for('lead_campaigns_bp.send_daily') }}" method="POST" class="shrink-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition min-h-11 text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            Send Now
+          </button>
+        </form>
+      {% elif remaining_today == 0 %}
+        <span class="text-sm text-gray-400 bg-gray-50 rounded-lg px-3 py-2">Limit reached — resets midnight</span>
+      {% else %}
+        <span class="text-sm text-gray-400 bg-gray-50 rounded-lg px-3 py-2">No contacts pending</span>
+      {% endif %}
+    </div>
   </div>
 
-  <!-- Global Sequences -->
-  <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <div class="flex items-center justify-between mb-4">
+  <!-- ═══════════════ GLOBAL SEQUENCE ═══════════════ -->
+  <div>
+    <div class="flex items-center justify-between mb-3">
       <div>
         <h2 class="font-semibold text-gray-900">Global Sequence</h2>
-        <p class="text-sm text-gray-500">Applied to contacts in campaigns that have no campaign-specific sequence.</p>
+        <p class="text-xs text-gray-500 mt-0.5">These steps go to any contact whose campaign has no custom sequence.</p>
       </div>
+      <span class="text-xs text-gray-400 bg-gray-100 rounded-full px-2.5 py-1">{{ global_sequences|length }} step{{ 's' if global_sequences|length != 1 }}</span>
     </div>
 
-    {% if global_sequences %}
-      <div class="space-y-4 mb-6">
-        {% for seq in global_sequences %}
-          <details class="border border-gray-200 rounded-lg">
-            <summary class="flex items-center justify-between p-4 cursor-pointer select-none">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">{{ seq.step_number }}</span>
-                <div class="min-w-0">
-                  <div class="font-medium text-gray-900 truncate">{{ seq.name }}</div>
-                  <div class="text-xs text-gray-500">
-                    {{ 'Delay: ' + seq.delay_days|string + 'd' if seq.delay_days else 'Sends immediately' }} &nbsp;·&nbsp;
-                    {% if seq.is_active %}<span class="text-green-600">Active</span>{% else %}<span class="text-gray-400">Inactive</span>{% endif %}
-                  </div>
+    <!-- Step cards -->
+    <div class="space-y-3" id="step-list">
+      {% if not global_sequences %}
+        <div class="text-center py-10 border border-dashed border-gray-200 rounded-xl text-gray-400" id="empty-state">
+          <svg class="w-8 h-8 mx-auto mb-2 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <p class="text-sm font-medium">No steps yet</p>
+          <p class="text-xs mt-1">Add your first step below.</p>
+        </div>
+      {% endif %}
+
+      {% for seq in global_sequences %}
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden" id="step-card-{{ seq.id }}">
+
+        <!-- Summary row -->
+        <div class="flex items-center gap-3 p-4">
+          <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">{{ seq.step_number }}</span>
+          <div class="flex-1 min-w-0">
+            <div class="font-medium text-gray-900 text-sm truncate">{{ seq.name }}</div>
+            <div class="text-xs text-gray-500 truncate mt-0.5">{{ seq.subject }}</div>
+          </div>
+          <div class="shrink-0 flex items-center gap-2">
+            <span class="hidden sm:inline text-xs {% if seq.is_active %}text-green-600 bg-green-50{% else %}text-gray-400 bg-gray-100{% endif %} rounded-full px-2 py-0.5 font-medium">
+              {% if seq.is_active %}Active{% else %}Off{% endif %}
+            </span>
+            <span class="hidden sm:inline text-xs text-gray-400">{{ 'Day ' + seq.delay_days|string if seq.delay_days else 'Day 0' }}</span>
+            <button onclick="toggleEdit({{ seq.id }})"
+              class="text-xs font-medium text-orange-600 hover:text-orange-800 border border-orange-200 hover:border-orange-400 rounded-lg px-3 py-1.5 transition min-h-[36px]">
+              Edit
+            </button>
+            <button onclick="showPreview({{ seq.id }})"
+              class="text-xs font-medium text-gray-500 hover:text-gray-700 border border-gray-200 hover:border-gray-400 rounded-lg px-3 py-1.5 transition min-h-[36px]">
+              Preview
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline edit form (hidden by default) -->
+        <div id="edit-panel-{{ seq.id }}" class="hidden border-t border-gray-100 bg-gray-50 p-4">
+          <form action="{{ url_for('lead_campaigns_bp.email_blast_edit_sequence', seq_id=seq.id) }}" method="POST" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Step name</label>
+                <input type="text" name="name" value="{{ seq.name }}" required autocomplete="off"
+                  class="w-full border border-gray-300 bg-white rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-700 mb-1">Delay after prior step</label>
+                <div class="flex items-center gap-2">
+                  <input type="number" name="delay_days" value="{{ seq.delay_days }}" min="0" max="30"
+                    class="w-20 border border-gray-300 bg-white rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                  <span class="text-sm text-gray-500">day{{ 's' if seq.delay_days != 1 }}</span>
+                  <label class="ml-auto flex items-center gap-1.5 text-sm cursor-pointer">
+                    <input type="checkbox" name="is_active" {% if seq.is_active %}checked{% endif %} class="w-4 h-4 rounded accent-orange-500">
+                    Active
+                  </label>
                 </div>
               </div>
-              <svg class="shrink-0 w-4 h-4 text-gray-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </summary>
-            <div class="border-t border-gray-100 p-4 space-y-4">
-              <!-- Edit form -->
-              <form action="{{ url_for('lead_campaigns_bp.email_blast_edit_sequence', seq_id=seq.id) }}" method="POST" class="space-y-3">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-medium text-gray-700">Subject line</label>
+                <span class="text-xs text-gray-400" id="subj-count-{{ seq.id }}">{{ seq.subject|length }}/80</span>
+              </div>
+              <input type="text" name="subject" value="{{ seq.subject }}" required autocomplete="off"
+                maxlength="120"
+                oninput="document.getElementById('subj-count-{{ seq.id }}').textContent=this.value.length+'/80'"
+                class="w-full border border-gray-300 bg-white rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <div class="mt-1.5 flex flex-wrap gap-1">
+                {% for v in ['{{company_name}}','{{decision_maker_name}}','{{service_type}}','{{location}}'] %}
+                <button type="button" onclick="insertVar(this,'edit-subj-{{ seq.id }}')"
+                  class="text-xs text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded px-1.5 py-0.5 font-mono transition">{{ v }}</button>
+                {% endfor %}
+              </div>
+              <input type="hidden" id="edit-subj-{{ seq.id }}" data-target="[name=subject]" data-form-id="edit-form-{{ seq.id }}">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-medium text-gray-700">Email body (plain text)</label>
+                <span class="text-xs text-gray-400" id="body-count-{{ seq.id }}">{{ (seq.body_text or '')|length }} chars</span>
+              </div>
+              <textarea name="body_text" rows="10" required id="body-text-{{ seq.id }}"
+                oninput="document.getElementById('body-count-{{ seq.id }}').textContent=this.value.length+' chars'"
+                class="w-full border border-gray-300 bg-white rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500">{{ seq.body_text or '' }}</textarea>
+              <div class="mt-1.5 flex flex-wrap gap-1">
+                {% for v in ['{{company_name}}','{{decision_maker_name}}','{{service_type}}','{{location}}','{{decision_maker_title}}'] %}
+                <button type="button" onclick="insertAtCursor(document.getElementById('body-text-{{ seq.id }}'),'{{ v }}')"
+                  class="text-xs text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded px-1.5 py-0.5 font-mono transition">{{ v }}</button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="submit"
+                class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-2.5 px-5 rounded-lg transition min-h-11">
+                Save
+              </button>
+              <button type="button" onclick="toggleEdit({{ seq.id }})"
+                class="text-sm text-gray-600 hover:text-gray-900 border border-gray-300 py-2.5 px-4 rounded-lg transition min-h-11">
+                Cancel
+              </button>
+              <form action="{{ url_for('lead_campaigns_bp.email_blast_delete_sequence', seq_id=seq.id) }}" method="POST"
+                class="ml-auto"
+                onsubmit="return confirm('Delete step {{ seq.step_number }}: {{ seq.name }}?\nThis cannot be undone.')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div>
-                  <label class="block text-xs font-medium text-gray-700 mb-1">Step name</label>
-                  <input type="text" name="name" value="{{ seq.name }}" required
-                    autocomplete="off"
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-gray-700 mb-1">Subject line</label>
-                  <input type="text" name="subject" value="{{ seq.subject }}" required
-                    autocomplete="off"
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-                  <p class="text-xs text-gray-400 mt-1">Variables: <code>&#123;&#123;company_name&#125;&#125;</code> <code>&#123;&#123;decision_maker_name&#125;&#125;</code> <code>&#123;&#123;service_type&#125;&#125;</code> <code>&#123;&#123;location&#125;&#125;</code></p>
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-gray-700 mb-1">Email body (plain text)</label>
-                  <textarea name="body_text" rows="8" required
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500">{{ seq.body_text or '' }}</textarea>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Delay (days after prior step)</label>
-                    <input type="number" name="delay_days" value="{{ seq.delay_days }}" min="0" max="30"
-                      class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-                  </div>
-                  <div class="flex items-end pb-2.5">
-                    <label class="flex items-center gap-2 text-sm cursor-pointer">
-                      <input type="checkbox" name="is_active" {% if seq.is_active %}checked{% endif %} class="w-4 h-4 rounded text-orange-500">
-                      Active
-                    </label>
-                  </div>
-                </div>
-                <div class="flex gap-2">
-                  <button type="submit" class="flex-1 sm:flex-none bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition min-h-11">Save changes</button>
-                  <form action="{{ url_for('lead_campaigns_bp.email_blast_delete_sequence', seq_id=seq.id) }}" method="POST" class="flex-none" onsubmit="return confirm('Delete step {{ seq.step_number }}: {{ seq.name }}?')">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 text-sm py-2.5 px-3 rounded-lg transition min-h-11">Delete</button>
-                  </form>
-                </div>
+                <button type="submit"
+                  class="text-sm text-red-600 hover:text-red-800 border border-red-200 hover:border-red-400 py-2.5 px-4 rounded-lg transition min-h-11">
+                  Delete step
+                </button>
               </form>
             </div>
-          </details>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="text-center py-8 text-gray-400 border border-dashed border-gray-200 rounded-lg mb-6">
-        <div class="text-sm font-medium mb-1">No global sequence steps yet</div>
-        <div class="text-xs">Add steps below — they'll apply to all campaigns without custom sequences.</div>
-      </div>
-    {% endif %}
+          </form>
+        </div>
 
-    <!-- Add new step -->
-    <details class="border border-dashed border-orange-300 rounded-lg bg-orange-50">
-      <summary class="flex items-center gap-2 p-4 cursor-pointer select-none text-sm font-medium text-orange-700">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-        Add sequence step
-      </summary>
-      <div class="border-t border-orange-200 p-4">
-        <form action="{{ url_for('lead_campaigns_bp.email_blast_create_sequence') }}" method="POST" class="space-y-3">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Hidden preview data -->
+        <script type="application/json" id="preview-data-{{ seq.id }}">
+          {"subject": {{ seq.subject | tojson }}, "body": {{ (seq.body_text or '') | tojson }}, "step": {{ seq.step_number }}, "delay": {{ seq.delay_days }}}
+        </script>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- ─── Add step form ─── -->
+    <div class="mt-4 bg-white rounded-xl border-2 border-dashed border-orange-200 p-5" id="add-step-panel">
+      <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-bold">{{ (global_sequences|length) + 1 }}</span>
+        Add Step {{ (global_sequences|length) + 1 }}
+      </h3>
+      <form action="{{ url_for('lead_campaigns_bp.email_blast_create_sequence') }}" method="POST" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-gray-700 mb-1">Step name</label>
-            <input type="text" name="name" placeholder="e.g. Step 1 — Intro" required autocomplete="off"
+            <input type="text" name="name" placeholder="e.g. Intro" required autocomplete="off"
               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Subject line</label>
-            <input type="text" name="subject" placeholder="e.g. Quick question about {{company_name}}" required autocomplete="off"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-            <p class="text-xs text-gray-400 mt-1">Variables: <code>&#123;&#123;company_name&#125;&#125;</code> <code>&#123;&#123;decision_maker_name&#125;&#125;</code> <code>&#123;&#123;service_type&#125;&#125;</code> <code>&#123;&#123;location&#125;&#125;</code></p>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Email body (plain text)</label>
-            <textarea name="body_text" rows="8" required placeholder="Hi {{decision_maker_name}},&#10;&#10;..."
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Delay (days after prior step)</label>
-              <input type="number" name="delay_days" value="0" min="0" max="30"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-            </div>
-            <div class="flex items-end pb-2.5">
-              <label class="flex items-center gap-2 text-sm cursor-pointer">
-                <input type="checkbox" name="is_active" checked class="w-4 h-4 rounded text-orange-500">
+            <label class="block text-xs font-medium text-gray-700 mb-1">Delay after prior step</label>
+            <div class="flex items-center gap-2">
+              <input type="number" name="delay_days" value="{{ 0 if global_sequences|length == 0 else 3 }}" min="0" max="30"
+                class="w-20 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <span class="text-sm text-gray-500">days</span>
+              <label class="ml-auto flex items-center gap-1.5 text-sm cursor-pointer">
+                <input type="checkbox" name="is_active" checked class="w-4 h-4 rounded accent-orange-500">
                 Active
               </label>
             </div>
           </div>
-          <button type="submit" class="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-2.5 px-6 rounded-lg transition min-h-11">
-            Add Step {{ (global_sequences|length) + 1 }}
-          </button>
-        </form>
-      </div>
-    </details>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-gray-700">Subject line</label>
+            <span class="text-xs text-gray-400" id="new-subj-count">0/80</span>
+          </div>
+          <input type="text" name="subject" id="new-subject" required autocomplete="off"
+            maxlength="120"
+            placeholder="e.g. Quick question about &#123;&#123;company_name&#125;&#125;"
+            oninput="document.getElementById('new-subj-count').textContent=this.value.length+'/80'"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+          <div class="mt-1.5 flex flex-wrap gap-1">
+            {% for v in ['{{company_name}}','{{decision_maker_name}}','{{service_type}}','{{location}}'] %}
+            <button type="button" onclick="insertAtCursor(document.getElementById('new-subject'),'{{ v }}')"
+              class="text-xs text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded px-1.5 py-0.5 font-mono transition">{{ v }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-gray-700">Email body (plain text)</label>
+            <span class="text-xs text-gray-400" id="new-body-count">0 chars</span>
+          </div>
+          <textarea name="body_text" rows="10" required id="new-body"
+            placeholder="Hi &#123;&#123;decision_maker_name&#125;&#125;,&#10;&#10;..."
+            oninput="document.getElementById('new-body-count').textContent=this.value.length+' chars'"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+          <div class="mt-1.5 flex flex-wrap gap-1">
+            {% for v in ['{{company_name}}','{{decision_maker_name}}','{{service_type}}','{{location}}','{{decision_maker_title}}'] %}
+            <button type="button" onclick="insertAtCursor(document.getElementById('new-body'),'{{ v }}')"
+              class="text-xs text-orange-600 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded px-1.5 py-0.5 font-mono transition">{{ v }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white text-sm font-semibold py-3 px-6 rounded-xl transition min-h-11">
+          Add Step {{ (global_sequences|length) + 1 }}
+        </button>
+      </form>
+    </div>
   </div>
 
   <!-- Recent sends -->
   {% if recent_sends %}
   <div class="bg-white rounded-xl border border-gray-200 p-5">
-    <h2 class="font-semibold text-gray-900 mb-3">Recent Sends</h2>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold text-gray-900">Recent Sends</h2>
+      <a href="{{ url_for('lead_campaigns_bp.email_monitoring') }}" class="text-xs text-orange-500 hover:underline">View all &rarr;</a>
+    </div>
     <div class="overflow-x-auto -mx-5 px-5">
-      <table class="min-w-full text-sm">
+      <table class="min-w-full text-xs">
         <thead>
-          <tr class="text-left text-xs text-gray-500 border-b border-gray-100">
+          <tr class="text-left text-gray-400 border-b border-gray-100">
             <th class="pb-2 pr-4 font-medium">To</th>
             <th class="pb-2 pr-4 font-medium">Subject</th>
             <th class="pb-2 pr-4 font-medium">Step</th>
-            <th class="pb-2 font-medium">Sent</th>
+            <th class="pb-2 font-medium whitespace-nowrap">Sent</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-50">
           {% for send in recent_sends %}
-          <tr class="text-xs text-gray-700">
+          <tr class="text-gray-700">
             <td class="py-2 pr-4 max-w-[120px] truncate">{{ send.to_email }}</td>
-            <td class="py-2 pr-4 max-w-[180px] truncate">{{ send.subject }}</td>
-            <td class="py-2 pr-4">{{ send.sequence_step }}</td>
+            <td class="py-2 pr-4 max-w-[180px] truncate text-gray-500">{{ send.subject }}</td>
+            <td class="py-2 pr-4 text-center">{{ send.sequence_step }}</td>
             <td class="py-2 whitespace-nowrap text-gray-400">
               {% if send.sent_at %}{{ send.sent_at.strftime('%m/%d %I:%M%p') }}{% else %}—{% endif %}
             </td>
@@ -227,11 +313,98 @@
         </tbody>
       </table>
     </div>
-    <div class="mt-3 text-xs text-gray-400">
-      <a href="{{ url_for('lead_campaigns_bp.email_monitoring') }}" class="text-orange-500 hover:underline">View full email log &rarr;</a>
-    </div>
   </div>
   {% endif %}
 
 </div>
+
+<!-- ═══════════ PREVIEW MODAL ═══════════ -->
+<div id="preview-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closePreview()"></div>
+  <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 max-w-lg mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col">
+    <!-- Modal header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
+      <div>
+        <div class="text-xs text-gray-400 font-medium uppercase tracking-wide">Email preview</div>
+        <div class="font-semibold text-gray-900 mt-0.5" id="preview-step-label">Step 1</div>
+      </div>
+      <button onclick="closePreview()" class="text-gray-400 hover:text-gray-700 p-2 -mr-1 rounded-lg transition min-h-11 min-w-11 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <!-- Sample vars banner -->
+    <div class="bg-amber-50 border-b border-amber-100 px-5 py-2.5 shrink-0">
+      <p class="text-xs text-amber-700">Preview uses sample data: <strong>Smith Plumbing</strong> · <strong>Mike Smith</strong> · <strong>plumber</strong> · <strong>Austin, TX</strong></p>
+    </div>
+    <!-- Email content -->
+    <div class="overflow-y-auto flex-1 px-5 py-4 space-y-4">
+      <div>
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Subject</div>
+        <div class="text-sm font-semibold text-gray-900 bg-gray-50 rounded-lg px-3 py-2.5" id="preview-subject"></div>
+      </div>
+      <div>
+        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Body</div>
+        <div class="text-sm text-gray-800 bg-gray-50 rounded-lg px-3 py-3 whitespace-pre-wrap font-sans leading-relaxed" id="preview-body"></div>
+      </div>
+    </div>
+    <div class="px-5 py-3 border-t border-gray-100 shrink-0">
+      <div class="text-xs text-gray-400" id="preview-delay"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAMPLE = {
+  company_name: 'Smith Plumbing',
+  decision_maker_name: 'Mike Smith',
+  decision_maker_title: 'Owner',
+  service_type: 'plumber',
+  location: 'Austin, TX',
+};
+
+function fillVars(str) {
+  return str.replace(/\{\{(\w+)\}\}/g, (_, k) => SAMPLE[k] || `{{${k}}}`);
+}
+
+function toggleEdit(id) {
+  const panel = document.getElementById('edit-panel-' + id);
+  const isHidden = panel.classList.contains('hidden');
+  // close all other edit panels first
+  document.querySelectorAll('[id^="edit-panel-"]').forEach(p => p.classList.add('hidden'));
+  if (isHidden) panel.classList.remove('hidden');
+  if (isHidden) panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function showPreview(id) {
+  const raw = document.getElementById('preview-data-' + id);
+  if (!raw) return;
+  const data = JSON.parse(raw.textContent);
+  document.getElementById('preview-step-label').textContent = 'Step ' + data.step + (data.delay > 0 ? ' — Day ' + data.delay : ' — Sends immediately');
+  document.getElementById('preview-subject').textContent = fillVars(data.subject);
+  document.getElementById('preview-body').textContent = fillVars(data.body);
+  document.getElementById('preview-delay').textContent = data.delay === 0
+    ? 'Sends as soon as the contact enters the sequence.'
+    : `Sends ${data.delay} day${data.delay !== 1 ? 's' : ''} after the previous step was sent.`;
+  document.getElementById('preview-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePreview() {
+  document.getElementById('preview-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function insertAtCursor(el, text) {
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  el.value = el.value.slice(0, start) + text + el.value.slice(end);
+  el.selectionStart = el.selectionEnd = start + text.length;
+  el.focus();
+  el.dispatchEvent(new Event('input'));
+}
+
+// Close preview on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); });
+</script>
+
 {% endblock %}

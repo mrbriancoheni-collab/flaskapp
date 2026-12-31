@@ -363,7 +363,7 @@ const SAMPLE = {
 };
 
 function fillVars(str) {
-  return str.replace(/\{\{(\w+)\}\}/g, (_, k) => SAMPLE[k] || `{{${k}}}`);
+  return str.replace(/\{\{(\w+)\}\}/g, (_, k) => SAMPLE[k] || ('{{' + k + '}}'));
 }
 
 function toggleEdit(id) {
@@ -384,7 +384,7 @@ function showPreview(id) {
   document.getElementById('preview-body').textContent = fillVars(data.body);
   document.getElementById('preview-delay').textContent = data.delay === 0
     ? 'Sends as soon as the contact enters the sequence.'
-    : `Sends ${data.delay} day${data.delay !== 1 ? 's' : ''} after the previous step was sent.`;
+    : 'Sends ' + data.delay + ' day' + (data.delay !== 1 ? 's' : '') + ' after the previous step was sent.';
   document.getElementById('preview-modal').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }

@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>New Campaign</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-</head>
-<body class="bg-gray-50 min-h-screen">
+{% extends "base_app.html" %}
+{% block title %}New Campaign{% endblock %}
+{% block content %}
 <div class="max-w-lg mx-auto px-4 py-6">
 
   <!-- Header -->
@@ -157,5 +151,4 @@
 
   radios.forEach(r => r.addEventListener('change', updateFields));
 </script>
-</body>
-</html>
+{% endblock %}

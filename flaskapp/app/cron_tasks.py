@@ -911,35 +911,112 @@ def _run_daily_lead_automation(app) -> None:
 
 
 def _run_daily_lead_crawl(app) -> None:
-    """Scrape Google/Maps for new leads on campaigns that have a specific location or industry."""
+    """Scrape Google/Maps for new leads — targets 200–500 new companies per day."""
     from app.models_leads import LeadCampaign
-    from app.services.serpapi_scraper import SerpAPIScraperService
+    from app.services.serpapi_scraper import SerpAPIScraperService, SerpAPIQuotaExhaustedError
+    from sqlalchemy import text as sa_text
 
-    # Only scrape campaigns with a real location or industry (skip 'all')
+    # Campaigns with a real location AND/OR industry (skip pure 'all' campaigns)
     campaigns = LeadCampaign.query.filter(
-        LeadCampaign.status.in_(['active', 'ready']),
         db.or_(
-            db.and_(LeadCampaign.location != 'all', LeadCampaign.location.isnot(None)),
-            db.and_(LeadCampaign.industry_service != 'all', LeadCampaign.industry_service.isnot(None))
+            db.and_(
+                LeadCampaign.location.isnot(None),
+                LeadCampaign.location != '',
+                LeadCampaign.location != 'all'
+            ),
+            db.and_(
+                LeadCampaign.industry_service.isnot(None),
+                LeadCampaign.industry_service != '',
+                LeadCampaign.industry_service != 'all'
+            )
         )
-    ).order_by(LeadCampaign.last_scraped_at.asc().nullsfirst()).limit(5).all()
+    ).order_by(LeadCampaign.last_scraped_at.asc().nullsfirst()).limit(10).all()
 
     if not campaigns:
-        app.logger.info("[CRON] Lead crawl: no scrapable campaigns")
+        app.logger.info("[CRON] Lead crawl: no scrapable campaigns (all are 'all' audience)")
         return
 
     try:
         scraper = SerpAPIScraperService()
     except Exception as e:
-        app.logger.warning("[CRON] Lead crawl: scraper init failed (%s)", e)
+        app.logger.warning("[CRON] Lead crawl: SerpAPI not configured (%s)", e)
         return
 
+    total_new = 0
+    # ~200 companies/day: each search returns ~10 maps + 5 organic = ~15 results
+    # 15 searches × 15 results = 225 companies — 20 searches for buffer
+    DAILY_SEARCH_BUDGET = 20
+
+    searches_done = 0
     for campaign in campaigns:
-        try:
-            result = scraper.scrape_campaign(campaign)
-            app.logger.info("[CRON] Lead crawl: campaign %d scraped %s new leads", campaign.id, result)
-        except Exception:
-            app.logger.exception("[CRON] Lead crawl: campaign %d failed", campaign.id)
+        if searches_done >= DAILY_SEARCH_BUDGET:
+            break
+
+        industry = campaign.industry_service or ''
+        location = campaign.location or ''
+        if not industry or not location:
+            continue
+
+        # Run multiple pages per campaign to get more results
+        # Each page = 1 SerpAPI call, ~10 maps + 10 organic = ~20 companies
+        pages_per_campaign = max(1, DAILY_SEARCH_BUDGET // max(len(campaigns), 1))
+
+        for page_num in range(pages_per_campaign):
+            if searches_done >= DAILY_SEARCH_BUDGET:
+                break
+            start_offset = page_num * 10
+            try:
+                results = scraper.scrape_campaign(
+                    query=industry,
+                    location=location,
+                    scrape_ads=True,
+                    scrape_maps=True,
+                    scrape_lsa=True,
+                    scrape_organic=True,
+                    max_organic=10,
+                    start=start_offset,
+                )
+                searches_done += 1
+
+                new_this_search = 0
+                for source_type, items in results.items():
+                    for item in items:
+                        website = item.get('website', '')
+                        name = item.get('title', '') or item.get('name', '')
+                        if not name:
+                            continue
+                        domain = website.replace('https://', '').replace('http://', '').split('/')[0] if website else ''
+                        if domain:
+                            exists = db.session.execute(
+                                sa_text("SELECT 1 FROM leads WHERE website LIKE :d LIMIT 1"),
+                                {'d': f'%{domain}%'}
+                            ).fetchone()
+                            if exists:
+                                continue
+                        db.session.execute(sa_text("""
+                            INSERT IGNORE INTO leads
+                                (campaign_id, company_name, website, source, lead_status, enrichment_status, created_at)
+                            VALUES
+                                (:cid, :name, :website, :src, 'new', 'pending', NOW())
+                        """), {'cid': campaign.id, 'name': name[:255], 'website': website[:500] if website else '', 'src': source_type})
+                        new_this_search += 1
+
+                db.session.execute(
+                    sa_text("UPDATE lead_campaigns SET last_automation_run = NOW() WHERE id = :id"),
+                    {'id': campaign.id}
+                )
+                db.session.commit()
+                total_new += new_this_search
+                app.logger.info("[CRON] Lead crawl: campaign %d (%s / %s) page %d +%d leads",
+                                campaign.id, industry, location, page_num + 1, new_this_search)
+
+            except SerpAPIQuotaExhaustedError:
+                app.logger.warning("[CRON] Lead crawl: SerpAPI quota exhausted — stopping")
+                break
+            except Exception:
+                app.logger.exception("[CRON] Lead crawl: campaign %d page %d failed", campaign.id, page_num)
+
+    app.logger.info("[CRON] Lead crawl: done — %d new leads from %d searches", total_new, searches_done)
 
 
 def _run_daily_lead_enrich(app) -> None:

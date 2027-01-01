@@ -570,7 +570,9 @@ a { color: var(--orange); }
 .pricing-card.featured {
   border-color: var(--orange);
   box-shadow: var(--shadow-lg);
-  transform: scale(1.03);
+}
+@media (min-width: 640px) {
+  .pricing-card.featured { transform: scale(1.03); }
 }
 .pricing-card.featured::before {
   content: "Most Popular";
@@ -1938,7 +1940,8 @@ a { color: var(--orange); }
 /* ══════════════════════════════════════════════════════════════════════════
    AGENT PLATFORM — HOMEPAGE PRODUCT CARDS
    ══════════════════════════════════════════════════════════════════════════ */
-.agents-section { background: var(--concrete); padding: 80px 0; }
+.agents-section { background: var(--concrete); padding: 48px 0; }
+@media (min-width: 768px) { .agents-section { padding: 80px 0; } }
 .agents-section .section-header h2 { color: var(--charcoal); }
 .agents-grid {
   display: grid;
@@ -2004,7 +2007,7 @@ a { color: var(--orange); }
   align-self: flex-start;
 }
 .agent-card__link:hover { color: var(--orange); }
-.agents-cta { text-align: center; }
+.agents-cta { text-align: center; margin-top: 36px; }
 /* .agents-grid uses min-width queries above; mobile slider at <640px overrides below */
 @media (max-width: 540px) { .agent-card { padding: 28px 24px; } }
 
@@ -2218,8 +2221,9 @@ a { color: var(--orange); }
   display: none;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  padding-top: 16px;
+  gap: 10px;
+  padding-top: 20px;
+  padding-bottom: 4px;
 }
 @media (max-width: 640px) {
   .slider-dots { display: flex; }

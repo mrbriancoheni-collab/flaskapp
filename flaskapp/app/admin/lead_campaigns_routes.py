@@ -1622,14 +1622,15 @@ def _send_daily_inner():
         if contact_ids else []
     )
 
+    d_no_cc = d_unsub = d_no_lead = d_no_seq = d_done = d_delay = 0
+
     for lead_contact in sendable_contacts:
         if remaining <= 0:
             break
 
         cc_data = email_map.get(lead_contact.id)
         if not cc_data:
-            skipped_count += 1
-            continue
+            d_no_cc += 1; skipped_count += 1; continue
 
         email = cc_data['email'].strip()
 
@@ -1639,17 +1640,16 @@ def _send_daily_inner():
         ).first():
             lead_contact.email_status = 'unsubscribed'
             db.session.commit()
-            continue
+            d_unsub += 1; continue
 
-        lead = lead_contact.lead
-        if not lead or not lead.campaign:
-            skipped_count += 1
-            continue
+        from app.models_leads import Lead as LeadModel, LeadCampaign as LeadCampaignModel
+        lead = LeadModel.query.get(lead_contact.lead_id) if lead_contact.lead_id else None
+        if not lead:
+            d_no_lead += 1; skipped_count += 1; continue
+        campaign = LeadCampaignModel.query.get(lead.campaign_id) if lead.campaign_id else None
+        if not campaign:
+            d_no_lead += 1; skipped_count += 1; continue
 
-        campaign = lead.campaign
-
-        # Get ALL active sequences for this contact's campaign, ordered by step
-        # Fall back to global sequences (campaign_id IS NULL) if none are campaign-specific
         sequences = (
             EmailSequence.query
             .filter_by(campaign_id=campaign.id, is_active=True)
@@ -1664,8 +1664,7 @@ def _send_daily_inner():
                 .all()
             )
         if not sequences:
-            skipped_count += 1
-            continue
+            d_no_seq += 1; skipped_count += 1; continue
 
         # Find which steps have already been sent to this contact
         sent_steps = {
@@ -1683,18 +1682,14 @@ def _send_daily_inner():
         )
 
         if next_seq is None:
-            # All steps completed for this contact
             lead_contact.email_status = 'sent'
             db.session.commit()
-            skipped_count += 1
-            continue
+            d_done += 1; skipped_count += 1; continue
 
-        # Respect delay_days between steps
         if sent_steps and lead_contact.last_email_sent_at:
             days_since_last = (datetime.now() - lead_contact.last_email_sent_at).days
             if days_since_last < next_seq.delay_days:
-                skipped_count += 1
-                continue
+                d_delay += 1; skipped_count += 1; continue
 
         # Personalize using cc_data fetched via raw SQL
         name = cc_data['full_name'] or lead_contact.name or lead.decision_maker_name or 'there'
@@ -1761,7 +1756,7 @@ def _send_daily_inner():
         'sent_count': sent_count,
         'skipped_count': skipped_count,
         'remaining_today': remaining,
-        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids), 'sendable': len(sendable_contacts)}
+        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids), 'sendable': len(sendable_contacts), 'no_cc': d_no_cc, 'unsub': d_unsub, 'no_lead': d_no_lead, 'no_seq': d_no_seq, 'done': d_done, 'delay': d_delay}
     })
 
 

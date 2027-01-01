@@ -142,54 +142,70 @@
 
   {# ── YOUR CONNECTIONS ─────────────────────────────────────────────────────── #}
   {% if integrations %}
+  {% set active_itgs   = integrations | selectattr('is_on') | list %}
+  {% set inactive_itgs = integrations | rejectattr('is_on') | rejectattr('is_soon') | list %}
   <div>
     <div class="flex items-center justify-between mb-3">
       <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Your Connections</h2>
       <span class="text-xs text-gray-400">{{ connected_count }} of {{ total_count }} active</span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      {% for itg in integrations %}
-      <div class="bg-white rounded-xl border shadow-sm p-4 flex items-start gap-3
-           {{ 'opacity-50' if itg.is_soon else '' }}
-           {{ 'border-gray-200' if itg.is_on else 'border-dashed border-gray-200' }}
-           hover:shadow-md transition-shadow">
-
+    {# ── Active integrations ── #}
+    {% if active_itgs %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 {% if inactive_itgs %}mb-4{% endif %}">
+      {% for itg in active_itgs %}
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex items-start gap-3 hover:shadow-md transition-shadow">
         <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-{{ itg.color }}-100 flex items-center justify-center">
           <i class="{{ itg.icon }} text-{{ itg.color }}-600 text-base"></i>
         </div>
-
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 mb-0.5 flex-wrap">
             <span class="text-sm font-semibold text-gray-900">{{ itg.label }}</span>
-            {% if itg.is_soon %}
-              <span class="text-xs text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded font-medium">Soon</span>
-            {% elif itg.is_on %}
-              <span class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>On
-              </span>
-            {% else %}
-              <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>Off
-              </span>
-            {% endif %}
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>On
+            </span>
           </div>
           <p class="text-xs text-gray-500 leading-snug">{{ itg.detail }}</p>
-          {% if itg.is_on and itg.last_sync %}
+          {% if itg.last_sync %}
             <p class="text-xs text-gray-300 mt-1">Synced {{ itg.last_sync }}</p>
           {% endif %}
         </div>
-
-        {% if not itg.is_soon %}
-          {% if itg.is_on %}
-            <a href="{{ itg.manage_url }}" class="flex-shrink-0 self-center text-xs font-semibold text-indigo-600 hover:text-indigo-800 whitespace-nowrap">Manage →</a>
-          {% elif itg.connect_url != '#' %}
-            <a href="{{ itg.connect_url }}" class="flex-shrink-0 self-center text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg transition whitespace-nowrap">Connect</a>
-          {% endif %}
+        {% if itg.manage_url != '#' %}
+          <a href="{{ itg.manage_url }}" class="flex-shrink-0 self-center text-xs font-semibold text-indigo-600 hover:text-indigo-800 whitespace-nowrap">Manage →</a>
         {% endif %}
       </div>
       {% endfor %}
     </div>
+    {% endif %}
+
+    {# ── Inactive integrations: greyed out at the bottom ── #}
+    {% if inactive_itgs %}
+    <div>
+      <div class="text-xs text-gray-300 font-medium uppercase tracking-widest mb-2">Not connected</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {% for itg in inactive_itgs %}
+        <div class="bg-gray-50 rounded-xl border border-dashed border-gray-200 p-4 flex items-start gap-3 opacity-50 hover:opacity-75 transition-opacity">
+          <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+            <i class="{{ itg.icon }} text-gray-400 text-base"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+              <span class="text-sm font-semibold text-gray-500">{{ itg.label }}</span>
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>Off
+              </span>
+            </div>
+            <p class="text-xs text-gray-400 leading-snug">{{ itg.detail }}</p>
+          </div>
+          {% if itg.connect_url != '#' %}
+            <a href="{{ itg.connect_url }}" class="flex-shrink-0 self-center text-xs font-semibold text-gray-500 bg-white border border-gray-300 hover:border-indigo-400 hover:text-indigo-600 px-3 py-1.5 rounded-lg transition whitespace-nowrap">Connect</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
   </div>
   {% endif %}
 

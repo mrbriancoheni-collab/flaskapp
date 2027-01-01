@@ -1625,8 +1625,9 @@ def _send_daily_inner():
         if remaining <= 0:
             break
 
-        company_contact = lead_contact.company_contact  # relationship via company_contact_id
+        company_contact = CompanyContact.query.get(lead_contact.company_contact_id)
         if not company_contact or not company_contact.email:
+            skipped_count += 1
             continue
 
         email = company_contact.email.strip()

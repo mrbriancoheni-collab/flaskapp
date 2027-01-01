@@ -1760,7 +1760,7 @@ def _send_daily_inner():
         'sent_count': sent_count,
         'skipped_count': skipped_count,
         'remaining_today': remaining,
-        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids)}
+        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids), 'sendable': len(sendable_contacts)}
     })
 
 

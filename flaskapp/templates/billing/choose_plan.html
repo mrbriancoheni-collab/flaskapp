@@ -1,21 +1,253 @@
-{% extends "base.html" %}
+{% extends "base_app.html" %}
+{% block title %}Choose a Plan – Grittie{% endblock %}
+
 {% block content %}
-<h2>Choose a plan</h2>
-<div class="row">
-  {% for p in plans %}
-  <div class="column">
-    <div class="banner--upgrade">
-      <h4>{{ p.name }}</h4>
-      <p><strong>${{ p.price }}</strong>/{{ 'mo' if p.id != 'annual' else 'yr' }}</p>
-      <ul>
-        {% for b in p.benefits %}<li>{{ b }}</li>{% endfor %}
-      </ul>
-      <form method="post" action="#">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="button" disabled>Continue (wire to Stripe)</button>
-      </form>
-    </div>
+<div class="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <h1 class="text-2xl sm:text-3xl font-black text-gray-900">Choose your plan</h1>
+    <p class="mt-2 text-gray-500 text-sm sm:text-base">Start free. Upgrade anytime. Cancel anytime.</p>
   </div>
-  {% endfor %}
+
+  <!-- Billing toggle -->
+  <div class="flex items-center justify-center gap-3 mb-8">
+    <span id="label-monthly" class="text-sm font-semibold text-gray-900">Monthly</span>
+    <button
+      id="billing-toggle"
+      onclick="setBilling('annual')"
+      aria-pressed="false"
+      class="relative inline-flex items-center w-14 h-7 rounded-full bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500"
+    >
+      <span id="toggle-knob" class="absolute left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"></span>
+    </button>
+    <span id="label-annual" class="text-sm font-medium text-gray-500">
+      Annual
+      <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Save 20%</span>
+    </span>
+  </div>
+
+  <!-- Plan cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+    <!-- AI Only -->
+    <div class="border border-gray-200 rounded-2xl overflow-hidden flex flex-col">
+      <div class="p-6 flex-1">
+        <h2 class="text-lg font-bold text-gray-900">AI Only</h2>
+        <p class="text-xs text-gray-500 mt-0.5 mb-4">Self-managed AI tools — no agency needed</p>
+        <div class="flex items-baseline gap-1 mb-1">
+          <span class="text-3xl font-black text-gray-900 price-monthly">$7</span>
+          <span class="text-3xl font-black text-gray-900 price-annual hidden">$5.83</span>
+          <span class="text-gray-500 text-sm">/mo</span>
+        </div>
+        <p class="text-xs text-gray-400 mb-5 price-monthly">Billed monthly</p>
+        <p class="text-xs text-gray-400 mb-5 price-annual hidden">Billed $70/year</p>
+        <ul class="space-y-2 text-sm text-gray-700">
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>AI bid optimization</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>Keyword waste detection</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>Dayparting automation</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>RSA ad copy suggestions</span></li>
+        </ul>
+      </div>
+      <div class="px-6 pb-6">
+        <button
+          onclick="upgradeToPlan('ai_only', currentBilling, this)"
+          class="w-full bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-gray-700 transition-all min-h-[44px]"
+        >
+          Get started
+        </button>
+      </div>
+    </div>
+
+    <!-- AI + Creative (Most Popular) -->
+    <div class="border-4 border-orange-500 rounded-2xl overflow-hidden flex flex-col relative">
+      <div class="bg-orange-500 text-white text-xs font-bold px-3 py-1 text-center tracking-wide">MOST POPULAR</div>
+      <div class="p-6 flex-1">
+        <h2 class="text-lg font-bold text-gray-900">AI + Creative</h2>
+        <p class="text-xs text-gray-500 mt-0.5 mb-4">AI tools plus done-for-you ad creative</p>
+        <div class="flex items-baseline gap-1 mb-1">
+          <span class="text-3xl font-black text-orange-500 price-monthly">$15</span>
+          <span class="text-3xl font-black text-orange-500 price-annual hidden">$12.50</span>
+          <span class="text-gray-500 text-sm">/mo</span>
+        </div>
+        <p class="text-xs text-gray-400 mb-5 price-monthly">Billed monthly</p>
+        <p class="text-xs text-gray-400 mb-5 price-annual hidden">Billed $150/year · Save $30</p>
+        <ul class="space-y-2 text-sm text-gray-700">
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>Everything in AI Only</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>Ad creative generation</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>A/B testing automation</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-orange-500 mt-0.5 w-4 shrink-0"></i><span>Performance reports</span></li>
+        </ul>
+      </div>
+      <div class="px-6 pb-6">
+        <button
+          onclick="upgradeToPlan('ai_creative', currentBilling, this)"
+          class="w-full bg-orange-500 text-white font-bold py-3 rounded-xl hover:bg-orange-600 transition-all min-h-[44px]"
+        >
+          Get started
+        </button>
+      </div>
+    </div>
+
+    <!-- AI + Human -->
+    <div class="border border-gray-200 rounded-2xl overflow-hidden flex flex-col">
+      <div class="p-6 flex-1">
+        <h2 class="text-lg font-bold text-gray-900">AI + Human</h2>
+        <p class="text-xs text-gray-500 mt-0.5 mb-4">Full-service: AI plus a dedicated account manager</p>
+        <div class="flex items-baseline gap-1 mb-1">
+          <span class="text-3xl font-black text-gray-900 price-monthly">$79</span>
+          <span class="text-3xl font-black text-gray-900 price-annual hidden">$65.83</span>
+          <span class="text-gray-500 text-sm">/mo</span>
+        </div>
+        <p class="text-xs text-gray-400 mb-5 price-monthly">Billed monthly</p>
+        <p class="text-xs text-gray-400 mb-5 price-annual hidden">Billed $790/year · Save $158</p>
+        <ul class="space-y-2 text-sm text-gray-700">
+          <li class="flex gap-2"><i class="fa-solid fa-check text-indigo-600 mt-0.5 w-4 shrink-0"></i><span>Everything in AI + Creative</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-indigo-600 mt-0.5 w-4 shrink-0"></i><span>Dedicated account manager</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-indigo-600 mt-0.5 w-4 shrink-0"></i><span>Monthly strategy calls</span></li>
+          <li class="flex gap-2"><i class="fa-solid fa-check text-indigo-600 mt-0.5 w-4 shrink-0"></i><span>Priority support</span></li>
+        </ul>
+      </div>
+      <div class="px-6 pb-6">
+        <button
+          onclick="upgradeToPlan('ai_human', currentBilling, this)"
+          class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition-all min-h-[44px]"
+        >
+          Get started
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="text-center text-xs text-gray-400 mt-6">Secure checkout powered by Stripe. Cancel anytime.</p>
 </div>
+
+<script>
+var currentBilling = 'monthly';
+
+var stripeConfig = {
+  ai_only: {
+    monthly: {
+      priceId: '{{ config.STRIPE_AI_ONLY_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_ONLY_LINK    | default("", true) }}'
+    },
+    annual: {
+      priceId: '{{ config.STRIPE_AI_ONLY_ANNUAL_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_ONLY_ANNUAL_LINK    | default("", true) }}'
+    }
+  },
+  ai_creative: {
+    monthly: {
+      priceId: '{{ config.STRIPE_AI_CREATIVE_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_CREATIVE_LINK    | default("", true) }}'
+    },
+    annual: {
+      priceId: '{{ config.STRIPE_AI_CREATIVE_ANNUAL_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_CREATIVE_ANNUAL_LINK    | default("", true) }}'
+    }
+  },
+  ai_human: {
+    monthly: {
+      priceId: '{{ config.STRIPE_AI_HUMAN_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_HUMAN_LINK    | default("", true) }}'
+    },
+    annual: {
+      priceId: '{{ config.STRIPE_AI_HUMAN_PRICE_ID | default("", true) }}',
+      link:    '{{ config.STRIPE_AI_HUMAN_LINK    | default("", true) }}'
+    }
+  }
+};
+
+var userEmail = '{{ current_user.email | default("", true) if current_user and current_user.is_authenticated else "" }}';
+var userId    = '{{ current_user.id    | default("", true) if current_user and current_user.is_authenticated else "" }}';
+
+function setBilling(mode) {
+  currentBilling = mode;
+  var isAnnual = (mode === 'annual');
+  var toggle = document.getElementById('billing-toggle');
+  var knob   = document.getElementById('toggle-knob');
+  var lm     = document.getElementById('label-monthly');
+  var la     = document.getElementById('label-annual');
+
+  toggle.setAttribute('aria-pressed', isAnnual ? 'true' : 'false');
+  toggle.className = toggle.className.replace(isAnnual ? 'bg-gray-200' : 'bg-orange-500', isAnnual ? 'bg-orange-500' : 'bg-gray-200');
+  knob.style.transform = isAnnual ? 'translateX(28px)' : 'translateX(0)';
+  lm.className = isAnnual ? 'text-sm font-medium text-gray-500' : 'text-sm font-semibold text-gray-900';
+  la.className = isAnnual ? 'text-sm font-semibold text-gray-900' : 'text-sm font-medium text-gray-500';
+
+  toggle.onclick = function() { setBilling(isAnnual ? 'monthly' : 'annual'); };
+
+  document.querySelectorAll('.price-monthly').forEach(function(el) { el.classList.toggle('hidden', isAnnual); });
+  document.querySelectorAll('.price-annual').forEach(function(el) { el.classList.toggle('hidden', !isAnnual); });
+}
+
+function buildDirectLink(baseLink) {
+  if (!baseLink) return '';
+  var params = new URLSearchParams();
+  if (userId)    params.set('client_reference_id', userId);
+  if (userEmail) params.set('prefilled_email', userEmail);
+  var s = params.toString();
+  return s ? (baseLink + '?' + s) : baseLink;
+}
+
+async function upgradeToPlan(tier, billing, buttonElement) {
+  var tierConfig = stripeConfig[tier];
+  if (!tierConfig) { showToast && showToast('Unknown plan.', 'error'); return; }
+
+  var bc         = tierConfig[billing] || tierConfig['monthly'];
+  var priceId    = bc.priceId;
+  var directLink = buildDirectLink(bc.link);
+
+  if (!priceId) {
+    if (directLink) { window.location.href = directLink; return; }
+    alert('Pricing not configured. Please contact support.');
+    return;
+  }
+
+  var originalHTML = buttonElement ? buttonElement.innerHTML : '';
+  if (buttonElement) {
+    buttonElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading...';
+    buttonElement.disabled = true;
+  }
+
+  var maxRetries = 3;
+  for (var attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      var resp = await fetch('/billing/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({
+          price_id:    priceId,
+          plan_type:   tier + '_' + billing,
+          success_url: window.location.origin + '/billing/success?plan=' + encodeURIComponent(tier),
+          cancel_url:  window.location.href
+        })
+      });
+      var data = await resp.json();
+      if (data.checkout_url) {
+        window.location.href = data.checkout_url;
+        return;
+      }
+      if (data.error) {
+        if (directLink) { window.location.href = directLink; return; }
+        alert('Error: ' + data.error);
+        if (buttonElement) { buttonElement.disabled = false; buttonElement.innerHTML = originalHTML; }
+        return;
+      }
+    } catch (err) {
+      if (attempt === maxRetries - 1) {
+        if (directLink) { window.location.href = directLink; return; }
+        alert('Network error. Please try again.');
+        if (buttonElement) { buttonElement.disabled = false; buttonElement.innerHTML = originalHTML; }
+      } else {
+        await new Promise(function(r) { setTimeout(r, 1000 * Math.pow(2, attempt)); });
+      }
+    }
+  }
+}
+</script>
 {% endblock %}

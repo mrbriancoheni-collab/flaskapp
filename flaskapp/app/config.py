@@ -108,6 +108,7 @@ class Config:
     BREVO_FROM_NAME = os.environ.get("BREVO_FROM_NAME", "Grittie")
     # Physical mailing address shown in CAN-SPAM footer — required by law and Brevo
     BREVO_COMPANY_ADDRESS = os.environ.get("BREVO_COMPANY_ADDRESS", "Grittie Inc., 1234 Main St, Suite 100, Austin, TX 78701")
+    BREVO_WEBHOOK_SECRET = os.environ.get("BREVO_WEBHOOK_SECRET", "")
 
     # Lead automation enabled by default
     LEAD_AUTOMATION_ENABLED = os.environ.get("LEAD_AUTOMATION_ENABLED", "True").lower() == "true"

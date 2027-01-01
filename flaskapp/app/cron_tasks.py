@@ -910,6 +910,34 @@ def _run_daily_lead_automation(app) -> None:
         app.logger.exception(f"[CRON] Error running lead automation: {e}")
 
 
+def _keyword_variations(industry: str) -> list:
+    """Return search query variations for an industry to multiply scrape coverage."""
+    base = industry.strip().lower()
+    # Normalize common abbreviations
+    synonyms = {
+        'hvac': ['HVAC contractor', 'air conditioning repair', 'heating repair', 'AC company', 'furnace repair'],
+        'plumbing': ['plumber', 'plumbing contractor', 'plumbing repair', 'drain cleaning', 'plumbing company'],
+        'roofing': ['roofer', 'roofing contractor', 'roof repair', 'roofing company', 'roof replacement'],
+        'electrical': ['electrician', 'electrical contractor', 'electrical repair', 'electrical company'],
+        'landscaping': ['landscaper', 'lawn care', 'landscaping company', 'lawn service', 'yard maintenance'],
+        'painting': ['painter', 'painting contractor', 'house painter', 'painting company', 'exterior painting'],
+        'cleaning': ['cleaning service', 'house cleaning', 'maid service', 'commercial cleaning', 'janitorial'],
+        'pest control': ['exterminator', 'pest control company', 'bug exterminator', 'termite control'],
+        'flooring': ['flooring contractor', 'hardwood floors', 'flooring company', 'carpet installation'],
+        'remodeling': ['remodeling contractor', 'home renovation', 'kitchen remodel', 'bathroom remodel'],
+        'moving': ['moving company', 'movers', 'local movers', 'moving service'],
+        'tree service': ['tree trimming', 'tree removal', 'arborist', 'tree cutting'],
+        'garage door': ['garage door repair', 'garage door company', 'garage door installation'],
+        'windows': ['window replacement', 'window company', 'window installation', 'window contractor'],
+        'locksmith': ['locksmith service', '24 hour locksmith', 'emergency locksmith'],
+    }
+    for key, variants in synonyms.items():
+        if key in base:
+            return variants[:4]  # Use up to 4 variants = 4× coverage per campaign
+    # Generic fallback: contractor, company, service, repair
+    return [base, f'{base} contractor', f'{base} company', f'{base} service']
+
+
 def _run_daily_lead_crawl(app) -> None:
     """Scrape Google/Maps for new leads — targets 200–500 new companies per day."""
     from app.models_leads import LeadCampaign
@@ -930,7 +958,7 @@ def _run_daily_lead_crawl(app) -> None:
                 LeadCampaign.industry_service != 'all'
             )
         )
-    ).order_by(LeadCampaign.last_scraped_at.asc().nullsfirst()).limit(10).all()
+    ).order_by(LeadCampaign.last_automation_run.asc().nullsfirst()).limit(10).all()
 
     if not campaigns:
         app.logger.info("[CRON] Lead crawl: no scrapable campaigns (all are 'all' audience)")
@@ -957,64 +985,77 @@ def _run_daily_lead_crawl(app) -> None:
         if not industry or not location:
             continue
 
-        # Run multiple pages per campaign to get more results
-        # Each page = 1 SerpAPI call, ~10 maps + 10 organic = ~20 companies
-        pages_per_campaign = max(1, DAILY_SEARCH_BUDGET // max(len(campaigns), 1))
+        # Use keyword variations to multiply coverage: "HVAC" → 4 different queries
+        keywords = _keyword_variations(industry)
+        # Budget per campaign split across keywords, at least 1 page each
+        pages_per_keyword = max(1, (DAILY_SEARCH_BUDGET // max(len(campaigns), 1)) // max(len(keywords), 1))
 
-        for page_num in range(pages_per_campaign):
-            if searches_done >= DAILY_SEARCH_BUDGET:
+        # Use keyword variations to multiply coverage: "HVAC" → 4 different queries
+        keywords = _keyword_variations(industry)
+        pages_per_keyword = max(1, (DAILY_SEARCH_BUDGET // max(len(campaigns), 1)) // max(len(keywords), 1))
+
+        done_crawl = False
+        for keyword in keywords:
+            if done_crawl:
                 break
-            start_offset = page_num * 10
-            try:
-                results = scraper.scrape_campaign(
-                    query=industry,
-                    location=location,
-                    scrape_ads=True,
-                    scrape_maps=True,
-                    scrape_lsa=True,
-                    scrape_organic=True,
-                    max_organic=10,
-                    start=start_offset,
-                )
-                searches_done += 1
+            for page_num in range(pages_per_keyword):
+                if searches_done >= DAILY_SEARCH_BUDGET:
+                    done_crawl = True
+                    break
+                start_offset = page_num * 10
+                query = f"{keyword} {location}" if location.lower() not in keyword.lower() else keyword
+                try:
+                    results = scraper.scrape_campaign(
+                        query=query,
+                        location=location,
+                        scrape_ads=True,
+                        scrape_maps=True,
+                        scrape_lsa=True,
+                        scrape_organic=True,
+                        max_organic=10,
+                        start=start_offset,
+                    )
+                    searches_done += 1
 
-                new_this_search = 0
-                for source_type, items in results.items():
-                    for item in items:
-                        website = item.get('website', '')
-                        name = item.get('title', '') or item.get('name', '')
-                        if not name:
-                            continue
-                        domain = website.replace('https://', '').replace('http://', '').split('/')[0] if website else ''
-                        if domain:
-                            exists = db.session.execute(
-                                sa_text("SELECT 1 FROM leads WHERE website LIKE :d LIMIT 1"),
-                                {'d': f'%{domain}%'}
-                            ).fetchone()
-                            if exists:
+                    new_this_search = 0
+                    for source_type, items in results.items():
+                        for item in items:
+                            website = item.get('website', '')
+                            name = item.get('title', '') or item.get('name', '')
+                            if not name:
                                 continue
-                        db.session.execute(sa_text("""
-                            INSERT IGNORE INTO leads
-                                (campaign_id, company_name, website, source, lead_status, enrichment_status, created_at)
-                            VALUES
-                                (:cid, :name, :website, :src, 'new', 'pending', NOW())
-                        """), {'cid': campaign.id, 'name': name[:255], 'website': website[:500] if website else '', 'src': source_type})
-                        new_this_search += 1
+                            domain = website.replace('https://', '').replace('http://', '').split('/')[0] if website else ''
+                            if domain:
+                                exists = db.session.execute(
+                                    sa_text("SELECT 1 FROM leads WHERE website LIKE :d LIMIT 1"),
+                                    {'d': f'%{domain}%'}
+                                ).fetchone()
+                                if exists:
+                                    continue
+                            db.session.execute(sa_text("""
+                                INSERT IGNORE INTO leads
+                                    (campaign_id, company_name, website, source, lead_status, enrichment_status, created_at)
+                                VALUES
+                                    (:cid, :name, :website, :src, 'new', 'pending', NOW())
+                            """), {'cid': campaign.id, 'name': name[:255], 'website': website[:500] if website else '', 'src': source_type})
+                            new_this_search += 1
 
-                db.session.execute(
-                    sa_text("UPDATE lead_campaigns SET last_automation_run = NOW() WHERE id = :id"),
-                    {'id': campaign.id}
-                )
-                db.session.commit()
-                total_new += new_this_search
-                app.logger.info("[CRON] Lead crawl: campaign %d (%s / %s) page %d +%d leads",
-                                campaign.id, industry, location, page_num + 1, new_this_search)
+                    db.session.execute(
+                        sa_text("UPDATE lead_campaigns SET last_automation_run = NOW() WHERE id = :id"),
+                        {'id': campaign.id}
+                    )
+                    db.session.commit()
+                    total_new += new_this_search
+                    app.logger.info("[CRON] Lead crawl: campaign %d q=%r page %d +%d leads",
+                                    campaign.id, query, page_num + 1, new_this_search)
 
-            except SerpAPIQuotaExhaustedError:
-                app.logger.warning("[CRON] Lead crawl: SerpAPI quota exhausted — stopping")
-                break
-            except Exception:
-                app.logger.exception("[CRON] Lead crawl: campaign %d page %d failed", campaign.id, page_num)
+                except SerpAPIQuotaExhaustedError:
+                    app.logger.warning("[CRON] Lead crawl: SerpAPI quota exhausted — stopping")
+                    done_crawl = True
+                    break
+                except Exception:
+                    app.logger.exception("[CRON] Lead crawl: campaign %d q=%r page %d failed",
+                                         campaign.id, query, page_num)
 
     app.logger.info("[CRON] Lead crawl: done — %d new leads from %d searches", total_new, searches_done)
 

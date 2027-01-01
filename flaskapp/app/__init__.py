@@ -1317,6 +1317,14 @@ def create_app():
     except Exception:
         app.logger.exception("Failed to register social_listen_bp")
 
+    # ---- Brevo email event webhooks ------------------------------------------
+    try:
+        from app.admin.email_webhooks import email_webhooks_bp
+        app.register_blueprint(email_webhooks_bp)
+        app.logger.info("email_webhooks_bp registered at /api/webhooks/brevo/email")
+    except Exception:
+        app.logger.exception("Failed to register email_webhooks_bp")
+
     # ---- Ensure universal questionnaire + profile tables exist ---------------
     try:
         from app.models import AccountProfile, AccountQuestionnaire
@@ -1341,6 +1349,7 @@ def create_app():
             # External webhooks — no browser session, no CSRF token
             "lead_intake_bp.networx_webhook",
             "lead_intake_bp.elocal_webhook",
+            "email_webhooks.brevo_email_event",
             # Social calendar JSON endpoints (send X-CSRFToken header)
             "social_calendar_bp.post_add",
             "social_calendar_bp.post_update",

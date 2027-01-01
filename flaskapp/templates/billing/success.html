@@ -1,0 +1,44 @@
+{% extends "base_app.html" %}
+{% block title %}You're All Set – Grittie{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-16 sm:py-24 text-center">
+
+  <!-- Checkmark -->
+  <div class="flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mx-auto mb-6">
+    <svg class="w-10 h-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  </div>
+
+  <h1 class="text-2xl sm:text-3xl font-black text-gray-900 mb-3">You're all set!</h1>
+
+  {% if plan %}
+  <p class="text-gray-500 text-base mb-2">
+    Your
+    <span class="font-semibold text-gray-800">
+      {% if plan == 'ai_only' %}AI Only
+      {% elif plan == 'ai_creative' %}AI + Creative
+      {% elif plan == 'ai_human' %}AI + Human
+      {% else %}{{ plan }}
+      {% endif %}
+    </span>
+    plan is now active.
+  </p>
+  {% endif %}
+
+  <p class="text-gray-500 text-base mb-8">Everything is running. Your campaigns will start optimizing automatically.</p>
+
+  <a
+    href="/account/dashboard"
+    class="inline-flex items-center justify-center w-full sm:w-auto bg-orange-500 text-white font-bold py-3 px-8 rounded-xl hover:bg-orange-600 transition-all min-h-[44px] text-base"
+  >
+    Go to Dashboard
+  </a>
+
+  <p class="mt-6 text-xs text-gray-400">
+    Questions? <a href="mailto:support@grittie.io" class="underline hover:text-gray-600">Contact support</a>
+  </p>
+
+</div>
+{% endblock %}

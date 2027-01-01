@@ -1601,18 +1601,21 @@ def _send_daily_inner():
     skipped_count = 0
 
     # ── Find all lead_contacts that are linked to a company_contact with an email ──
-    # This traverses: company_contacts → lead_contacts → leads → lead_campaigns → email_sequences
+    # Use raw SQL to avoid SQLAlchemy SAEnum + MariaDB compatibility issues
+    from sqlalchemy import text as sa_text
+    id_rows = db.session.execute(sa_text("""
+        SELECT lc.id FROM lead_contacts lc
+        INNER JOIN company_contacts cc ON lc.company_contact_id = cc.id
+        WHERE cc.email IS NOT NULL AND cc.email != ''
+          AND lc.email_status IN ('pending', 'sent')
+        ORDER BY ISNULL(lc.last_email_sent_at) DESC, lc.last_email_sent_at ASC
+        LIMIT :lim
+    """), {'lim': remaining + 50}).fetchall()
+    contact_ids = [r[0] for r in id_rows]
+    logger.info(f"send_daily: found {len(contact_ids)} sendable contact IDs")
     sendable_contacts = (
-        LeadContact.query
-        .join(CompanyContact, LeadContact.company_contact_id == CompanyContact.id)
-        .filter(
-            CompanyContact.email.isnot(None),
-            CompanyContact.email != '',
-            db.text("lead_contacts.email_status IN ('pending', 'sent')")
-        )
-        .order_by(db.func.isnull(LeadContact.last_email_sent_at).desc(), LeadContact.last_email_sent_at.asc())
-        .limit(remaining + 50)  # fetch a few extra to account for skips
-        .all()
+        LeadContact.query.filter(LeadContact.id.in_(contact_ids)).all()
+        if contact_ids else []
     )
 
     for lead_contact in sendable_contacts:

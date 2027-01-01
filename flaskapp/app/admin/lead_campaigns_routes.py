@@ -1602,9 +1602,6 @@ def _send_daily_inner():
 
     # ── Find all lead_contacts with their email in one raw SQL query ──
     from sqlalchemy import text as sa_text
-    db_name = db.session.execute(sa_text("SELECT DATABASE()")).scalar()
-    lc_total = db.session.execute(sa_text("SELECT COUNT(*) FROM lead_contacts")).scalar()
-    cc_total = db.session.execute(sa_text("SELECT COUNT(*) FROM company_contacts")).scalar()
     rows = db.session.execute(sa_text("""
         SELECT lc.id, cc.id, cc.email, cc.full_name, cc.title
         FROM lead_contacts lc
@@ -1616,14 +1613,11 @@ def _send_daily_inner():
     """), {'lim': remaining + 50}).fetchall()
     contact_ids = [r[0] for r in rows]
     email_map = {r[0]: {'cc_id': r[1], 'email': r[2], 'full_name': r[3], 'title': r[4]} for r in rows}
-    logger.info(f"send_daily: db={db_name} lc={lc_total} cc={cc_total} found={len(contact_ids)}")
+    logger.info(f"send_daily: found {len(contact_ids)} sendable contacts")
     sendable_contacts = (
         LeadContact.query.filter(LeadContact.id.in_(contact_ids)).all()
         if contact_ids else []
     )
-
-    d_no_cc = d_unsub = d_no_lead = d_no_seq = d_done = d_delay = d_send_fail = 0
-    first_fail = None
 
     for lead_contact in sendable_contacts:
         if remaining <= 0:
@@ -1631,25 +1625,27 @@ def _send_daily_inner():
 
         cc_data = email_map.get(lead_contact.id)
         if not cc_data:
-            d_no_cc += 1; skipped_count += 1; continue
+            skipped_count += 1
+            continue
 
         email = cc_data['email'].strip()
 
-        # Skip unsubscribed addresses
         if EmailUnsubscribe.query.filter(
             db.func.lower(EmailUnsubscribe.email) == email.lower()
         ).first():
             lead_contact.email_status = 'unsubscribed'
             db.session.commit()
-            d_unsub += 1; continue
+            continue
 
         from app.models_leads import Lead as LeadModel, LeadCampaign as LeadCampaignModel
         lead = LeadModel.query.get(lead_contact.lead_id) if lead_contact.lead_id else None
         if not lead:
-            d_no_lead += 1; skipped_count += 1; continue
+            skipped_count += 1
+            continue
         campaign = LeadCampaignModel.query.get(lead.campaign_id) if lead.campaign_id else None
         if not campaign:
-            d_no_lead += 1; skipped_count += 1; continue
+            skipped_count += 1
+            continue
 
         sequences = (
             EmailSequence.query
@@ -1665,7 +1661,8 @@ def _send_daily_inner():
                 .all()
             )
         if not sequences:
-            d_no_seq += 1; skipped_count += 1; continue
+            skipped_count += 1
+            continue
 
         # Find which steps have already been sent to this contact
         sent_steps = {
@@ -1685,12 +1682,14 @@ def _send_daily_inner():
         if next_seq is None:
             lead_contact.email_status = 'sent'
             db.session.commit()
-            d_done += 1; skipped_count += 1; continue
+            skipped_count += 1
+            continue
 
         if sent_steps and lead_contact.last_email_sent_at:
             days_since_last = (datetime.now() - lead_contact.last_email_sent_at).days
             if days_since_last < next_seq.delay_days:
-                d_delay += 1; skipped_count += 1; continue
+                skipped_count += 1
+                continue
 
         # Personalize using cc_data fetched via raw SQL
         name = cc_data['full_name'] or lead_contact.name or lead.decision_maker_name or 'there'
@@ -1749,9 +1748,6 @@ def _send_daily_inner():
         elif result.get('skipped'):
             skipped_count += 1
         else:
-            d_send_fail += 1
-            if d_send_fail == 1:
-                first_fail = {'email': email, 'result': str(result)[:300]}
             logger.error(f"Failed to send to {email} (cc_id {cc_data['cc_id']}): {result}")
 
     return jsonify({
@@ -1759,7 +1755,6 @@ def _send_daily_inner():
         'sent_count': sent_count,
         'skipped_count': skipped_count,
         'remaining_today': remaining,
-        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids), 'sendable': len(sendable_contacts), 'no_cc': d_no_cc, 'unsub': d_unsub, 'no_lead': d_no_lead, 'no_seq': d_no_seq, 'done': d_done, 'delay': d_delay, 'send_fail': d_send_fail, 'first_fail': first_fail}
     })
 
 

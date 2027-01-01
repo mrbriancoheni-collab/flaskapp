@@ -205,12 +205,11 @@ def register_scheduled_jobs(scheduler, app):
         kwargs={'app': app}
     )
 
-    # Daily email blast to all unsent contacts (daily at 12 PM Pacific Time)
-    # Runs 4 hours after main automation (8am PT) to catch any remaining contacts
+    # Daily email blast to all unsent contacts (daily at 9 AM Pacific Time)
     scheduler.add_job(
         func=send_to_all_unsent_today,
         trigger='cron',
-        hour=12,
+        hour=9,
         minute=0,
         timezone='America/Los_Angeles',  # Pacific Time
         id='send_to_all_unsent_today',

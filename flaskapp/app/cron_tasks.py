@@ -81,11 +81,25 @@ def run_daily(app, db):
     except Exception:
         app.logger.exception("[CRON] Google Ads intelligence run failed")
 
-    # Run automated lead generation and outreach
-    try:
-        _run_daily_lead_automation(app)
-    except Exception:
-        app.logger.exception("[CRON] Lead automation run failed")
+    # ── Lead pipeline: crawl → enrich → email (weekdays only) ──
+    if datetime.utcnow().weekday() not in (5, 6):
+        # 1. Crawl: scrape Google/Maps for campaigns with a specific location or industry
+        try:
+            _run_daily_lead_crawl(app)
+        except Exception:
+            app.logger.exception("[CRON] Lead crawl failed")
+
+        # 2. Enrich: find decision-maker emails for any unenriched leads
+        try:
+            _run_daily_lead_enrich(app)
+        except Exception:
+            app.logger.exception("[CRON] Lead enrich failed")
+
+        # 3. Email blast: send next sequence step to all ready contacts
+        try:
+            _run_daily_email_blast(app)
+        except Exception:
+            app.logger.exception("[CRON] Email blast failed")
 
     # Estimate follow-up sequences (day 2 + day 5 nudges)
     try:
@@ -894,6 +908,175 @@ def _run_daily_lead_automation(app) -> None:
 
     except Exception as e:
         app.logger.exception(f"[CRON] Error running lead automation: {e}")
+
+
+def _run_daily_lead_crawl(app) -> None:
+    """Scrape Google/Maps for new leads on campaigns that have a specific location or industry."""
+    from app.models_leads import LeadCampaign
+    from app.services.serpapi_scraper import SerpAPIScraperService
+
+    # Only scrape campaigns with a real location or industry (skip 'all')
+    campaigns = LeadCampaign.query.filter(
+        LeadCampaign.status.in_(['active', 'ready']),
+        db.or_(
+            db.and_(LeadCampaign.location != 'all', LeadCampaign.location.isnot(None)),
+            db.and_(LeadCampaign.industry_service != 'all', LeadCampaign.industry_service.isnot(None))
+        )
+    ).order_by(LeadCampaign.last_scraped_at.asc().nullsfirst()).limit(5).all()
+
+    if not campaigns:
+        app.logger.info("[CRON] Lead crawl: no scrapable campaigns")
+        return
+
+    try:
+        scraper = SerpAPIScraperService()
+    except Exception as e:
+        app.logger.warning("[CRON] Lead crawl: scraper init failed (%s)", e)
+        return
+
+    for campaign in campaigns:
+        try:
+            result = scraper.scrape_campaign(campaign)
+            app.logger.info("[CRON] Lead crawl: campaign %d scraped %s new leads", campaign.id, result)
+        except Exception:
+            app.logger.exception("[CRON] Lead crawl: campaign %d failed", campaign.id)
+
+
+def _run_daily_lead_enrich(app) -> None:
+    """Enrich all leads that don't yet have a decision-maker email."""
+    try:
+        from app.services.lead_automation_service import LeadAutomationService
+        service = LeadAutomationService()
+        result = service.run_enrichment()
+        app.logger.info("[CRON] Lead enrich: %d leads enriched", result.get('enriched', 0))
+    except Exception:
+        app.logger.exception("[CRON] Lead enrich failed")
+
+
+def _run_daily_email_blast(app) -> None:
+    """Call the send_daily logic from cron context (weekdays only)."""
+    from sqlalchemy import text as sa_text
+    from app.models_leads import LeadContact, EmailSequence, LeadContactEmail, EmailUnsubscribe, Lead
+    from app.models import CompanyContact
+    from app.services.brevo_outreach import BrevoOutreachService
+
+    daily_limit = 250
+    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+
+    sent_today = (
+        LeadContactEmail.query.filter(LeadContactEmail.created_at >= today_start).count()
+    )
+    if sent_today >= daily_limit:
+        app.logger.info("[CRON] Email blast daily limit already reached (%d)", sent_today)
+        return
+
+    remaining = daily_limit - sent_today
+    brevo = BrevoOutreachService()
+    sent_count = 0
+    skipped_count = 0
+
+    id_rows = db.session.execute(sa_text("""
+        SELECT lc.id FROM lead_contacts lc
+        INNER JOIN company_contacts cc ON lc.company_contact_id = cc.id
+        WHERE cc.email IS NOT NULL AND cc.email != ''
+          AND lc.email_status IN ('pending', 'sent')
+        ORDER BY ISNULL(lc.last_email_sent_at) DESC, lc.last_email_sent_at ASC
+        LIMIT :lim
+    """), {'lim': remaining + 50}).fetchall()
+    contact_ids = [r[0] for r in id_rows]
+
+    sendable = LeadContact.query.filter(LeadContact.id.in_(contact_ids)).all() if contact_ids else []
+
+    for lc in sendable:
+        if remaining <= 0:
+            break
+
+        cc = CompanyContact.query.get(lc.company_contact_id)
+        if not cc or not cc.email:
+            continue
+
+        email = cc.email.strip()
+        if EmailUnsubscribe.query.filter(
+            db.func.lower(EmailUnsubscribe.email) == email.lower()
+        ).first():
+            lc.email_status = 'unsubscribed'
+            db.session.commit()
+            continue
+
+        lead = lc.lead
+        if not lead or not lead.campaign:
+            skipped_count += 1
+            continue
+
+        campaign = lead.campaign
+        sequences = (
+            EmailSequence.query.filter_by(campaign_id=campaign.id, is_active=True)
+            .order_by(EmailSequence.step_number).all()
+        )
+        if not sequences:
+            sequences = (
+                EmailSequence.query.filter_by(campaign_id=None, is_active=True)
+                .order_by(EmailSequence.step_number).all()
+            )
+        if not sequences:
+            skipped_count += 1
+            continue
+
+        sent_steps = {
+            r.sequence_step for r in
+            LeadContactEmail.query.filter_by(contact_id=lc.id)
+            .with_entities(LeadContactEmail.sequence_step).all()
+        }
+        next_seq = next((s for s in sequences if s.step_number not in sent_steps), None)
+        if next_seq is None:
+            lc.email_status = 'sent'
+            db.session.commit()
+            skipped_count += 1
+            continue
+
+        if sent_steps and lc.last_email_sent_at:
+            days_since = (datetime.utcnow() - lc.last_email_sent_at).days
+            if days_since < next_seq.delay_days:
+                skipped_count += 1
+                continue
+
+        name = cc.full_name or lc.name or lead.decision_maker_name or 'there'
+        title = cc.title or lc.title or lead.decision_maker_title or ''
+        variables = {
+            'company_name': lead.company_name,
+            'decision_maker_name': name,
+            'decision_maker_title': title,
+            'service_type': campaign.industry_service,
+            'location': campaign.location,
+        }
+        subject = brevo.personalize_template(next_seq.subject, variables)
+        body_html = brevo.personalize_template(next_seq.body_html, variables)
+
+        result = brevo.send_email(
+            to_email=email, subject=subject, body_html=body_html,
+            tags=[f'campaign-{campaign.id}', f'step-{next_seq.step_number}', 'cron-send'],
+            custom_vars={'lead_contact_id': lc.id, 'company_contact_id': cc.id, 'sequence_id': next_seq.id}
+        )
+
+        if result.get('success'):
+            db.session.add(LeadContactEmail(
+                contact_id=lc.id, lead_id=lead.id, campaign_id=campaign.id,
+                sequence_step=next_seq.step_number, subject=subject, body=body_html,
+                to_email=email, email_provider='brevo',
+                brevo_message_id=result.get('message_id'), status='sent', sent_at=datetime.utcnow()
+            ))
+            lc.current_sequence_step = next_seq.step_number
+            lc.last_email_sent_at = datetime.utcnow()
+            if lc.email_status == 'pending':
+                lc.email_status = 'sent'
+            if lead.email_status == 'pending':
+                lead.email_status = 'sent'
+                lead.last_email_sent_at = datetime.utcnow()
+            db.session.commit()
+            sent_count += 1
+            remaining -= 1
+
+    app.logger.info("[CRON] Email blast: sent=%d skipped=%d", sent_count, skipped_count)
 
 
 def _send_to_all_unsent_ever(app):

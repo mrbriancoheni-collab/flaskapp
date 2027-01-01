@@ -1600,21 +1600,22 @@ def _send_daily_inner():
     sent_count = 0
     skipped_count = 0
 
-    # ── Find all lead_contacts that are linked to a company_contact with an email ──
-    # Use raw SQL to avoid SQLAlchemy SAEnum + MariaDB compatibility issues
+    # ── Find all lead_contacts with their email in one raw SQL query ──
     from sqlalchemy import text as sa_text
     db_name = db.session.execute(sa_text("SELECT DATABASE()")).scalar()
     lc_total = db.session.execute(sa_text("SELECT COUNT(*) FROM lead_contacts")).scalar()
     cc_total = db.session.execute(sa_text("SELECT COUNT(*) FROM company_contacts")).scalar()
-    id_rows = db.session.execute(sa_text("""
-        SELECT lc.id FROM lead_contacts lc
+    rows = db.session.execute(sa_text("""
+        SELECT lc.id, cc.id, cc.email, cc.full_name, cc.title
+        FROM lead_contacts lc
         INNER JOIN company_contacts cc ON lc.company_contact_id = cc.id
         WHERE cc.email IS NOT NULL AND cc.email != ''
           AND lc.email_status IN ('pending', 'sent')
         ORDER BY ISNULL(lc.last_email_sent_at) DESC, lc.last_email_sent_at ASC
         LIMIT :lim
     """), {'lim': remaining + 50}).fetchall()
-    contact_ids = [r[0] for r in id_rows]
+    contact_ids = [r[0] for r in rows]
+    email_map = {r[0]: {'cc_id': r[1], 'email': r[2], 'full_name': r[3], 'title': r[4]} for r in rows}
     logger.info(f"send_daily: db={db_name} lc={lc_total} cc={cc_total} found={len(contact_ids)}")
     sendable_contacts = (
         LeadContact.query.filter(LeadContact.id.in_(contact_ids)).all()
@@ -1625,12 +1626,12 @@ def _send_daily_inner():
         if remaining <= 0:
             break
 
-        company_contact = CompanyContact.query.get(lead_contact.company_contact_id)
-        if not company_contact or not company_contact.email:
+        cc_data = email_map.get(lead_contact.id)
+        if not cc_data:
             skipped_count += 1
             continue
 
-        email = company_contact.email.strip()
+        email = cc_data['email'].strip()
 
         # Skip unsubscribed addresses
         if EmailUnsubscribe.query.filter(
@@ -1695,9 +1696,9 @@ def _send_daily_inner():
                 skipped_count += 1
                 continue
 
-        # Personalize using company_contact as the primary source
-        name = company_contact.full_name or lead_contact.name or lead.decision_maker_name or 'there'
-        title = company_contact.title or lead_contact.title or lead.decision_maker_title or ''
+        # Personalize using cc_data fetched via raw SQL
+        name = cc_data['full_name'] or lead_contact.name or lead.decision_maker_name or 'there'
+        title = cc_data['title'] or lead_contact.title or lead.decision_maker_title or ''
 
         variables = {
             'company_name': lead.company_name,
@@ -1717,7 +1718,7 @@ def _send_daily_inner():
             tags=[f'campaign-{campaign.id}', f'sequence-step-{next_seq.step_number}', 'daily-send'],
             custom_vars={
                 'lead_contact_id': lead_contact.id,
-                'company_contact_id': company_contact.id,
+                'company_contact_id': cc_data['cc_id'],
                 'sequence_id': next_seq.id
             }
         )
@@ -1753,7 +1754,7 @@ def _send_daily_inner():
         elif result.get('skipped'):
             skipped_count += 1
         else:
-            logger.error(f"Failed to send to {email} (contact {company_contact.id}): {result.get('error')}")
+            logger.error(f"Failed to send to {email} (cc_id {cc_data['cc_id']}): {result.get('error')}")
 
     return jsonify({
         'success': True,

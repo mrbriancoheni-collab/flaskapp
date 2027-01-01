@@ -1603,6 +1603,9 @@ def _send_daily_inner():
     # ── Find all lead_contacts that are linked to a company_contact with an email ──
     # Use raw SQL to avoid SQLAlchemy SAEnum + MariaDB compatibility issues
     from sqlalchemy import text as sa_text
+    db_name = db.session.execute(sa_text("SELECT DATABASE()")).scalar()
+    lc_total = db.session.execute(sa_text("SELECT COUNT(*) FROM lead_contacts")).scalar()
+    cc_total = db.session.execute(sa_text("SELECT COUNT(*) FROM company_contacts")).scalar()
     id_rows = db.session.execute(sa_text("""
         SELECT lc.id FROM lead_contacts lc
         INNER JOIN company_contacts cc ON lc.company_contact_id = cc.id
@@ -1612,7 +1615,7 @@ def _send_daily_inner():
         LIMIT :lim
     """), {'lim': remaining + 50}).fetchall()
     contact_ids = [r[0] for r in id_rows]
-    logger.info(f"send_daily: found {len(contact_ids)} sendable contact IDs")
+    logger.info(f"send_daily: db={db_name} lc={lc_total} cc={cc_total} found={len(contact_ids)}")
     sendable_contacts = (
         LeadContact.query.filter(LeadContact.id.in_(contact_ids)).all()
         if contact_ids else []
@@ -1755,7 +1758,8 @@ def _send_daily_inner():
         'success': True,
         'sent_count': sent_count,
         'skipped_count': skipped_count,
-        'remaining_today': remaining
+        'remaining_today': remaining,
+        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids)}
     })
 
 

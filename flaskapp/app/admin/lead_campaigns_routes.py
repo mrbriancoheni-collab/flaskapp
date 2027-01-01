@@ -1622,7 +1622,8 @@ def _send_daily_inner():
         if contact_ids else []
     )
 
-    d_no_cc = d_unsub = d_no_lead = d_no_seq = d_done = d_delay = 0
+    d_no_cc = d_unsub = d_no_lead = d_no_seq = d_done = d_delay = d_send_fail = 0
+    first_fail = None
 
     for lead_contact in sendable_contacts:
         if remaining <= 0:
@@ -1738,7 +1739,6 @@ def _send_daily_inner():
             if lead_contact.email_status == 'pending':
                 lead_contact.email_status = 'sent'
 
-            # Also mark the parent lead as sending if it was still pending
             if lead.email_status == 'pending':
                 lead.email_status = 'sent'
                 lead.last_email_sent_at = datetime.now()
@@ -1749,14 +1749,17 @@ def _send_daily_inner():
         elif result.get('skipped'):
             skipped_count += 1
         else:
-            logger.error(f"Failed to send to {email} (cc_id {cc_data['cc_id']}): {result.get('error')}")
+            d_send_fail += 1
+            if d_send_fail == 1:
+                first_fail = {'email': email, 'result': str(result)[:300]}
+            logger.error(f"Failed to send to {email} (cc_id {cc_data['cc_id']}): {result}")
 
     return jsonify({
         'success': True,
         'sent_count': sent_count,
         'skipped_count': skipped_count,
         'remaining_today': remaining,
-        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids), 'sendable': len(sendable_contacts), 'no_cc': d_no_cc, 'unsub': d_unsub, 'no_lead': d_no_lead, 'no_seq': d_no_seq, 'done': d_done, 'delay': d_delay}
+        '_debug': {'db': db_name, 'lead_contacts': lc_total, 'company_contacts': cc_total, 'ids_found': len(contact_ids), 'sendable': len(sendable_contacts), 'no_cc': d_no_cc, 'unsub': d_unsub, 'no_lead': d_no_lead, 'no_seq': d_no_seq, 'done': d_done, 'delay': d_delay, 'send_fail': d_send_fail, 'first_fail': first_fail}
     })
 
 
